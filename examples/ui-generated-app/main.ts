@@ -9,6 +9,7 @@ import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } f
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
 import type {
+  ResolvedUiDefinition,
   UiLocaleResource,
   UiLocalizationCatalog,
   UiMetadataIndex,
@@ -182,8 +183,11 @@ async function fetchJson<T>(url: string): Promise<T> {
   return await response.json() as T;
 }
 
-/** The metadata of the named functions: metadata/index.json says which area file describes each; only those are loaded. */
-async function loadMetadata(names: readonly string[]): Promise<UiMetadataManifest> {
+/**
+ * The metadata of the named functions: metadata/index.json says which area file describes each; only those are loaded.
+ * The areas are also the names of the locale files to load (locales/<locale>/<area>.json).
+ */
+async function loadMetadata(names: readonly string[]): Promise<{ metadata: UiMetadataManifest; areas: string[] }> {
   const index = await fetchJson<UiMetadataIndex>("./metadata/index.json");
   const files = new Set<string>();
   for (const name of names) {
@@ -192,21 +196,41 @@ async function loadMetadata(names: readonly string[]): Promise<UiMetadataManifes
     files.add(entry.file);
   }
   const parts = await Promise.all([...files].map((file) => fetchJson<UiMetadataManifest>("./metadata/" + file)));
-  return combineUiMetadata(...parts);
+  return { metadata: combineUiMetadata(...parts), areas: [...files].map((file) => file.replace(/\.json$/, "")) };
+}
+
+/**
+ * The package's texts in one language: the locale file of each area the page shows and renderer.json (the
+ * renderer's own texts), each loaded once.
+ */
+function createLocaleLoader(areas: readonly string[]): (locale: string) => Promise<UiLocaleResource[]> {
+  const loaded = new Map<string, Promise<UiLocaleResource[]>>();
+  return (locale) => {
+    let resources = loaded.get(locale);
+    if (!resources) {
+      resources = Promise.all([...areas, "renderer"].map((area) =>
+        fetchJson<UiLocaleResource>("./locales/" + locale + "/" + area + ".json")));
+      loaded.set(locale, resources);
+    }
+    return resources;
+  };
 }
 
 async function main(): Promise<void> {
-  const metadata = await loadMetadata([
+  const { metadata, areas } = await loadMetadata([
     "mean", "tTest", "lmer", "lmerAnova", "glmer", "glmerAnova", "emmeans", "nls", "nlsAnova", "nlsSummary",
     "princomp", "princompPredict", "varimax",
   ]);
-  // the package's locale resources (labels, help and choices of every control) and the sample's own messages
-  const [englishMessages, japaneseMessages, sampleCatalog] = await Promise.all([
-    fetchJson<UiLocaleResource>("./locales/en.json"),
-    fetchJson<UiLocaleResource>("./locales/ja.json"),
-    fetchJson<UiLocalizationCatalog>("./locales/catalog.json"),
-  ]);
-  const localizationCatalog = createUiLocalizationCatalog(englishMessages, japaneseMessages, ...sampleCatalog.resources);
+  // the package's locale resources of the areas shown (labels, help and choices of every control): English, the
+  // fallback, and the chosen language; the sample's own messages last, so they override
+  const loadLocale = createLocaleLoader(areas);
+  const sampleCatalog = await fetchJson<UiLocalizationCatalog>("./locales/catalog.json");
+  const catalogFor = async (locale: string) => createUiLocalizationCatalog(
+    ...await loadLocale("en"),
+    ...(locale === "en" ? [] : await loadLocale(locale)),
+    ...sampleCatalog.resources,
+  );
+  const translatorFor = async (locale: string) => createUiTranslator(await catalogFor(locale), locale);
   const meanMetadata = metadata.functions.find((item) => item.name === "mean");
   if (!meanMetadata) throw new Error("The generated UI manifest does not contain mean.");
   const firstOverload = meanMetadata.overloads[0];
@@ -233,8 +257,19 @@ async function main(): Promise<void> {
       })),
     })),
   };
-  let translator: UiTranslator = createUiTranslator(localizationCatalog, localeSelect.value || "ja");
+  let translator: UiTranslator = await translatorFor(localeSelect.value || "ja");
   document.documentElement.lang = translator.locale;
+  // every form in the chosen language: the definition resolved again with the translator (the values stay)
+  const translated = new Map<string, ResolvedUiDefinition>();
+  const inLanguage = (base: ResolvedUiDefinition): ResolvedUiDefinition => {
+    const key = base.functionId + "\0" + base.overloadId;
+    let result = translated.get(key);
+    if (result?.locale !== translator.locale) {
+      result = resolveUiDefinition(metadata, base.functionId, base.overloadId, translator);
+      translated.set(key, result);
+    }
+    return result;
+  };
   let definition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
   let values: Record<string, unknown> = { ...definition.initialValues };
 
@@ -250,11 +285,16 @@ async function main(): Promise<void> {
     settings.replaceChildren(form);
   }
 
-  localeSelect.addEventListener("change", () => {
-    translator = createUiTranslator(localizationCatalog, localeSelect.value);
+  localeSelect.addEventListener("change", async () => {
+    const locale = localeSelect.value;
+    const next = await translatorFor(locale);
+    if (localeSelect.value !== locale) return; // another language was chosen meanwhile
+    translator = next;
     document.documentElement.lang = translator.locale;
     definition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
     render();
+    for (const renderForm of [renderTTest, renderLmer, renderEmmeans, renderLmerAnova, renderGlmer, renderGlmerAnova,
+      renderNls, renderNlsAnova, renderNlsSummary, renderPca, renderPredict, renderRotation]) renderForm();
   });
 
   addSafeClickHandler(runButton, resultOutput, () => {
@@ -298,7 +338,8 @@ async function main(): Promise<void> {
   };
 
   function renderTTest(): void {
-    const form = renderUiForm(tTestDefinition, {
+    const form = renderUiForm(inLanguage(tTestDefinition), {
+      translator,
       values: tTestValues,
       adapters: dataFrameAdapters,
       onChange: (path, value) => {
@@ -477,7 +518,8 @@ async function main(): Promise<void> {
   };
 
   function renderLmer(): void {
-    const form = renderUiForm(lmerDefinition, {
+    const form = renderUiForm(inLanguage(lmerDefinition), {
+      translator,
       values: lmerValues,
       adapters: lmerAdapters,
       onChange: (path, value) => {
@@ -495,7 +537,8 @@ async function main(): Promise<void> {
     return fitClass ? { fitClass } : {};
   };
   function renderEmmeans(): void {
-    const form = renderUiForm(emmeansDefinition, {
+    const form = renderUiForm(inLanguage(emmeansDefinition), {
+      translator,
       values: emmeansValues,
       context: emmeansContext(),
       adapters: emmeansAdapters,
@@ -508,7 +551,8 @@ async function main(): Promise<void> {
   }
 
   function renderLmerAnova(): void {
-    const form = renderUiForm(lmerAnovaDefinition, {
+    const form = renderUiForm(inLanguage(lmerAnovaDefinition), {
+      translator,
       values: lmerAnovaValues,
       adapters: lmerAnovaAdapters,
       onChange: (path, value) => {
@@ -519,7 +563,8 @@ async function main(): Promise<void> {
     lmerAnovaSettings.replaceChildren(form);
   }
   function renderGlmer(): void {
-    const form = renderUiForm(glmerDefinition, {
+    const form = renderUiForm(inLanguage(glmerDefinition), {
+      translator,
       values: glmerValues,
       adapters: glmerAdapters,
       onChange: (path, value) => {
@@ -531,7 +576,8 @@ async function main(): Promise<void> {
   }
 
   function renderGlmerAnova(): void {
-    const form = renderUiForm(glmerAnovaDefinition, {
+    const form = renderUiForm(inLanguage(glmerAnovaDefinition), {
+      translator,
       values: glmerAnovaValues,
       adapters: glmerAnovaAdapters,
       onChange: (path, value) => {
@@ -543,7 +589,8 @@ async function main(): Promise<void> {
   }
 
   function renderNls(): void {
-    const form = renderUiForm(nlsDefinition, {
+    const form = renderUiForm(inLanguage(nlsDefinition), {
+      translator,
       values: nlsValues,
       adapters: nlsAdapters,
       onChange: (path, value) => {
@@ -555,7 +602,8 @@ async function main(): Promise<void> {
   }
 
   function renderNlsAnova(): void {
-    const form = renderUiForm(nlsAnovaDefinition, {
+    const form = renderUiForm(inLanguage(nlsAnovaDefinition), {
+      translator,
       values: nlsAnovaValues,
       adapters: nlsAnovaAdapters,
       onChange: (path, value) => {
@@ -567,7 +615,8 @@ async function main(): Promise<void> {
   }
 
   function renderNlsSummary(): void {
-    const form = renderUiForm(nlsSummaryDefinition, {
+    const form = renderUiForm(inLanguage(nlsSummaryDefinition), {
+      translator,
       values: nlsSummaryValues,
       adapters: nlsSummaryAdapters,
       onChange: (path, value) => {
@@ -835,7 +884,8 @@ async function main(): Promise<void> {
   };
 
   function renderPca(): void {
-    const form = renderUiForm(pcaDefinition, {
+    const form = renderUiForm(inLanguage(pcaDefinition), {
+      translator,
       values: pcaValues,
       adapters: pcaAdapters,
       onChange: (path, value) => {
@@ -847,7 +897,8 @@ async function main(): Promise<void> {
   }
 
   function renderPredict(): void {
-    const form = renderUiForm(predictDefinition, {
+    const form = renderUiForm(inLanguage(predictDefinition), {
+      translator,
       values: predictValues,
       adapters: predictionAdapters,
       onChange: (path, value) => {
@@ -911,7 +962,8 @@ async function main(): Promise<void> {
   };
 
   function renderRotation(): void {
-    const form = renderUiForm(rotationDefinition, {
+    const form = renderUiForm(inLanguage(rotationDefinition), {
+      translator,
       values: rotationValues,
       adapters: createAnalysisMatrixAdapters("varimax", { x: loadingMatrix }),
       onChange: (path, value) => {

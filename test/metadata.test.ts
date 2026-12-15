@@ -11,7 +11,7 @@ import {
   resolveUiDefinition,
   validateUiLocalizationCatalog,
 } from "../src/index.js";
-import { allMetadata, areaMetadata, englishMessages, japaneseMessages, metadataIndex } from "./helpers/metadata.js";
+import { allMetadata, areaMetadata, englishMessages, japaneseMessages, localeArea, localeIndex, metadataIndex } from "./helpers/metadata.js";
 
 const manifest = allMetadata();
 const userFacing = manifest.functions.filter((fn) => fn.uiRole === "analysis" || fn.uiRole === "support");
@@ -24,8 +24,29 @@ describe("metadata files", () => {
     for (const area of Object.values(metadataIndex.areas)) {
       expect(areaMetadata(area.file).rstats).toEqual(metadataIndex.rstats);
     }
-    expect(englishMessages.locale).toBe("en");
-    expect(japaneseMessages.locale).toBe("ja");
+    expect(localeIndex.rstats).toEqual(metadataIndex.rstats);
+  });
+
+  it("have one locale file per language and area, with the messages of that area's functions", () => {
+    expect(Object.keys(localeIndex.locales)).toEqual(["en", "ja", "zh-Hans", "ko", "es", "de", "fr", "pt-BR"]);
+    expect(Object.keys(localeIndex.areas).sort()).toEqual([...Object.keys(metadataIndex.areas), "renderer"].sort());
+    const areaOf = new Map(metadataIndex.functions.map((entry) => [entry.name, entry.file.replace(/\.json$/, "")]));
+    for (const locale of Object.keys(localeIndex.locales)) {
+      let count = 0;
+      for (const area of Object.keys(localeIndex.areas)) {
+        const resource = localeArea(locale, area);
+        expect(resource.locale).toBe(locale);
+        expect(resource.area).toBe(area);
+        expect(resource.rstats).toEqual(metadataIndex.rstats);
+        for (const id of Object.keys(resource.messages)) {
+          expect(area === "renderer" ? id.startsWith("ui.") : areaOf.get(id.slice(0, id.indexOf(":"))) === area, locale + " " + id).toBe(true);
+          if (locale !== "en") expect(englishMessages.messages[id], locale + " " + id).toBeDefined();
+        }
+        count += Object.keys(resource.messages).length;
+      }
+      expect(count).toBe(localeIndex.locales[locale]!.messages);
+    }
+    expect(localeIndex.locales.en!.messages).toBe(Object.keys(englishMessages.messages).length);
   });
 
   it("index every function once, in the file that describes it", () => {
@@ -79,7 +100,7 @@ describe("metadata files", () => {
     for (const fn of userFacing) {
       for (const overload of fn.overloads) {
         for (const control of overload.controls) {
-          const id = createUiControlMessageId(fn.id, overload.id, control.path, "label");
+          const id = createUiControlMessageId(fn.name, overload.id, control.path, "label");
           if (!control.label.trim() || englishMessages.messages[id] !== control.label) missing.push("en " + fn.name + ":" + control.path);
           if (!translator.translate(id)) missing.push("ja " + fn.name + ":" + control.path);
         }
@@ -94,12 +115,12 @@ describe("metadata files", () => {
       for (const overload of fn.overloads) {
         for (const control of overload.controls) {
           if (control.help) {
-            const id = createUiControlMessageId(fn.id, overload.id, control.path, "help");
+            const id = createUiControlMessageId(fn.name, overload.id, control.path, "help");
             if (englishMessages.messages[id] !== control.help) missing.push(fn.name + ":" + control.path);
           }
           for (const choice of control.choices ?? []) {
             if (!choice.help) continue;
-            const id = createUiChoiceMessageId(fn.id, overload.id, control.path, choice.value, "help");
+            const id = createUiChoiceMessageId(fn.name, overload.id, control.path, choice.value, "help");
             if (englishMessages.messages[id] !== choice.help) missing.push(fn.name + ":" + control.path + "=" + String(choice.value));
           }
         }

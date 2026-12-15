@@ -3,7 +3,8 @@
  * Build the sample app (examples/ui-generated-app) into site/ for GitHub Pages and the browser test:
  * - site/app.js: main.ts bundled with esbuild (rstats-ui from src; rStats.js left as bare imports)
  * - site/index.html: with an import map that loads rStats.js from jsDelivr, at the version the metadata describes
- * - site/metadata/*.json, site/locales/{en,ja}.json (this package's) and site/locales/catalog.json (the sample's own)
+ * - site/metadata/*.json, site/locales/<locale>/<area>.json and index.json (this package's) and
+ *   site/locales/catalog.json (the sample's own)
  */
 import { build } from "esbuild";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -40,6 +41,6 @@ const html = readFileSync(app("index.html"), "utf8").replace("<!-- IMPORT_MAP --
   `<script type="importmap">\n${JSON.stringify(importMap, null, 2)}\n  </script>`);
 writeFileSync(root("site/index.html"), html);
 cpSync(root("metadata"), root("site/metadata"), { recursive: true });
-for (const locale of ["en", "ja"]) cpSync(root(`locales/${locale}.json`), root(`site/locales/${locale}.json`));
+cpSync(root("locales"), root("site/locales"), { recursive: true });
 cpSync(app("locales/catalog.json"), root("site/locales/catalog.json"));
 console.log(`site/: the sample app with rStats.js ${version} from ${CDN}`);

@@ -91,13 +91,25 @@ const manifest: UiMetadataManifest = {
 
 describe("UI localization", () => {
 
-  it("builds stable, type-aware message IDs from function and control identity", () => {
-    const controlId = createUiControlMessageId("rstats.htest.adjust", "default", "options.method", "help");
-    expect(controlId).toBe(createUiControlMessageId("rstats.htest.adjust", "default", "options.method", "help"));
-    expect(controlId).not.toBe(createUiControlMessageId("rstats.htest.other", "default", "options.method", "help"));
+  it("builds short, stable, type-aware message IDs from the function name and control identity", () => {
+    const controlId = createUiControlMessageId("balTab", "sig-01", "covariates", "help");
+    expect(controlId).toBe("balTab:sig-01:covariates:help");
+    expect(controlId).not.toBe(createUiControlMessageId("balTab", "sig-02", "covariates", "help"));
+    expect(createUiControlMessageId("anova", "sig-01", "x", "label"))
+      .not.toBe(createUiControlMessageId("Anova", "sig-01", "x", "label"));
+    expect(createUiChoiceMessageId("pAdjust", "sig-01", "method", "holm", "help")).toBe('pAdjust:sig-01:method="holm":help');
     const stringValueId = createUiChoiceMessageId("f", "o", "options.method", "1", "label");
     const numberValueId = createUiChoiceMessageId("f", "o", "options.method", 1, "label");
+    expect(numberValueId).toBe("f:o:options.method=1:label");
     expect(stringValueId).not.toBe(numberValueId);
+    expect(createUiChoiceMessageId("f", "o", "p", true, "help")).toBe("f:o:p=true:help");
+    expect(createUiChoiceMessageId("f", "o", "p", null, "help")).toBe("f:o:p=null:help");
+    // the separators are escaped, so no two identities share an ID
+    expect(createUiControlMessageId("f", "o", "a:b", "label")).toBe("f:o:a%3Ab:label");
+    expect(createUiChoiceMessageId("f", "o", "a=b", "c", "help")).toBe('f:o:a%3Db="c":help');
+    expect(createUiChoiceMessageId("f", "o", "p", "x:%", "help")).toBe('f:o:p="x%3A%25":help');
+    expect(createUiChoiceMessageId("f", "o", "a", "b=c", "help"))
+      .not.toBe(createUiChoiceMessageId("f", "o", "a=\"b", 'c"', "help"));
     expect(() => createUiChoiceMessageId("", "o", "path", "BH", "label")).toThrow(/non-empty/);
     expect(() => createUiChoiceMessageId("f", " ", "path", "BH", "label")).toThrow(/non-empty/);
     expect(() => createUiChoiceMessageId("f", "o", "", "BH", "label")).toThrow(/non-empty/);
@@ -130,6 +142,26 @@ describe("UI localization", () => {
   it("uses English fallback when a requested locale has no translation", () => {
     const translator = createUiTranslator(catalog, "fr-CA");
     expect(translator.translate("demo.adjustment.label")).toBe("P-value adjustment method");
+  });
+
+  it("falls back from pt-BR to pt to en, and finds a resource by the likely script or region", () => {
+    const regional: UiLocalizationCatalog = {
+      formatVersion: "1.0.0",
+      resources: [
+        { locale: "en", messages: { a: "A", b: "B", c: "C" } },
+        { locale: "pt", messages: { a: "A (pt)", b: "B (pt)" } },
+        { locale: "pt-BR", messages: { a: "A (pt-BR)" } },
+        { locale: "zh-Hans", messages: { a: "A (zh-Hans)" } },
+      ],
+    };
+    const brazil = createUiTranslator(regional, "pt-BR");
+    expect(["a", "b", "c"].map((id) => brazil.translate(id))).toEqual(["A (pt-BR)", "B (pt)", "C"]);
+    const onlyBrazil = { ...regional, resources: regional.resources.filter((item) => item.locale !== "pt") };
+    // "pt" means Brazilian Portuguese by its likely region; "zh-CN" and "zh" are written in Simplified Chinese
+    expect(createUiTranslator(onlyBrazil, "pt").translate("a")).toBe("A (pt-BR)");
+    expect(createUiTranslator(regional, "zh-CN").translate("a")).toBe("A (zh-Hans)");
+    expect(createUiTranslator(regional, "zh").translate("b")).toBe("B");
+    expect(createUiTranslator(regional, "zh-TW").translate("a")).toBe("A");
   });
 
   it("localizes labels and choice help without changing API values", () => {

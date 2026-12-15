@@ -1,0 +1,6 @@
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
+"ui.adapter.required":"This input needs an application adapter for the {widget} widget.",
+"ui.input.invalid":"Check the format of the input.",
+"ui.select.placeholder":"Choose...",
+"ui.widget.unsupported":"Unsupported widget: {widget}"
+}}

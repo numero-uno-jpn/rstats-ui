@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * What the generated metadata (metadata/*.json, locales/*.json) still lacks, for the analysis and support functions
+ * What the generated metadata (metadata/*.json, locales/<locale>/<area>.json) still lacks, for the analysis and support functions
  * (and in total): controls without a label or help, in English and Japanese, and the controls that need an application
  * adapter, by widget (the list of docs/guide.md).
  *
@@ -14,8 +14,10 @@ const root = (path) => fileURLToPath(new URL("../" + path, import.meta.url));
 const read = (path) => JSON.parse(readFileSync(root(path), "utf8"));
 const argv = process.argv.slice(2);
 const index = read("metadata/index.json");
-const en = read("locales/en.json").messages;
-const ja = read("locales/ja.json").messages;
+const localeIndex = read("locales/index.json");
+const messagesOf = (locale) => Object.assign({}, ...Object.keys(localeIndex.areas).map((area) => read(`locales/${locale}/${area}.json`).messages));
+const en = messagesOf("en");
+const ja = messagesOf("ja");
 const functions = Object.values(index.areas).flatMap((area) => read("metadata/" + area.file).functions);
 
 const roles = ["analysis", "support", "developer"];
@@ -31,7 +33,7 @@ for (const fn of functions) {
   for (const overload of fn.overloads) {
     for (const control of overload.controls) {
       count.controls++;
-      const id = (field) => createUiControlMessageId(fn.id, overload.id, control.path, field);
+      const id = (field) => createUiControlMessageId(fn.name, overload.id, control.path, field);
       if (!control.label?.trim()) count.noLabel++;
       if (!ja[id("label")]) count.noJapaneseLabel++;
       if (!control.help?.trim()) {

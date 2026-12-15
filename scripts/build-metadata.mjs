@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Build the UI metadata (metadata/index.json, metadata/<area>.json) and the locale resources (locales/en.json,
- * locales/ja.json) of rstats-ui from one commit of rStats.js.
+ * Build the UI metadata (metadata/index.json, metadata/<area>.json) and the locale resources (locales/index.json,
+ * locales/<locale>/<area>.json, see scripts/lib/locales.mjs) of rstats-ui from one commit of rStats.js.
  *
  *   node scripts/build-metadata.mjs --rstats <rStats.js repository> --ref <ref> [--tag v1.45.0] [--calls] [--calls-fuzz]
  *
@@ -9,7 +9,8 @@
  * 2. There: npm ci, npm run spec:ui-metadata (spec/rstats-cs/generated/ui-api-metadata.json).
  * 3. The manifest is slimmed (no documentation copies, no declaration positions, type shapes cut to what argument
  *    checking needs) and split by area; the English and Japanese texts of labels, help and choices become the locale
- *    resources, keyed by the stable message IDs of src/i18n.ts.
+ *    resources, keyed by the stable message IDs of src/i18n.ts (function name, overload, path, field); the other
+ *    languages come from the translation memories (translations/<locale>.json, scripts/translate-locales.mjs).
  * The library code must be the released one: `git diff <tag> <commit> -- src` must be empty (the tag defaults to
  * v<version of package.json at the ref>); the header of every file records the version, the ref, the commit and the tag.
  * With --calls, scripts/rstats-cs/export-base-calls.mjs of that commit writes test/fixtures/calls.json (--calls-fuzz:
@@ -23,6 +24,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUiChoiceMessageId, createUiControlMessageId } from "../src/i18n.ts";
+import { RENDERER_AREA, localeSizes, writeLocaleFiles } from "./lib/locales.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const argv = process.argv.slice(2);
@@ -153,21 +155,30 @@ function slimControl(control) {
 }
 
 const fileAreaOf = (fn) => fn.areas.find((area) => area !== "root") ?? "root";
-const messages = { en: {}, ja: {} };
-const put = (locale, id, text) => { if (typeof text === "string" && text.trim()) messages[locale][id] = text; };
+// the English and Japanese messages by area (the area file of the function, as the metadata)
+const messages = { en: new Map(), ja: new Map() };
+let area;
+const put = (locale, id, text) => {
+  if (typeof text !== "string" || !text.trim()) return;
+  if (!messages[locale].has(area)) messages[locale].set(area, {});
+  messages[locale].get(area)[id] = text;
+};
 const byArea = new Map();
 const index = [];
 for (const fn of manifest.functions) {
+  area = fileAreaOf(fn);
+  // every area has a locale file, also one whose functions have no texts (locales: functions without arguments)
+  for (const locale of ["en", "ja"]) if (!messages[locale].has(area)) messages[locale].set(area, {});
   const overloads = fn.overloads.map((overload) => {
     for (const control of overload.controls) {
-      const id = (field) => createUiControlMessageId(fn.id, overload.id, control.path, field);
+      const id = (field) => createUiControlMessageId(fn.name, overload.id, control.path, field);
       put("en", id("label"), control.label);
       put("en", id("help"), control.help);
       put("ja", id("label"), control.localized?.ja?.label);
       put("ja", id("help"), control.localized?.ja?.help);
       for (const choice of control.choices ?? []) {
         if (typeof choice.value === "number" && !Number.isFinite(choice.value)) continue;
-        const cid = (field) => createUiChoiceMessageId(fn.id, overload.id, control.path, choice.value, field);
+        const cid = (field) => createUiChoiceMessageId(fn.name, overload.id, control.path, choice.value, field);
         put("en", cid("label"), choice.label);
         put("en", cid("help"), choice.help);
         put("ja", cid("label"), choice.localized?.ja?.label);
@@ -190,7 +201,6 @@ for (const fn of manifest.functions) {
       controls: overload.controls.map(slimControl),
     };
   });
-  const area = fileAreaOf(fn);
   const slim = {
     id: fn.id,
     name: fn.name,
@@ -232,20 +242,16 @@ const RENDERER_MESSAGES = {
   "ui.input.invalid": ["Check the format of the input.", "入力の形式を確かめてください。"],
   "ui.widget.unsupported": ["Unsupported widget: {widget}", "未対応の部品: {widget}"],
 };
-for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { messages.en[id] = en; messages.ja[id] = ja; }
-
-const localesDir = join(ROOT, "locales");
-mkdirSync(localesDir, { recursive: true });
-for (const locale of ["en", "ja"]) {
-  const sorted = Object.fromEntries(Object.entries(messages[locale]).sort(([a], [b]) => a.localeCompare(b)));
-  writeFileSync(join(localesDir, locale + ".json"), JSON.stringify({ ...header, locale, messages: sorted }) + "\n");
-}
+area = RENDERER_AREA;
+for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { put("en", id, en); put("ja", id, ja); }
+const locales = writeLocaleFiles(ROOT, { header, en: messages.en, ja: messages.ja });
 
 const kb = (bytes) => (bytes / 1024).toFixed(0) + " kB";
 const fileSize = (path) => statSync(path).size;
 const total = readdirSync(metadataDir).reduce((sum, file) => sum + fileSize(join(metadataDir, file)), 0);
 console.log(`metadata: ${manifest.functions.length} functions in ${byArea.size} areas, ${kb(total)} (index ${kb(indexText.length)})`);
 console.log(Object.entries(sizes).map(([area, bytes]) => `  ${area}: ${byArea.get(area).length} functions, ${kb(bytes)}`).join("\n"));
-for (const locale of ["en", "ja"]) {
-  console.log(`locales/${locale}.json: ${Object.keys(messages[locale]).length} messages, ${kb(fileSize(join(localesDir, locale + ".json")))}`);
+const localeBytes = localeSizes(ROOT);
+for (const [locale, count] of Object.entries(locales.locales)) {
+  console.log(`locales/${locale}/: ${count.messages} messages (${count.machineTranslated} machine-translated, ${count.missing} missing), ${kb(localeBytes[locale])}`);
 }

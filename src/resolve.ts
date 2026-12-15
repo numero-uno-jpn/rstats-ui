@@ -93,7 +93,7 @@ export function resolveUiDefinition(
   const rawControls = [...overload.controls].sort(compareControls);
   for (const control of rawControls) validateControlChoices(control);
   const controls = translator
-    ? rawControls.map((control) => localizeUiControl(control, translator, { functionId: fn.id, overloadId: overload.id }))
+    ? rawControls.map((control) => localizeUiControl(control, translator, { functionName: fn.name, overloadId: overload.id }))
     : rawControls;
   const initialValues: Record<string, unknown> = {};
   for (const control of controls) {

@@ -14,44 +14,55 @@ export interface UiLocalizationCatalog {
 
 export type UiMessageField = "label" | "help" | "description";
 
-function encodeMessageIdPart(value: string): string {
-  return encodeURIComponent(value);
+/**
+ * Escapes the characters that separate the parts of a message ID: "%" and ":" always, "=" in the parts before a
+ * choice's value. No public function name, overload ID or control path of rStats.js has any of them, so the IDs stay
+ * readable; the escape only keeps any input unambiguous.
+ */
+function escapeMessageIdPart(value: string, characters: RegExp): string {
+  return value.replace(characters, (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase());
 }
+const NAME_PART = /[%:=]/g;
+const VALUE_PART = /[%:]/g;
 
-function validateMessageIdentity(functionId: string, overloadId: string, path: string): void {
-  if (![functionId, overloadId, path].every((value) =>
+function messageIdPrefix(functionName: string, overloadId: string, path: string): string {
+  if (![functionName, overloadId, path].every((value) =>
     typeof value === "string" && value.trim().length > 0)) {
-    throw new TypeError("functionId, overloadId, and path must be non-empty.");
+    throw new TypeError("functionName, overloadId, and path must be non-empty.");
   }
+  return [functionName, overloadId, path].map((part) => escapeMessageIdPart(part, NAME_PART)).join(":");
 }
 
-/** Creates a stable message ID for one control field, independent of translated text. */
+/**
+ * The stable message ID of one field of a control: `<function name>:<overload ID>:<control path>:<field>`, such as
+ * `balTab:sig-01:covariates:help`. The function name is the public name (unique in rStats.js; `anova` and `Anova`
+ * differ by case only).
+ */
 export function createUiControlMessageId(
-  functionId: string,
+  functionName: string,
   overloadId: string,
   path: string,
   field: UiMessageField,
 ): string {
-  validateMessageIdentity(functionId, overloadId, path);
-  return ["rstats-ui", functionId, overloadId, path, field].map(encodeMessageIdPart).join(":");
+  return messageIdPrefix(functionName, overloadId, path) + ":" + field;
 }
 
-/** Creates a stable, type-aware message ID for one option value's label or help. */
+/**
+ * The stable, type-aware message ID of an option value's label or help: the control's path, "=" and the value as JSON,
+ * such as `pAdjust:sig-01:method="holm":help` (a number is `=1`, so the string "1" and the number 1 differ).
+ */
 export function createUiChoiceMessageId(
-  functionId: string,
+  functionName: string,
   overloadId: string,
   path: string,
   value: string | number | boolean | null,
   field: "label" | "help",
 ): string {
-  validateMessageIdentity(functionId, overloadId, path);
+  const prefix = messageIdPrefix(functionName, overloadId, path);
   if (typeof value === "number" && !Number.isFinite(value)) {
     throw new TypeError("Choice values used in message IDs must be finite numbers.");
   }
-  const valueType = value === null ? "null" : typeof value;
-  const identity = valueType + ":" + JSON.stringify(value);
-  return ["rstats-ui", functionId, overloadId, path, "choice", identity, field]
-    .map(encodeMessageIdPart).join(":");
+  return prefix + "=" + escapeMessageIdPart(JSON.stringify(value), VALUE_PART) + ":" + field;
 }
 
 export type UiMessageParams = Readonly<Record<string, string | number | boolean>>;
@@ -88,26 +99,39 @@ function defaultFormatMessage(message: string, params?: UiMessageParams): string
     Object.hasOwn(params, key) ? String(params[key]) : token);
 }
 
+/**
+ * The locales to look in, in order: the requested one and its parents ("pt-BR", "pt"), then the language with its
+ * likely script and region (Intl.Locale.maximize: "zh-CN" finds "zh-Hans", "pt" finds "pt-BR"), then the fallbacks
+ * and their parents.
+ */
 function localeChain(locale: string, fallbackLocales: readonly string[]): string[] {
   const result: string[] = [];
+  const add = (item: string): void => {
+    if (!result.includes(item)) result.push(item);
+  };
   const appendParents = (candidate: string): void => {
-    const canonical = canonicalLocale(candidate);
-    const parts = canonical.split("-");
+    const parts = canonicalLocale(candidate).split("-");
     while (parts.length > 0) {
-      const item = parts.join("-");
-      if (!result.includes(item)) result.push(item);
+      add(parts.join("-"));
       parts.pop();
     }
   };
   appendParents(locale);
+  try {
+    const { language, script, region } = new Intl.Locale(canonicalLocale(locale)).maximize();
+    if (script) add(language + "-" + script);
+    if (region) add(language + "-" + region);
+  } catch {
+    // an engine without likely subtags: the parents and fallbacks only
+  }
   for (const fallback of fallbackLocales) appendParents(fallback);
   return result;
 }
 
 /**
- * A catalog of locale resources: locales/en.json and locales/ja.json of this package (and resources of the
- * application, such as its own texts or another language). A later resource of the same locale adds to and overrides
- * an earlier one.
+ * A catalog of locale resources: files of this package's locales/<locale>/<area>.json (each a resource; load the areas
+ * the application shows and renderer.json) and resources of the application, such as its own texts or another
+ * language. A later resource of the same locale adds to and overrides an earlier one.
  */
 export function createUiLocalizationCatalog(
   ...resources: readonly UiLocaleResource[]
@@ -162,16 +186,17 @@ export function createUiTranslator(
   };
 }
 
-/** The function and overload of a control, for the message IDs of the generated locale resources (locales/*.json). */
+/** The function (its public name) and overload of a control, for the message IDs of the package's locale files. */
 export interface UiMessageScope {
-  readonly functionId: string;
+  readonly functionName: string;
   readonly overloadId: string;
 }
 
 /**
  * The control with its label, help and choice texts in the translator's language. The message IDs are the control's
  * own (labelMessageId ...) or, with `scope`, the stable IDs of createUiControlMessageId / createUiChoiceMessageId (the
- * keys of locales/en.json and locales/ja.json). A message the translator does not have keeps the metadata's text.
+ * keys of locales/<locale>/<area>.json). A message the translator does not have (in the locale or its fallbacks)
+ * keeps the metadata's English text.
  */
 export function localizeUiControl(
   control: UiControlMetadata,
@@ -180,12 +205,12 @@ export function localizeUiControl(
 ): UiControlMetadata {
   const controlId = (field: "label" | "help"): string | undefined =>
     (field === "label" ? control.labelMessageId : control.helpMessageId) ??
-    (scope ? createUiControlMessageId(scope.functionId, scope.overloadId, control.path, field) : undefined);
+    (scope ? createUiControlMessageId(scope.functionName, scope.overloadId, control.path, field) : undefined);
   const choiceId = (choice: UiChoiceMetadata, field: "label" | "help"): string | undefined => {
     const own = field === "label" ? choice.labelMessageId : choice.helpMessageId;
     if (own) return own;
     if (!scope || (typeof choice.value === "number" && !Number.isFinite(choice.value))) return undefined;
-    return createUiChoiceMessageId(scope.functionId, scope.overloadId, control.path, choice.value, field);
+    return createUiChoiceMessageId(scope.functionName, scope.overloadId, control.path, choice.value, field);
   };
   const translated = (id: string | undefined): string | undefined => (id ? translator.translate(id) : undefined);
   const label = translated(controlId("label")) ?? control.label;

@@ -1,4 +1,5 @@
-// The generated metadata and locale resources of this package (metadata/*.json, locales/*.json), read from the files.
+// The generated metadata and locale resources of this package (metadata/*.json, locales/<locale>/<area>.json), read
+// from the files.
 import { readFileSync } from "node:fs";
 import type { UiLocaleResource, UiMetadataIndex, UiMetadataManifest } from "../../src/index.js";
 import { combineUiMetadata } from "../../src/index.js";
@@ -28,5 +29,23 @@ export function metadataFor(...names: string[]): UiMetadataManifest {
   }));
   return combineUiMetadata(...[...files].map(areaMetadata));
 }
-export const englishMessages = read<UiLocaleResource>("locales/en.json");
-export const japaneseMessages = read<UiLocaleResource>("locales/ja.json");
+export interface LocaleIndex {
+  readonly defaultLocale: string;
+  readonly rstats?: UiMetadataIndex["rstats"];
+  readonly locales: Readonly<Record<string, { name: string; source: string; messages: number; machineTranslated: number; missing: number }>>;
+  readonly areas: Readonly<Record<string, { file: string; messages: number }>>;
+}
+export const localeIndex = read<LocaleIndex>("locales/index.json");
+export type LocaleAreaFile = UiLocaleResource & { readonly area: string; readonly rstats?: UiMetadataIndex["rstats"] };
+/** One area file of a locale (locales/<locale>/<area>.json). */
+export function localeArea(locale: string, area: string): LocaleAreaFile {
+  return read<LocaleAreaFile>("locales/" + locale + "/" + area + ".json");
+}
+/** Every area file of a locale joined into one resource. */
+export function localeResource(locale: string): UiLocaleResource {
+  const messages: Record<string, string> = {};
+  for (const area of Object.keys(localeIndex.areas)) Object.assign(messages, localeArea(locale, area).messages);
+  return { locale, messages };
+}
+export const englishMessages = localeResource("en");
+export const japaneseMessages = localeResource("ja");

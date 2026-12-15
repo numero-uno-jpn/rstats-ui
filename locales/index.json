@@ -1,0 +1,146 @@
+{
+ "formatVersion": "1.0.0",
+ "generatedBy": "rstats-ui scripts/build-metadata.mjs",
+ "rstats": {
+  "name": "@numero-uno-jpn/rstats",
+  "version": "1.45.0",
+  "ref": "33d92919",
+  "commit": "33d929191f6da9e0278297ea04587f39af109f5e",
+  "tag": "v1.45.0",
+  "srcEqualsTag": true
+ },
+ "manifestFormatVersion": "0.1.0",
+ "defaultLocale": "en",
+ "locales": {
+  "en": {
+   "name": "English",
+   "source": "rStats.js: the TSDoc and the UI specification",
+   "messages": 12456,
+   "machineTranslated": 0,
+   "missing": 0
+  },
+  "ja": {
+   "name": "日本語",
+   "source": "rStats.js: the Japanese API translations and the UI specification; the rest machine-translated from the English",
+   "messages": 12134,
+   "machineTranslated": 0,
+   "missing": 322
+  },
+  "zh-Hans": {
+   "name": "简体中文",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  },
+  "ko": {
+   "name": "한국어",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  },
+  "es": {
+   "name": "Español",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  },
+  "de": {
+   "name": "Deutsch",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  },
+  "fr": {
+   "name": "Français",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  },
+  "pt-BR": {
+   "name": "Português (Brasil)",
+   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
+   "messages": 0,
+   "machineTranslated": 0,
+   "missing": 12456
+  }
+ },
+ "areas": {
+  "causal": {
+   "file": "causal.json",
+   "messages": 216
+  },
+  "descriptive": {
+   "file": "descriptive.json",
+   "messages": 689
+  },
+  "distributions": {
+   "file": "distributions.json",
+   "messages": 988
+  },
+  "emmeans": {
+   "file": "emmeans.json",
+   "messages": 715
+  },
+  "format": {
+   "file": "format.json",
+   "messages": 79
+  },
+  "io": {
+   "file": "io.json",
+   "messages": 377
+  },
+  "linalg": {
+   "file": "linalg.json",
+   "messages": 420
+  },
+  "locales": {
+   "file": "locales.json",
+   "messages": 0
+  },
+  "mixed": {
+   "file": "mixed.json",
+   "messages": 377
+  },
+  "multivariate": {
+   "file": "multivariate.json",
+   "messages": 409
+  },
+  "numerics": {
+   "file": "numerics.json",
+   "messages": 337
+  },
+  "plot": {
+   "file": "plot.json",
+   "messages": 245
+  },
+  "regression": {
+   "file": "regression.json",
+   "messages": 1129
+  },
+  "renderer": {
+   "file": "renderer.json",
+   "messages": 4
+  },
+  "smoothing": {
+   "file": "smoothing.json",
+   "messages": 357
+  },
+  "special": {
+   "file": "special.json",
+   "messages": 96
+  },
+  "tests": {
+   "file": "tests.json",
+   "messages": 4818
+  },
+  "timeseries": {
+   "file": "timeseries.json",
+   "messages": 1200
+  }
+ }
+}
