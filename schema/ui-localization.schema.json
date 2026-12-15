@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rstats.js/spec/rstats-cs/schema/ui-localization.schema.json",
+  "title": "rStats UI localization catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "requiredMessageIds",
+    "resources"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": "1.0.0"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      },
+      "minItems": 1
+    },
+    "requiredMessageIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locale",
+        "messages"
+      ],
+      "properties": {
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "messages": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

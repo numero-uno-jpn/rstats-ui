@@ -1,0 +1,32 @@
+{
+  "formatVersion": "1.0.0",
+  "resources": [
+    {
+      "locale": "ja",
+      "messages": {
+        "ui.select.placeholder": "選択してください",
+        "ui.mean.x.label": "数値データ",
+        "ui.mean.x.help": "平均値を計算する数値ベクトルを指定します。",
+        "ui.mean.options.trim.label": "トリミング割合",
+        "ui.mean.options.trim.help": "両端から除外する割合を指定します。"
+      }
+    },
+    {
+      "locale": "en",
+      "messages": {
+        "ui.select.placeholder": "Select an option",
+        "ui.mean.x.label": "Numeric data",
+        "ui.mean.x.help": "Specify the numeric vector for which to calculate the mean.",
+        "ui.mean.options.trim.label": "Trim proportion",
+        "ui.mean.options.trim.help": "Specify the proportion removed from each tail."
+      }
+    }
+  ],
+  "requiredMessageIds": [
+    "ui.select.placeholder",
+    "ui.mean.x.label",
+    "ui.mean.x.help",
+    "ui.mean.options.trim.label",
+    "ui.mean.options.trim.help"
+  ]
+}

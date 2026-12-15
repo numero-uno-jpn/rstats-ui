@@ -1,0 +1,791 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rstats.js/spec/rstats-cs/schema/ui-api-metadata.schema.json",
+  "title": "rStats-CS extracted UI API metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "generatedFrom",
+    "purpose",
+    "limitations",
+    "summary",
+    "functions"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": "0.1.0"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "generatedFrom": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/function"
+      }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "functionSymbols",
+        "overloads",
+        "parameters",
+        "parametersWithStaticDefaults",
+        "parametersWithDocumentation",
+        "overloadsWithHandAuthoredUiHints",
+        "functionsWithoutContract",
+        "generatedControls",
+        "overloadsWithMatchedContract",
+        "overloadsWithoutMatchedContract",
+        "controlsUsingUiPresets",
+        "controlsWithUnknownWidget",
+        "controlsWithDefaults",
+        "functionsWithDocumentation",
+        "functionsWithNoControls",
+        "parametersWithDocumentedDefaults",
+        "controlsWithDocumentedDefaults",
+        "controlsWithDefaultExpression",
+        "controlsWithDefaultConflict",
+        "analysisFunctions",
+        "supportFunctions",
+        "developerFunctions",
+        "unclassifiedFunctions"
+      ],
+      "properties": {
+        "functionSymbols": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overloads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parameters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parametersWithStaticDefaults": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parametersWithDocumentation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overloadsWithHandAuthoredUiHints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functionsWithoutContract": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generatedControls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overloadsWithMatchedContract": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overloadsWithoutMatchedContract": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsUsingUiPresets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithUnknownWidget": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsRequiringAdapter": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithFallbackLabel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithNoHelp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsUsingTypeOnlyMetadata": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithDefaults": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functionsWithDocumentation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functionsWithNoControls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parametersWithDocumentedDefaults": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithDocumentedDefaults": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithDefaultExpression": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsWithDefaultConflict": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "analysisFunctions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supportFunctions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "developerFunctions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unclassifiedFunctions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functionRoleOverrides": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlExclusionRules": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "symbol",
+        "apiIds",
+        "subpaths",
+        "declaration",
+        "overloads",
+        "description",
+        "documentationTags",
+        "areas",
+        "uiRole"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "apiIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "subpaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "declaration": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "status"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "overloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overload"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "documentationTags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "text"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "uiRole": {
+          "enum": [
+            "analysis",
+            "support",
+            "developer",
+            "unclassified"
+          ]
+        }
+      }
+    },
+    "overload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parameters",
+        "returnType",
+        "signature",
+        "handAuthoredUiHints",
+        "contractOverloadId",
+        "contractArguments",
+        "controls"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "returnType": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "handAuthoredUiHints": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "controlExclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "contractOverloadId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contractArguments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/control"
+          }
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "position",
+        "required",
+        "rest",
+        "typeText",
+        "shape",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "rest": {
+          "type": "boolean"
+        },
+        "typeText": {
+          "type": "string"
+        },
+        "shape": {
+          "$ref": "#/$defs/typeShape"
+        },
+        "description": {
+          "type": "string"
+        },
+        "defaultValue": {},
+        "documentedDefaultValue": {},
+        "defaultExpression": {
+          "type": "string"
+        }
+      }
+    },
+    "typeShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "kind",
+        "suggestedWidget"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "any",
+            "unknown",
+            "never",
+            "string",
+            "number",
+            "boolean",
+            "null",
+            "undefined",
+            "void",
+            "union",
+            "intersection",
+            "tuple",
+            "array",
+            "object",
+            "other",
+            "opaque",
+            "record"
+          ]
+        },
+        "suggestedWidget": {
+          "enum": [
+            "number-input",
+            "checkbox",
+            "text-input",
+            "array-input",
+            "tuple-input",
+            "object-editor",
+            "select",
+            "union-input",
+            "composite-input",
+            "non-input",
+            "unknown",
+            "numeric-vector-input",
+            "data-frame-picker",
+            "matrix-picker",
+            "vector-or-matrix-picker",
+            "vector-or-matrix-input",
+            "record-input",
+            "model-result-picker"
+          ]
+        },
+        "literalValue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acceptedValues": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typeShape"
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typeShape"
+          }
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typeShape"
+          }
+        },
+        "element": {
+          "$ref": "#/$defs/typeShape"
+        },
+        "recursive": {
+          "type": "boolean"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/property"
+          }
+        },
+        "indexSignatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/indexSignature"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "typedArray": {
+          "type": "boolean"
+        },
+        "allowsUndefined": {
+          "type": "boolean"
+        },
+        "preset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commonType",
+            "widget"
+          ],
+          "properties": {
+            "commonType": {
+              "type": "string"
+            },
+            "widget": {
+              "type": "string"
+            }
+          }
+        },
+        "keyType": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/typeShape"
+        },
+        "typeParameter": {
+          "type": "boolean"
+        },
+        "arrayLike": {
+          "type": "boolean"
+        }
+      }
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "optional",
+        "readonly",
+        "type",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/typeShape"
+        },
+        "description": {
+          "type": "string"
+        },
+        "defaultValue": {},
+        "documentedDefaultValue": {},
+        "defaultExpression": {
+          "type": "string"
+        }
+      }
+    },
+    "indexSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyType",
+        "value"
+      ],
+      "properties": {
+        "keyType": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/typeShape"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "widget",
+        "source",
+        "label",
+        "help",
+        "required",
+        "order"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "widget": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiresAdapter": {
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "typescript",
+            "contract+typescript",
+            "contract-ui-hint",
+            "ui-preset+typescript"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "labelSource": {
+          "enum": [
+            "explicit",
+            "generated"
+          ]
+        },
+        "help": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "defaultValue": {},
+        "defaultSource": {
+          "enum": [
+            "typescript-static",
+            "contract",
+            "typescript-doc"
+          ]
+        },
+        "acceptedValues": {
+          "type": "array",
+          "items": {}
+        },
+        "group": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "visibleWhen": {
+          "type": "string"
+        },
+        "enabledWhen": {
+          "type": "string"
+        },
+        "advanced": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {}
+        },
+        "semanticType": {
+          "type": "string"
+        },
+        "defaultExpression": {
+          "type": "string"
+        },
+        "documentedDefaultValue": {},
+        "defaultConflict": {
+          "type": "boolean"
+        },
+        "labelMessageId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "helpMessageId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "help": {
+                "type": "string"
+              },
+              "labelMessageId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "helpMessageId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

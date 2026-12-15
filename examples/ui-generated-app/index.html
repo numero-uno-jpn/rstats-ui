@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rStats.js — UI 自動生成サンプル</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b3a; background: #f5f8fa; }
+    body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    main { padding: 1.5rem; background: white; border: 1px solid #dce5eb; border-radius: 12px; }
+    .rstats-ui-field { display: grid; gap: .4rem; margin: 1rem 0; }
+    .rstats-ui-field input, .rstats-ui-field textarea, .rstats-ui-field select { box-sizing: border-box; width: 100%; padding: .6rem; }
+    fieldset { margin: 1rem 0; border: 1px solid #dce5eb; border-radius: 8px; }
+    button { padding: .65rem 1rem; border: 0; border-radius: 8px; background: #0f766e; color: white; cursor: pointer; }
+    output { display: block; margin-top: 1rem; padding: 1rem; background: #eef7f6; border-radius: 8px; white-space: pre-wrap; }
+    small { color: #526574; }
+  </style>
+</head>
+<body>
+  <main>
+    <label for="locale">表示言語 / Language</label>
+    <select id="locale" aria-label="表示言語">
+      <option value="ja" selected>日本語</option>
+      <option value="en">English</option>
+    </select>
+    <h1>平均値を計算する</h1>
+    <p>関数の TypeScript metadata から設定 UI を生成し、既存の rStats.js 関数を呼び出す最小サンプルです。</p>
+    <div id="settings"></div>
+    <button id="run" type="button">平均値を計算</button>
+    <output id="result" aria-live="polite">数値を入力して実行してください。</output>
+    <hr>
+    <h2>2群比較（DataFrame adapter の例）</h2>
+    <p>生成された formula overload のフォームに、アプリ側のデータセット選択 adapter を接続します。</p>
+    <div id="ttest-settings"></div>
+    <button id="run-ttest" type="button">2群比較を実行</button>
+    <output id="ttest-result" aria-live="polite">データセットを選択して実行してください。</output>
+    <hr>
+    <h2>混合モデルの推定（DataFrame adapter の例）</h2>
+    <p>アプリ側のデータセットから DataFrame object を選択し、既存の <code>lmer</code> を呼び出します。</p>
+    <div id="mixed-settings"></div>
+    <button id="run-mixed" type="button">混合モデルを推定</button>
+    <output id="mixed-result" aria-live="polite">モデルを推定してください。</output>
+    <h2>混合モデルの比較（Multi-fit adapter の例）</h2>
+    <p>2つ以上の lmer fit を選択し、配列を受け取る lmerAnova overload を実行します。比較するモデルは同一データ・同一行で、固定効果が入れ子になる必要があります。REML fit は既定で ML に再推定して比較します。</p>
+    <div id="lmer-anova-settings"></div>
+    <button id="run-lmer-anova" type="button">混合モデルを比較</button>
+    <output id="lmer-anova-result" aria-live="polite">先に混合モデルを2つ推定してください。</output>
+    <hr>
+    <h2>一般化混合モデルの比較（Multi-fit adapter の例）</h2>
+    <p>binomial glmer の入れ子モデルを同じデータ・同じ行・同じ応答で推定し、glmerAnova の配列 overload で比較します。family / link / offset / prior weights も一致させます。2件以上の選択が必要です。</p>
+    <div id="glmer-settings"></div>
+    <button id="run-glmer" type="button">一般化混合モデルを推定</button>
+    <output id="glmer-result" aria-live="polite">モデルを推定してください。</output>
+    <div id="glmer-anova-settings"></div>
+    <button id="run-glmer-anova" type="button">一般化混合モデルを比較</button>
+    <output id="glmer-anova-result" aria-live="polite">先に glmer モデルを2つ推定してください。</output>
+    <hr>
+    <h2>非線形回帰モデルの比較（Typed model-result adapter の例）</h2>
+    <p>同じデータに対して簡単なモデルを先に推定し、次にパラメータを追加した入れ子モデルを推定します。登録順の2つ以上の fit を選択して nlsAnova を実行します。</p>
+    <div id="nls-settings"></div>
+    <button id="run-nls" type="button">非線形回帰モデルを推定・登録</button>
+    <output id="nls-result" aria-live="polite">簡単なモデルから順に推定してください。</output>
+    <div id="nls-anova-settings"></div>
+    <button id="run-nls-anova" type="button">非線形回帰モデルを比較</button>
+    <output id="nls-anova-result" aria-live="polite">入れ子モデルを2つ以上登録してください。</output>
+    <h3>非線形モデルの要約（Single-fit model-result adapter）</h3>
+    <p>登録済みの NLS fit object を kind-filtered registry から選び、同じオブジェクト参照を <code>nlsSummary</code> に渡します。</p>
+    <div id="nls-summary-settings"></div>
+    <button id="run-nls-summary" type="button">選択した NLS モデルの要約</button>
+    <output id="nls-summary-result" aria-live="polite">先に NLS モデルを推定してください。</output>
+    <hr>
+    <h2>推定周辺平均（Model-result adapter の例）</h2>
+    <p>推定済みの lmer fit object を kind-filtered registry から選び、既存の <code>emmeans</code> を呼び出します。</p>
+    <div id="emmeans-settings"></div>
+    <button id="run-emmeans" type="button">推定周辺平均を計算</button>
+    <output id="emmeans-result" aria-live="polite">先に混合モデルを推定してください。</output>
+    <hr>
+    <h2>主成分分析（Matrix adapter の例）</h2>
+    <p>JSON 数値行列を編集し、生成フォームから既存の <code>princomp</code> を呼び出します。</p>
+    <div id="pca-settings"></div>
+    <button id="run-pca" type="button">主成分分析を実行</button>
+    <output id="pca-result" aria-live="polite">行列を確認して実行してください。</output>
+    <h2>新しい観測値の主成分得点（Model-result adapter の例）</h2>
+    <p>直前に作成した PCA fit を選択し、新しい観測値の得点を計算します。</p>
+    <div id="predict-settings"></div>
+    <button id="run-predict" type="button">主成分得点を予測</button>
+    <output id="predict-result" aria-live="polite">主成分分析を実行してから予測してください。</output>
+    <h2>因子負荷量の回転（共通 Matrix adapter の例）</h2>
+    <p>同じ matrix adapter を別の矩形行列入力を持つ <code>varimax</code> にも再利用します。</p>
+    <div id="rotation-settings"></div>
+    <button id="run-rotation" type="button">Varimax 回転を実行</button>
+    <output id="rotation-result" aria-live="polite">行列を確認して実行してください。</output>
+  </main>
+  <script type="module" src="../../dist/ui-generated-app.js"></script>
+</body>
+</html>

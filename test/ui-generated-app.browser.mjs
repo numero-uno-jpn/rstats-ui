@@ -1,0 +1,240 @@
+import { chromium } from "playwright";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, normalize, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const origin = "http://rstats-ui.test";
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+};
+
+const browser = await chromium.launch();
+let failures = 0;
+function check(name, condition, detail = "") {
+  if (!condition) {
+    failures++;
+    console.error("FAIL " + name + (detail ? ": " + detail : ""));
+  } else {
+    console.log("PASS " + name);
+  }
+}
+
+try {
+  const page = await browser.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.route(origin + "/**", (route) => {
+    const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
+    const file = normalize(join(root, pathname));
+    if (!file.startsWith(root.endsWith(sep) ? root : root + sep) ||
+        !existsSync(file) || statSync(file).isDirectory()) {
+      return route.fulfill({ status: 404, contentType: "text/plain", body: "not found" });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: mime[extname(file)] ?? "application/octet-stream",
+      body: readFileSync(file),
+    });
+  });
+
+  await page.goto(origin + "/examples/ui-generated-app/index.html");
+  await page.waitForFunction(() => document.querySelector("#settings")?.children.length > 0);
+
+  await page.click("#run-mixed");
+  await page.waitForFunction(() => document.querySelector("#mixed-result")?.textContent?.includes("fixedEffects"));
+  const emmeansPicker = page.locator('#emmeans-settings [data-path="object"] select');
+  await emmeansPicker.waitFor();
+  await emmeansPicker.selectOption("lmer-treatment-1");
+  const selectedLmerModel = await emmeansPicker.inputValue();
+  if (selectedLmerModel !== "lmer-treatment-1") {
+    throw new Error("emmeans picker did not retain the LMM result: " + selectedLmerModel);
+  }
+  await page.click("#run-emmeans");
+  await page.waitForTimeout(250);
+  const lmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
+  if (lmerEmmeansText === "先に混合モデルを推定してください。") {
+    const emmeansState = await page.evaluate(() => ({
+      selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
+      specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
+      buttonDisabled: document.querySelector("#run-emmeans")?.disabled,
+      output: document.querySelector("#emmeans-result")?.textContent,
+    }));
+    throw new Error("LMM emmeans click left the initial output unchanged: " +
+      JSON.stringify(emmeansState) + "; browser errors=" + pageErrors.join(" | "));
+  }
+  let lmerEmmeans;
+  try {
+    lmerEmmeans = JSON.parse(lmerEmmeansText);
+  } catch {
+    throw new Error("LMM emmeans output was not JSON: " + lmerEmmeansText +
+      "; selected=" + selectedLmerModel + "; browser errors=" + pageErrors.join(" | "));
+  }
+  const lmerEmmeansNumbers = Object.values(lmerEmmeans.data ?? {}).flat()
+    .filter((value) => typeof value === "number" && Number.isFinite(value));
+  check("emmeans consumes a registered LmerResult",
+    lmerEmmeans.columns?.length > 0 && lmerEmmeansNumbers.length > 0, lmerEmmeansText);
+  const lmerPicker = page.locator("#lmer-anova-settings select[aria-label='Fits']");
+  await lmerPicker.waitFor();
+  await lmerPicker.selectOption([]);
+  check("LMM multi-fit picker rejects fewer than two selected fits",
+    !(await lmerPicker.evaluate((element) => element.validity.valid)));
+  await page.click("#run-lmer-anova");
+  check("LMM comparison action rejects fewer than two fits",
+    (await page.locator("#lmer-anova-result").textContent()).includes("2件以上"));
+  await lmerPicker.selectOption(["lmer-treatment-1", "lmer-intercept-1"]);
+  check("LMM multi-fit picker accepts two selected fits",
+    await lmerPicker.evaluate((element) => element.validity.valid));
+  await page.click("#run-lmer-anova");
+  await page.waitForTimeout(100);
+  const lmerText = await page.locator("#lmer-anova-result").textContent();
+  if (!lmerText.includes("Chisq")) throw new Error("LMM comparison output did not contain Chisq: " + lmerText + "; browser errors: " + pageErrors.join(" | "));
+  const lmerResult = JSON.parse(lmerText);
+  check("LMM comparison returns a finite likelihood-ratio statistic",
+    lmerResult.Chisq.length === 2 && Number.isFinite(lmerResult.Chisq[1]), JSON.stringify(lmerResult.Chisq));
+
+  await page.click("#run-glmer");
+  await page.waitForFunction(() => document.querySelector("#glmer-result")?.textContent?.includes("logLikelihood"));
+  const specsControl = page.locator('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select');
+  const specsTag = await specsControl.evaluate((element) => element.tagName.toLowerCase());
+  if (specsTag === "select") {
+    await specsControl.selectOption("f");
+  } else {
+    await specsControl.fill("f");
+    await specsControl.press("Tab");
+  }
+  await emmeansPicker.selectOption("glmer-full-1");
+  await page.click("#run-emmeans");
+  await page.waitForTimeout(250);
+  const glmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
+  if (glmerEmmeansText === "先に混合モデルを推定してください。") {
+    const emmeansState = await page.evaluate(() => ({
+      selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
+      specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
+      buttonDisabled: document.querySelector("#run-emmeans")?.disabled,
+      output: document.querySelector("#emmeans-result")?.textContent,
+    }));
+    throw new Error("GLMM emmeans click left the initial output unchanged: " +
+      JSON.stringify(emmeansState) + "; browser errors=" + pageErrors.join(" | "));
+  }
+  let glmerEmmeans;
+  try {
+    glmerEmmeans = JSON.parse(glmerEmmeansText);
+  } catch {
+    throw new Error("GLMM emmeans output was not JSON: " + glmerEmmeansText +
+      "; browser errors=" + pageErrors.join(" | "));
+  }
+  const glmerEmmeansNumbers = Object.values(glmerEmmeans.data ?? {}).flat()
+    .filter((value) => typeof value === "number" && Number.isFinite(value));
+  check("emmeans consumes a registered GlmerResult",
+    glmerEmmeans.columns?.length > 0 && glmerEmmeansNumbers.length > 0, glmerEmmeansText);
+  const glmerPicker = page.locator("#glmer-anova-settings select[aria-label='Fits']");
+  await glmerPicker.waitFor();
+  await glmerPicker.selectOption([]);
+  check("GLMM multi-fit picker rejects fewer than two selected fits",
+    !(await glmerPicker.evaluate((element) => element.validity.valid)));
+  await page.click("#run-glmer-anova");
+  check("GLMM comparison action rejects fewer than two fits",
+    (await page.locator("#glmer-anova-result").textContent()).includes("2件以上"));
+  await glmerPicker.selectOption(["glmer-reduced-1", "glmer-full-1"]);
+  check("GLMM multi-fit picker accepts two selected fits",
+    await glmerPicker.evaluate((element) => element.validity.valid));
+  await page.click("#run-glmer-anova");
+  await page.waitForTimeout(100);
+  const glmerText = await page.locator("#glmer-anova-result").textContent();
+  if (!glmerText.includes("Chisq")) throw new Error("GLMM comparison output did not contain Chisq: " + glmerText + "; browser errors: " + pageErrors.join(" | "));
+  const glmerResult = JSON.parse(glmerText);
+  check("GLMM comparison returns a finite likelihood-ratio statistic",
+    glmerResult.Chisq.length === 2 && Number.isFinite(glmerResult.Chisq[1]), JSON.stringify(glmerResult.Chisq));
+
+  const nlsSettings = page.locator("#nls-settings");
+  const nlsFormulaField = nlsSettings.locator(".rstats-ui-field").filter({ hasText: "Model formula" });
+  const nlsStartField = nlsSettings.locator(".rstats-ui-field").filter({ hasText: "Start value" });
+  if (await nlsFormulaField.count() !== 1 || await nlsStartField.count() !== 1) {
+    throw new Error("NLS formula/start fields were not uniquely rendered: " +
+      JSON.stringify(await nlsSettings.locator("label").evaluateAll((items) =>
+        items.map((item) => item.textContent))));
+  }
+  const nlsFormulaInput = nlsFormulaField.locator("input, textarea");
+  await nlsFormulaInput.fill("rate ~ Vm * conc / (K + conc)");
+  await nlsFormulaInput.press("Tab");
+  const nlsStartInput = nlsStartField.locator("input, textarea");
+  await nlsStartInput.fill('{"Vm":200,"K":0.05}');
+  await nlsStartInput.press("Tab");
+  await page.click("#run-nls");
+  await page.waitForTimeout(150);
+  const firstNlsText = await page.locator("#nls-result").textContent();
+  if (!firstNlsText.includes("coefficients")) {
+    const fields = await page.locator("#nls-settings label").evaluateAll((items) => items.map((item) => item.textContent));
+    throw new Error("First NLS fit failed: " + firstNlsText + "; form labels: " + JSON.stringify(fields) + "; browser errors: " + pageErrors.join(" | "));
+  }
+  const nestedFormula = "rate ~ (Vm + delV * treated) * conc / (K + conc)";
+  await nlsFormulaInput.fill(nestedFormula);
+  await nlsFormulaInput.press("Tab");
+  await nlsStartInput.fill('{"Vm":160,"delV":40,"K":0.05}');
+  await nlsStartInput.press("Tab");
+  const committedFormula = await nlsFormulaInput.inputValue();
+  const committedStartText = await nlsStartInput.inputValue();
+  const committedStart = JSON.parse(committedStartText);
+  if (committedFormula !== nestedFormula ||
+      JSON.stringify(committedStart) !== JSON.stringify({ Vm: 160, delV: 40, K: 0.05 })) {
+    throw new Error("NLS form did not retain the second model inputs: " +
+      JSON.stringify({ committedFormula, committedStart }) + "; browser errors: " + pageErrors.join(" | "));
+  }
+  await page.click("#run-nls");
+  await page.waitForTimeout(150);
+  const secondNlsText = await page.locator("#nls-result").textContent();
+  if (!secondNlsText.includes("coefficients")) {
+    const fields = await page.locator("#nls-settings label").evaluateAll((items) => items.map((item) => item.textContent));
+    throw new Error("Second NLS fit failed: " + secondNlsText + "; form labels: " + JSON.stringify(fields) + "; browser errors: " + pageErrors.join(" | "));
+  }
+  const nlsSummaryPicker = page.locator("#nls-summary-settings select");
+  const nlsSummaryOptionValues = (await nlsSummaryPicker.locator("option").evaluateAll((options) =>
+    options.map((option) => option.value))).filter((value) => value !== "");
+  if (nlsSummaryOptionValues.length < 2) {
+    throw new Error("NLS summary picker should expose the registered NlsResult fits: " +
+      JSON.stringify(nlsSummaryOptionValues));
+  }
+  await nlsSummaryPicker.selectOption(nlsSummaryOptionValues[0]);
+  await page.click("#run-nls-summary");
+  const nlsSummaryText = await page.locator("#nls-summary-result").textContent() ?? "";
+  const nlsSummaryValue = JSON.parse(nlsSummaryText);
+  check("NLS single-fit model-result picker invokes nlsSummary",
+    nlsSummaryValue.coefficients?.rows?.includes("Vm") === true &&
+    nlsSummaryValue.coefficients?.values?.every((row) => row.every(Number.isFinite)) === true);
+
+  const nlsPicker = page.locator("#nls-anova-settings select[aria-label='Fits']");
+  await nlsPicker.waitFor();
+  await nlsPicker.selectOption([]);
+  check("NLS multi-fit picker rejects fewer than two selected fits",
+    !(await nlsPicker.evaluate((element) => element.validity.valid)));
+  await page.click("#run-nls-anova");
+  check("NLS comparison action rejects fewer than two fits",
+    (await page.locator("#nls-anova-result").textContent()).includes("2件以上"));
+  const nlsOptionValues = await nlsPicker.locator("option").evaluateAll((options) =>
+    options.map((option) => option.value));
+  if (nlsOptionValues.length < 2) {
+    throw new Error("NLS multi-fit picker should expose both registered fits; options: " +
+      JSON.stringify(nlsOptionValues) + "; first fit: " + firstNlsText + "; second fit: " +
+      secondNlsText + "; browser errors: " + pageErrors.join(" | "));
+  }
+  await nlsPicker.selectOption(nlsOptionValues.slice(0, 2));
+  check("NLS multi-fit picker accepts two selected fits",
+    await nlsPicker.evaluate((element) => element.validity.valid));
+  await page.click("#run-nls-anova");
+  await page.waitForTimeout(100);
+  const nlsText = await page.locator("#nls-anova-result").textContent();
+  if (!nlsText.includes("F value")) throw new Error("NLS comparison output did not contain F value: " + nlsText + "; browser errors: " + pageErrors.join(" | "));
+  const nlsResult = JSON.parse(nlsText);
+  const nlsF = Number(nlsResult.table["F value"][1]);
+  check("NLS comparison returns a finite nested-model F statistic",
+    Number.isFinite(nlsF), JSON.stringify(nlsResult.table["F value"]));
+
+  check("sample page has no uncaught browser errors", pageErrors.length === 0, pageErrors.join(" | "));
+} finally {
+  await browser.close();
+}
+
+process.exitCode = failures > 0 ? 1 : 0;
