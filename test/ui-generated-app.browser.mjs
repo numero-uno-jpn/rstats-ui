@@ -58,6 +58,32 @@ try {
   });
   await page.goto(origin + "/index.html");
   await page.waitForFunction(() => document.querySelector("#settings")?.children.length > 0);
+  // English by default: the page's own texts and the forms
+  const pageTexts = () => page.evaluate(() => ({
+    lang: document.documentElement.lang,
+    title: document.title,
+    h1: document.querySelector("h1")?.textContent,
+    run: document.querySelector("#run-emmeans")?.textContent,
+    emmeans: document.querySelector("#emmeans-result")?.textContent,
+    intro: document.querySelector('[data-text="emmeans.intro"]')?.innerHTML,
+  }));
+  const english = await pageTexts();
+  check("the page is in English by default", english.lang === "en" && english.h1 === "Compute a mean" &&
+    english.run === "Compute the estimated marginal means" && english.emmeans === "Fit a mixed model first." &&
+    english.intro.includes("<code>emmeans</code>"), JSON.stringify(english));
+  // help texts: inline code as <code> (built from text), no TSDoc links or backticks left
+  const helpState = await page.evaluate(() => {
+    const helps = [...document.querySelectorAll(".rstats-ui-field small")];
+    return {
+      helps: helps.length,
+      withCode: helps.filter((help) => help.querySelector("code")).length,
+      raw: helps.filter((help) => /\{@link|`/.test(help.textContent ?? "")).map((help) => help.textContent),
+      titles: [...document.querySelectorAll("label[title], option[title]")].filter((item) => /\{@link|`/.test(item.title)).length,
+      example: helps.find((help) => help.querySelector("code"))?.innerHTML,
+    };
+  });
+  check("help texts show inline code as <code>, without TSDoc links or backticks",
+    helpState.withCode > 0 && helpState.raw.length === 0 && helpState.titles === 0, JSON.stringify(helpState).slice(0, 400));
 
   await page.click("#run-mixed");
   await page.waitForFunction(() => document.querySelector("#mixed-result")?.textContent?.includes("fixedEffects"));
@@ -78,7 +104,7 @@ try {
   await page.click("#run-emmeans");
   await page.waitForTimeout(250);
   const lmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
-  if (lmerEmmeansText === "先に混合モデルを推定してください。") {
+  if (lmerEmmeansText === "Fit a mixed model first.") {
     const emmeansState = await page.evaluate(() => ({
       selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
       specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
@@ -106,7 +132,7 @@ try {
     !(await lmerPicker.evaluate((element) => element.validity.valid)));
   await page.click("#run-lmer-anova");
   check("LMM comparison action rejects fewer than two fits",
-    (await page.locator("#lmer-anova-result").textContent()).includes("2件以上"));
+    (await page.locator("#lmer-anova-result").textContent()).includes("two or more"));
   await lmerPicker.selectOption(["lmer-treatment-1", "lmer-intercept-1"]);
   check("LMM multi-fit picker accepts two selected fits",
     await lmerPicker.evaluate((element) => element.validity.valid));
@@ -132,7 +158,7 @@ try {
   await page.click("#run-emmeans");
   await page.waitForTimeout(250);
   const glmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
-  if (glmerEmmeansText === "先に混合モデルを推定してください。") {
+  if (glmerEmmeansText === "Fit a mixed model first.") {
     const emmeansState = await page.evaluate(() => ({
       selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
       specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
@@ -160,7 +186,7 @@ try {
     !(await glmerPicker.evaluate((element) => element.validity.valid)));
   await page.click("#run-glmer-anova");
   check("GLMM comparison action rejects fewer than two fits",
-    (await page.locator("#glmer-anova-result").textContent()).includes("2件以上"));
+    (await page.locator("#glmer-anova-result").textContent()).includes("two or more"));
   await glmerPicker.selectOption(["glmer-reduced-1", "glmer-full-1"]);
   check("GLMM multi-fit picker accepts two selected fits",
     await glmerPicker.evaluate((element) => element.validity.valid));
@@ -235,7 +261,7 @@ try {
     !(await nlsPicker.evaluate((element) => element.validity.valid)));
   await page.click("#run-nls-anova");
   check("NLS comparison action rejects fewer than two fits",
-    (await page.locator("#nls-anova-result").textContent()).includes("2件以上"));
+    (await page.locator("#nls-anova-result").textContent()).includes("two or more"));
   const nlsOptionValues = await nlsPicker.locator("option").evaluateAll((options) =>
     options.map((option) => option.value));
   if (nlsOptionValues.length < 2) {
@@ -281,6 +307,30 @@ try {
     check(`${locale}: the emmeans form on the lmer fit is translated and runs`,
       labels.length === englishLabels.length && translated.length >= labels.length * 0.8 && numbers.length > 0,
       `${translated.length}/${labels.length} labels translated (${labels.slice(0, 4).join(" | ")}); output ${text.slice(0, 160)}`);
+  }
+  // Japanese: the page's own texts too; a message of the page follows the language, a result stays
+  const japanese = await pageTexts();
+  check("ja: the page's own texts are Japanese", japanese.lang === "ja" && japanese.h1 === "平均値を計算する" &&
+    japanese.title === "rStats.js — UI 自動生成サンプル" && japanese.run === "推定周辺平均を計算" &&
+    japanese.intro.includes("<code>emmeans</code>"), JSON.stringify(japanese));
+  await lmerPicker.selectOption([]);
+  await page.click("#run-lmer-anova");
+  const jaMessage = await page.locator("#lmer-anova-result").textContent();
+  await switchTo("en");
+  const enMessage = await page.locator("#lmer-anova-result").textContent();
+  const keptResult = await page.locator("#emmeans-result").textContent() ?? "";
+  check("a message of the page follows the language, a result stays",
+    jaMessage === "比較するモデルを2件以上選択してください。" && enMessage === "Choose two or more models to compare." &&
+    keptResult.startsWith("{"), JSON.stringify({ jaMessage, enMessage, keptResult: keptResult.slice(0, 40) }));
+  await switchTo("ko");
+  const korean = await pageTexts();
+  check("ko: the page's own texts fall back to English", korean.h1 === "Compute a mean", JSON.stringify(korean));
+  // phone width: no horizontal scrolling, in English and Japanese
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const locale of ["en", "ja"]) {
+    await switchTo(locale);
+    const widths = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    check(`${locale}: the page fits a phone's width (360 px)`, widths.scroll <= widths.client, JSON.stringify(widths));
   }
   check("sample page has no uncaught browser errors", pageErrors.length === 0, pageErrors.join(" | "));
 } finally {

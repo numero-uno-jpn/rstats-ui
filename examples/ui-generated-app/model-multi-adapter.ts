@@ -1,4 +1,5 @@
 import type { UiWidgetAdapter } from "../../src/domRenderer.js";
+import { sampleText } from "./sample-texts.js";
 
 export interface ModelResultChoice<T> {
   readonly id: string;
@@ -31,7 +32,7 @@ export function createModelResultMultiPickerAdapter<T>(
     select.disabled = disabled;
     select.required = control.required;
     select.setAttribute("aria-label", control.label);
-    select.title = "Select at least " + minimumSelection + " fitted results.";
+    select.title = sampleText("models.selectAtLeast", { n: minimumSelection });
 
     for (const model of available) {
       const option = document.createElement("option");
@@ -50,7 +51,7 @@ export function createModelResultMultiPickerAdapter<T>(
         .map((model) => model.value);
       select.setCustomValidity(
         selected.length < minimumSelection
-          ? "At least " + minimumSelection + " fitted results must be selected."
+          ? sampleText("models.atLeastRequired", { n: minimumSelection })
           : "",
       );
       if (emitChange) onChange(selected);
@@ -70,7 +71,7 @@ export function createModelResultMultiPickerAdapter<T>(
 export function createModelResultPickerAdapter<T>(
   models: readonly ModelResultChoice<T>[] | (() => readonly ModelResultChoice<T>[]),
   allowedKinds: readonly string[],
-  placeholderText: string,
+  placeholderText: string | (() => string),
 ): UiWidgetAdapter {
   return ({ document, value, disabled, onChange }) => {
     const available = (typeof models === "function" ? models() : models)
@@ -79,7 +80,7 @@ export function createModelResultPickerAdapter<T>(
     select.disabled = disabled;
     const placeholder = document.createElement("option");
     placeholder.value = "";
-    placeholder.textContent = placeholderText;
+    placeholder.textContent = typeof placeholderText === "function" ? placeholderText() : placeholderText;
     select.append(placeholder);
     for (const model of available) {
       const option = document.createElement("option");

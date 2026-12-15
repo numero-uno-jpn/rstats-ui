@@ -49,17 +49,38 @@ import {
   createAnalysisMatrixAdapters,
   matrixInputAdapter,
 } from "../examples/ui-generated-app/matrix-adapters.js";
+import { SAMPLE_LOCALE_RESOURCES, sampleText, setSampleTranslator } from "../examples/ui-generated-app/sample-texts.js";
+import { createUiLocalizationCatalog, createUiTranslator, validateUiLocalizationCatalog } from "../src/index.js";
 
 
+
+describe("sample texts", () => {
+  it("have English and Japanese with the same IDs and placeholders, English for the other languages", () => {
+    const catalog = createUiLocalizationCatalog(...SAMPLE_LOCALE_RESOURCES);
+    expect(validateUiLocalizationCatalog(catalog)).toEqual([]);
+    const [en, ja] = SAMPLE_LOCALE_RESOURCES;
+    expect(Object.keys(ja!.messages).sort()).toEqual(Object.keys(en!.messages).sort());
+    try {
+      setSampleTranslator(createUiTranslator(catalog, "ja"));
+      expect(sampleText("record.finite", { key: "a" })).toBe("値「a」は有限な数値にしてください。");
+      expect(() => matrixInputAdapter([[Number.NaN]])).toThrow(/同じ列数/);
+      setSampleTranslator(createUiTranslator(catalog, "ko"));
+      expect(sampleText("chooseTwo")).toBe("Choose two or more models to compare.");
+    } finally {
+      setSampleTranslator(undefined);
+    }
+    expect(sampleText("model.nls", { n: 2, formula: "y ~ a * x" })).toBe("NLS fit 2 — y ~ a * x");
+  });
+});
 
 describe("sample UI matrix adapter factory", () => {
   it("requires exactly the registered function paths and valid defaults", () => {
     expect(() => createAnalysisMatrixAdapters("princomp", {})).toThrow(/default matrix is required/);
     expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1]], extra: [[2]] })).toThrow(/No matrix adapter path/);
-    expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1], [2, 3]] })).toThrow(/同じ列数/);
-    expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1, Number.POSITIVE_INFINITY]] })).toThrow(/有限な数値/);
+    expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1], [2, 3]] })).toThrow(/same number of columns/);
+    expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1, Number.POSITIVE_INFINITY]] })).toThrow(/finite numbers/);
     expect(() => createAnalysisMatrixAdapters("unknown" as never, { x: [[1]] })).toThrow(/Unknown analysis matrix function/);
-    expect(() => matrixInputAdapter([[Number.NaN]])).toThrow(/有限な数値/);
+    expect(() => matrixInputAdapter([[Number.NaN]])).toThrow(/finite numbers/);
     expect(() => createAnalysisMatrixAdapters("mvrnorm", { Sigma: [[1]] })).not.toThrow();
     expect(() => createAnalysisMatrixAdapters("princomp", { x: [[1]] })).not.toThrow();
   });
@@ -245,7 +266,7 @@ describe("sample UI record adapter value contracts", () => {
     expect(runAdapter(
       createRecordInputAdapters("nls")["record-input"]!,
       '{"start":null}',
-    ).validity).toMatch(/有限な数値/);
+    ).validity).toMatch(/finite number/);
 
     const pairs = runAdapter(
       createRecordInputAdapters("btm")["record-input"]!,
@@ -255,7 +276,7 @@ describe("sample UI record adapter value contracts", () => {
     expect(runAdapter(
       createRecordInputAdapters("btm")["record-input"]!,
       '{"contest":["only-one"]}',
-    ).validity).toMatch(/文字列2個/);
+    ).validity).toMatch(/two strings/);
 
     const matrices = runAdapter(
       createRecordInputAdapters("rmaMv")["record-input"]!,
@@ -267,7 +288,7 @@ describe("sample UI record adapter value contracts", () => {
     expect(runAdapter(
       createRecordInputAdapters("rmaMv")["record-input"]!,
       '{"study":{"names":["a","a"],"values":[[1,0],[0,1]]}}',
-    ).validity).toMatch(/重複/);
+    ).validity).toMatch(/must not repeat/);
   });
 
   it("resolves callback and time-operation registry IDs to original values", () => {
@@ -294,12 +315,12 @@ describe("sample UI record adapter value contracts", () => {
     const callbackAdapter = createRecordInputAdapters("pivotLonger", {
       namesTransformCallbacks: { identity: callback },
     })["record-input"]!;
-    expect(runAdapter(callbackAdapter, '{"name":"missing"}').validity).toMatch(/登録済み callback ID/);
+    expect(runAdapter(callbackAdapter, '{"name":"missing"}').validity).toMatch(/registered callback/);
 
     const operationAdapter = createRecordInputAdapters("tmerge", {
       timeOperations: { valid: {} },
     })["record-input"]!;
-    expect(runAdapter(operationAdapter, '{"name":"missing"}').validity).toMatch(/登録済み operation ID/);
+    expect(runAdapter(operationAdapter, '{"name":"missing"}').validity).toMatch(/registered operation/);
   });
 
   it("rejects non-object JSON and malformed JSON without emitting a replacement value", () => {

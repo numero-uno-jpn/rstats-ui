@@ -1,4 +1,5 @@
 import type { UiWidgetAdapter } from "../../src/domRenderer.js";
+import { sampleText } from "./sample-texts.js";
 
 function parseNumericMatrixInput(source: string, allowVector: boolean): number[][] | number[] {
   const value: unknown = JSON.parse(source);
@@ -9,13 +10,13 @@ function parseNumericMatrixInput(source: string, allowVector: boolean): number[]
   if (!Array.isArray(value) || value.length === 0 ||
       !value.every((row) => Array.isArray(row) && row.length > 0)) {
     throw new TypeError(allowVector
-      ? "入力は有限な数値ベクトルまたは数値行列にしてください。"
-      : "行列は空でない数値配列の配列にしてください。");
+      ? sampleText("matrix.vectorOrMatrix")
+      : sampleText("matrix.arrays"));
   }
   const width = value[0].length;
   if (!value.every((row) => row.length === width &&
       row.every((cell: unknown) => typeof cell === "number" && Number.isFinite(cell)))) {
-    throw new TypeError("行列は同じ列数の有限な数値だけで構成してください。");
+    throw new TypeError(sampleText("matrix.rectangular"));
   }
   return value as number[][];
 }
@@ -43,8 +44,8 @@ export function matrixInputAdapter(
     textarea.disabled = disabled;
     textarea.value = initialValue === undefined ? "" : JSON.stringify(initialValue, null, 2);
     textarea.setAttribute("aria-label", control.label + (allowVector
-      ? "（JSON 数値ベクトル / 行列）"
-      : "（JSON 数値行列）"));
+      ? sampleText("matrix.suffixVector")
+      : sampleText("matrix.suffix")));
     textarea.addEventListener("change", () => {
       if (defaultValue === undefined && textarea.value.trim() === "") {
         textarea.setCustomValidity("");
@@ -56,7 +57,7 @@ export function matrixInputAdapter(
         textarea.setCustomValidity("");
         onChange(parsed);
       } catch (error) {
-        textarea.setCustomValidity(error instanceof Error ? error.message : "行列の形式が不正です。");
+        textarea.setCustomValidity(error instanceof Error ? error.message : sampleText("matrix.invalid"));
         textarea.reportValidity();
       }
     });

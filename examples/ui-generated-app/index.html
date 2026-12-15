@@ -1,27 +1,33 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>rStats.js — UI 自動生成サンプル</title>
+  <title>rStats.js — generated settings forms (sample)</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b3a; background: #f5f8fa; }
     body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
     main { padding: 1.5rem; background: white; border: 1px solid #dce5eb; border-radius: 12px; }
     .rstats-ui-field { display: grid; gap: .4rem; margin: 1rem 0; }
     .rstats-ui-field input, .rstats-ui-field textarea, .rstats-ui-field select { box-sizing: border-box; width: 100%; padding: .6rem; }
-    fieldset { margin: 1rem 0; border: 1px solid #dce5eb; border-radius: 8px; }
+    fieldset { min-width: 0; margin: 1rem 0; border: 1px solid #dce5eb; border-radius: 8px; }
     button { padding: .65rem 1rem; border: 0; border-radius: 8px; background: #0f766e; color: white; cursor: pointer; }
-    output { display: block; margin-top: 1rem; padding: 1rem; background: #eef7f6; border-radius: 8px; white-space: pre-wrap; }
-    small { color: #526574; }
+    output { display: block; margin-top: 1rem; padding: 1rem; background: #eef7f6; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    small { color: #526574; overflow-wrap: anywhere; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; padding: 0 .2em; background: #eef2f5; border-radius: 4px; overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      body { margin: 1rem auto; padding: 0 .5rem; }
+      main { padding: 1rem; }
+      button { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <label for="locale">表示言語 / Language</label>
-    <select id="locale" aria-label="表示言語">
-      <option value="ja" selected>日本語</option>
-      <option value="en">English</option>
+    <label for="locale" data-text="language">Language</label>
+    <select id="locale">
+      <option value="en" selected>English</option>
+      <option value="ja">日本語</option>
       <option value="zh-Hans">简体中文</option>
       <option value="ko">한국어</option>
       <option value="es">Español</option>
@@ -29,73 +35,73 @@
       <option value="fr">Français</option>
       <option value="pt-BR">Português (Brasil)</option>
     </select>
-    <h1>平均値を計算する</h1>
-    <p>関数の TypeScript metadata から設定 UI を生成し、既存の rStats.js 関数を呼び出す最小サンプルです。</p>
+    <h1 data-text="mean.heading">Compute a mean</h1>
+    <p data-text="mean.intro">A minimal sample: a settings form generated from the function's TypeScript metadata calls an existing rStats.js function.</p>
     <div id="settings"></div>
-    <button id="run" type="button">平均値を計算</button>
-    <output id="result" aria-live="polite">数値を入力して実行してください。</output>
+    <button id="run" type="button" data-text="mean.run">Compute the mean</button>
+    <output id="result" aria-live="polite" data-text="mean.initial">Enter numbers and run.</output>
     <hr>
-    <h2>2群比較（DataFrame adapter の例）</h2>
-    <p>生成された formula overload のフォームに、アプリ側のデータセット選択 adapter を接続します。</p>
+    <h2 data-text="ttest.heading">Two-group comparison (DataFrame adapter)</h2>
+    <p data-text="ttest.intro">Connects the application's dataset picker adapter to the generated form of the formula overload.</p>
     <div id="ttest-settings"></div>
-    <button id="run-ttest" type="button">2群比較を実行</button>
-    <output id="ttest-result" aria-live="polite">データセットを選択して実行してください。</output>
+    <button id="run-ttest" type="button" data-text="ttest.run">Run the two-group comparison</button>
+    <output id="ttest-result" aria-live="polite" data-text="ttest.initial">Choose a dataset and run.</output>
     <hr>
-    <h2>混合モデルの推定（DataFrame adapter の例）</h2>
-    <p>アプリ側のデータセットから DataFrame object を選択し、既存の <code>lmer</code> を呼び出します。</p>
+    <h2 data-text="mixed.heading">Fitting mixed models (DataFrame adapter)</h2>
+    <p data-text="mixed.intro">Chooses a DataFrame object from the application's datasets and calls the existing <code>lmer</code>.</p>
     <div id="mixed-settings"></div>
-    <button id="run-mixed" type="button">混合モデルを推定</button>
-    <output id="mixed-result" aria-live="polite">モデルを推定してください。</output>
-    <h2>混合モデルの比較（Multi-fit adapter の例）</h2>
-    <p>2つ以上の lmer fit を選択し、配列を受け取る lmerAnova overload を実行します。比較するモデルは同一データ・同一行で、固定効果が入れ子になる必要があります。REML fit は既定で ML に再推定して比較します。</p>
+    <button id="run-mixed" type="button" data-text="mixed.run">Fit the mixed models</button>
+    <output id="mixed-result" aria-live="polite" data-text="fitModels">Fit the models.</output>
+    <h2 data-text="lmerAnova.heading">Comparing mixed models (multi-fit adapter)</h2>
+    <p data-text="lmerAnova.intro">Choose two or more lmer fits and run the lmerAnova overload that takes an array. The models compared need the same data and rows, with nested fixed effects. REML fits are refitted by ML for the comparison by default.</p>
     <div id="lmer-anova-settings"></div>
-    <button id="run-lmer-anova" type="button">混合モデルを比較</button>
-    <output id="lmer-anova-result" aria-live="polite">先に混合モデルを2つ推定してください。</output>
+    <button id="run-lmer-anova" type="button" data-text="lmerAnova.run">Compare the mixed models</button>
+    <output id="lmer-anova-result" aria-live="polite" data-text="lmerAnova.initial">Fit two mixed models first.</output>
     <hr>
-    <h2>一般化混合モデルの比較（Multi-fit adapter の例）</h2>
-    <p>binomial glmer の入れ子モデルを同じデータ・同じ行・同じ応答で推定し、glmerAnova の配列 overload で比較します。family / link / offset / prior weights も一致させます。2件以上の選択が必要です。</p>
+    <h2 data-text="glmer.heading">Comparing generalized mixed models (multi-fit adapter)</h2>
+    <p data-text="glmer.intro">Fits nested binomial glmer models on the same data, rows and response, and compares them with the array overload of glmerAnova. The family, link, offset and prior weights match too. Choose two or more.</p>
     <div id="glmer-settings"></div>
-    <button id="run-glmer" type="button">一般化混合モデルを推定</button>
-    <output id="glmer-result" aria-live="polite">モデルを推定してください。</output>
+    <button id="run-glmer" type="button" data-text="glmer.run">Fit the generalized mixed models</button>
+    <output id="glmer-result" aria-live="polite" data-text="fitModels">Fit the models.</output>
     <div id="glmer-anova-settings"></div>
-    <button id="run-glmer-anova" type="button">一般化混合モデルを比較</button>
-    <output id="glmer-anova-result" aria-live="polite">先に glmer モデルを2つ推定してください。</output>
+    <button id="run-glmer-anova" type="button" data-text="glmerAnova.run">Compare the generalized mixed models</button>
+    <output id="glmer-anova-result" aria-live="polite" data-text="glmerAnova.initial">Fit two glmer models first.</output>
     <hr>
-    <h2>非線形回帰モデルの比較（Typed model-result adapter の例）</h2>
-    <p>同じデータに対して簡単なモデルを先に推定し、次にパラメータを追加した入れ子モデルを推定します。登録順の2つ以上の fit を選択して nlsAnova を実行します。</p>
+    <h2 data-text="nls.heading">Comparing nonlinear regression models (typed model-result adapter)</h2>
+    <p data-text="nls.intro">Fit a simple model on the data first, then a nested model with one more parameter. Choose two or more fits, in the order registered, and run nlsAnova.</p>
     <div id="nls-settings"></div>
-    <button id="run-nls" type="button">非線形回帰モデルを推定・登録</button>
-    <output id="nls-result" aria-live="polite">簡単なモデルから順に推定してください。</output>
+    <button id="run-nls" type="button" data-text="nls.run">Fit and register the nonlinear regression model</button>
+    <output id="nls-result" aria-live="polite" data-text="nls.initial">Fit the models, the simple one first.</output>
     <div id="nls-anova-settings"></div>
-    <button id="run-nls-anova" type="button">非線形回帰モデルを比較</button>
-    <output id="nls-anova-result" aria-live="polite">入れ子モデルを2つ以上登録してください。</output>
-    <h3>非線形モデルの要約（Single-fit model-result adapter）</h3>
-    <p>登録済みの NLS fit object を kind-filtered registry から選び、同じオブジェクト参照を <code>nlsSummary</code> に渡します。</p>
+    <button id="run-nls-anova" type="button" data-text="nlsAnova.run">Compare the nonlinear regression models</button>
+    <output id="nls-anova-result" aria-live="polite" data-text="nlsAnova.initial">Register two or more nested models.</output>
+    <h3 data-text="nlsSummary.heading">Summary of a nonlinear model (single-fit model-result adapter)</h3>
+    <p data-text="nlsSummary.intro">Chooses a registered NLS fit object from the kind-filtered registry and passes the same object reference to <code>nlsSummary</code>.</p>
     <div id="nls-summary-settings"></div>
-    <button id="run-nls-summary" type="button">選択した NLS モデルの要約</button>
-    <output id="nls-summary-result" aria-live="polite">先に NLS モデルを推定してください。</output>
+    <button id="run-nls-summary" type="button" data-text="nlsSummary.run">Summarize the chosen NLS model</button>
+    <output id="nls-summary-result" aria-live="polite" data-text="nlsSummary.initial">Fit an NLS model first.</output>
     <hr>
-    <h2>推定周辺平均（Model-result adapter の例）</h2>
-    <p>推定済みの lmer fit object を kind-filtered registry から選び、既存の <code>emmeans</code> を呼び出します。</p>
+    <h2 data-text="emmeans.heading">Estimated marginal means (model-result adapter)</h2>
+    <p data-text="emmeans.intro">Chooses a fitted lmer object from the kind-filtered registry and calls the existing <code>emmeans</code>.</p>
     <div id="emmeans-settings"></div>
-    <button id="run-emmeans" type="button">推定周辺平均を計算</button>
-    <output id="emmeans-result" aria-live="polite">先に混合モデルを推定してください。</output>
+    <button id="run-emmeans" type="button" data-text="emmeans.run">Compute the estimated marginal means</button>
+    <output id="emmeans-result" aria-live="polite" data-text="emmeans.initial">Fit a mixed model first.</output>
     <hr>
-    <h2>主成分分析（Matrix adapter の例）</h2>
-    <p>JSON 数値行列を編集し、生成フォームから既存の <code>princomp</code> を呼び出します。</p>
+    <h2 data-text="pca.heading">Principal component analysis (matrix adapter)</h2>
+    <p data-text="pca.intro">Edit a JSON numeric matrix and call the existing <code>princomp</code> from the generated form.</p>
     <div id="pca-settings"></div>
-    <button id="run-pca" type="button">主成分分析を実行</button>
-    <output id="pca-result" aria-live="polite">行列を確認して実行してください。</output>
-    <h2>新しい観測値の主成分得点（Model-result adapter の例）</h2>
-    <p>直前に作成した PCA fit を選択し、新しい観測値の得点を計算します。</p>
+    <button id="run-pca" type="button" data-text="pca.run">Run the principal component analysis</button>
+    <output id="pca-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</output>
+    <h2 data-text="predict.heading">Component scores of new observations (model-result adapter)</h2>
+    <p data-text="predict.intro">Choose the PCA fit made above and compute the scores of new observations.</p>
     <div id="predict-settings"></div>
-    <button id="run-predict" type="button">主成分得点を予測</button>
-    <output id="predict-result" aria-live="polite">主成分分析を実行してから予測してください。</output>
-    <h2>因子負荷量の回転（共通 Matrix adapter の例）</h2>
-    <p>同じ matrix adapter を別の矩形行列入力を持つ <code>varimax</code> にも再利用します。</p>
+    <button id="run-predict" type="button" data-text="predict.run">Predict the component scores</button>
+    <output id="predict-result" aria-live="polite" data-text="predict.initial">Run the principal component analysis, then predict.</output>
+    <h2 data-text="rotation.heading">Rotating factor loadings (shared matrix adapter)</h2>
+    <p data-text="rotation.intro">Reuses the same matrix adapter for <code>varimax</code>, which has another rectangular matrix input.</p>
     <div id="rotation-settings"></div>
-    <button id="run-rotation" type="button">Varimax 回転を実行</button>
-    <output id="rotation-result" aria-live="polite">行列を確認して実行してください。</output>
+    <button id="run-rotation" type="button" data-text="rotation.run">Run the varimax rotation</button>
+    <output id="rotation-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</output>
   </main>
   <!-- rStats.js from jsDelivr (scripts/build-example.mjs writes the import map for the version of the metadata) -->
   <!-- IMPORT_MAP -->

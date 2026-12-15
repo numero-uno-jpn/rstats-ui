@@ -1,4 +1,5 @@
 import type { UiWidgetAdapter } from "../../src/domRenderer.js";
+import { sampleText, type SampleTextId } from "./sample-texts.js";
 
 type JsonRecord = Record<string, unknown>;
 type PivotValue = string | number | boolean | null;
@@ -6,7 +7,7 @@ type PivotValue = string | number | boolean | null;
 function parseJsonRecord(source: string): JsonRecord {
   const value: unknown = JSON.parse(source);
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    throw new TypeError("JSON object を入力してください。");
+    throw new TypeError(sampleText("record.object"));
   }
   return value as JsonRecord;
 }
@@ -14,7 +15,7 @@ function parseJsonRecord(source: string): JsonRecord {
 function createRecordAdapter(
   parse: (source: string) => unknown,
   emptyValue: unknown = {},
-  ariaSuffix = "（JSON object）",
+  ariaSuffix: SampleTextId | (() => string) = "record.suffixJson",
   format: (value: unknown) => string = (value) => JSON.stringify(value ?? emptyValue, null, 2) ?? "{}",
 ): UiWidgetAdapter {
   return ({ document, control, value, disabled, onChange }) => {
@@ -22,14 +23,15 @@ function createRecordAdapter(
     textarea.rows = 7;
     textarea.disabled = disabled;
     textarea.value = format(value);
-    textarea.setAttribute("aria-label", control.label + ariaSuffix);
+    textarea.setAttribute("aria-label", control.label +
+      (typeof ariaSuffix === "function" ? ariaSuffix() : sampleText(ariaSuffix)));
     textarea.addEventListener("change", () => {
       try {
         const parsed = parse(textarea.value);
         textarea.setCustomValidity("");
         onChange(parsed);
       } catch (error) {
-        textarea.setCustomValidity(error instanceof Error ? error.message : "入力形式が不正です。");
+        textarea.setCustomValidity(error instanceof Error ? error.message : sampleText("record.invalid"));
         textarea.reportValidity();
       }
     });
@@ -41,19 +43,19 @@ function createRecordAdapter(
 export const jsonRecordAdapter: UiWidgetAdapter = createRecordAdapter(parseJsonRecord);
 
 /** aggregate.by: preserve the named grouping map without guessing its domain-specific semantics. */
-export const groupingLabelsAdapter: UiWidgetAdapter = createRecordAdapter(parseJsonRecord, {}, "（grouping map）");
+export const groupingLabelsAdapter: UiWidgetAdapter = createRecordAdapter(parseJsonRecord, {}, "record.suffixGrouping");
 
 /** distSummary.params, mediate.options.covariates, and nls.options.start. */
-export function numericRecordAdapter(label = "（有限な数値 map）"): UiWidgetAdapter {
+export function numericRecordAdapter(label?: string): UiWidgetAdapter {
   return createRecordAdapter((source) => {
     const record = parseJsonRecord(source);
     for (const [key, value] of Object.entries(record)) {
       if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw new TypeError("値「" + key + "」は有限な数値にしてください。");
+        throw new TypeError(sampleText("record.finite", { key }));
       }
     }
     return record;
-  }, {}, label);
+  }, {}, () => label ?? sampleText("record.suffixNumeric"));
 }
 
 /** btm.options.contestCovariates: each named entry is a pair of strings. */
@@ -62,11 +64,11 @@ export const stringPairRecordAdapter: UiWidgetAdapter = createRecordAdapter((sou
   for (const [key, value] of Object.entries(record)) {
     if (!Array.isArray(value) || value.length !== 2 ||
         !value.every((part) => typeof part === "string")) {
-      throw new TypeError("値「" + key + "」は文字列2個の配列にしてください。");
+      throw new TypeError(sampleText("record.pair", { key }));
     }
   }
   return record;
-}, {}, "（文字列ペア map）");
+}, {}, "record.suffixPairs");
 
 /**
  * pivotLonger.namesTransform: JSON stores callback registry keys, not functions.
@@ -89,17 +91,17 @@ export function namesTransformAdapter(
     const resolved = Object.create(null) as Record<string, (part: string) => PivotValue>;
     for (const [name, callbackId] of Object.entries(record)) {
       if (typeof callbackId !== "string" || !Object.hasOwn(callbacks, callbackId)) {
-        throw new TypeError("「" + name + "」には登録済み callback ID を指定してください。");
+        throw new TypeError(sampleText("record.callbackId", { name }));
       }
       resolved[name] = callbacks[callbackId]!;
     }
     return resolved;
-  }, {}, "（callback registry keys）", (value) => {
+  }, {}, "record.suffixCallbacks", (value) => {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return "{}";
     const ids = Object.create(null) as Record<string, string>;
     for (const [name, callback] of Object.entries(value)) {
       if (typeof callback !== "function" || !callbackIds.has(callback as (part: string) => PivotValue)) {
-        throw new TypeError("登録されていない callback が含まれています。");
+        throw new TypeError(sampleText("record.callbackUnknown"));
       }
       ids[name] = callbackIds.get(callback as (part: string) => PivotValue)!;
     }
@@ -112,26 +114,26 @@ export const namedMatrixRecordAdapter: UiWidgetAdapter = createRecordAdapter((so
   const record = parseJsonRecord(source);
   for (const [key, raw] of Object.entries(record)) {
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new TypeError("「" + key + "」は names / values を持つ行列 object にしてください。");
+      throw new TypeError(sampleText("record.matrixObject", { key }));
     }
     const matrix = raw as { names?: unknown; values?: unknown };
     if (!Array.isArray(matrix.names) || !matrix.names.every((name) =>
       typeof name === "string" || typeof name === "number") ||
       !Array.isArray(matrix.values) || matrix.values.length !== matrix.names.length) {
-      throw new TypeError("「" + key + "」の names と values の行数が一致しません。");
+      throw new TypeError(sampleText("record.matrixRows", { key }));
     }
     const size = matrix.names.length;
-    if (size === 0) throw new TypeError("「" + key + "」は空でない名前付き行列にしてください。");
+    if (size === 0) throw new TypeError(sampleText("record.matrixEmpty", { key }));
     if (new Set(matrix.names).size !== size) {
-      throw new TypeError("「" + key + "」の行列名は重複しないようにしてください。");
+      throw new TypeError(sampleText("record.matrixNames", { key }));
     }
     if (!matrix.values.every((row) => Array.isArray(row) && row.length === size &&
         row.every((cell) => typeof cell === "number" && Number.isFinite(cell)))) {
-      throw new TypeError("「" + key + "」は names と同じ次数の有限な数値正方行列にしてください。");
+      throw new TypeError(sampleText("record.matrixSquare", { key }));
     }
   }
   return record;
-}, {}, "（named matrix map）");
+}, {}, "record.suffixNamedMatrix");
 
 /**
  * tmerge.options.ops: map UI operation names to application-owned operation values.
@@ -153,17 +155,17 @@ export function timeOperationRegistryAdapter(
     const resolved = Object.create(null) as Record<string, unknown>;
     for (const [name, operationId] of Object.entries(record)) {
       if (typeof operationId !== "string" || !Object.hasOwn(operations, operationId)) {
-        throw new TypeError("「" + name + "」には登録済み operation ID を指定してください。");
+        throw new TypeError(sampleText("record.operationId", { name }));
       }
       resolved[name] = operations[operationId];
     }
     return resolved;
-  }, {}, "（operation registry keys）", (value) => {
+  }, {}, "record.suffixOperations", (value) => {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return "{}";
     const ids = Object.create(null) as Record<string, string>;
     for (const [name, operation] of Object.entries(value)) {
       if (!operationIds.has(operation)) {
-        throw new TypeError("登録されていない operation が含まれています。");
+        throw new TypeError(sampleText("record.operationUnknown"));
       }
       ids[name] = operationIds.get(operation)!;
     }

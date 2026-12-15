@@ -8,6 +8,7 @@ import { jsonRecordAdapter, numericRecordAdapter } from "./record-adapters.js";
 import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } from "./model-multi-adapter.js";
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
+import { SAMPLE_LOCALE_RESOURCES, sampleText, setSampleTranslator, type SampleTextId } from "./sample-texts.js";
 import type {
   ResolvedUiDefinition,
   UiLocaleResource,
@@ -24,7 +25,32 @@ import {
   invokeUiFunction,
   renderUiForm,
   resolveUiDefinition,
+  splitUiInlineCode,
 } from "@numero-uno-jpn/rstats-ui";
+
+/** A text of the sample in an element: inline code (`...`) as <code>, built from text only. */
+function renderSampleText(element: HTMLElement, id: SampleTextId): void {
+  element.replaceChildren(...splitUiInlineCode(sampleText(id)).map((segment) => {
+    if (!segment.code) return document.createTextNode(segment.text);
+    const code = document.createElement("code");
+    code.textContent = segment.text;
+    return code;
+  }));
+}
+
+/** The page's own texts in the chosen language: every element with data-text (headings, buttons, messages). */
+function applyPageTexts(): void {
+  document.title = sampleText("title");
+  for (const element of document.querySelectorAll<HTMLElement>("[data-text]")) {
+    renderSampleText(element, element.dataset.text as SampleTextId);
+  }
+}
+
+/** A message of the sample in an output, kept as a text ID so that it follows the language (a result does not). */
+function showMessage(output: HTMLElement, id: SampleTextId): void {
+  output.dataset.text = id;
+  renderSampleText(output, id);
+}
 
 function addSafeClickHandler(
   button: HTMLButtonElement,
@@ -32,11 +58,11 @@ function addSafeClickHandler(
   handler: () => void,
 ): void {
   button.addEventListener("click", () => {
+    delete output.dataset.text; // the output now shows a result, not a message of the page
     try {
       handler();
     } catch (error) {
-      output.textContent = "実行エラー: " +
-        (error instanceof Error ? error.message : String(error));
+      output.textContent = sampleText("runError", { message: error instanceof Error ? error.message : String(error) });
     }
   });
 }
@@ -124,7 +150,7 @@ const nlsData = {
 function createValuePickerAdapter<T>(
   choices: readonly { id: string; label: string; value: T }[] |
     (() => readonly { id: string; label: string; value: T }[]),
-  placeholderText: string,
+  placeholderText: () => string,
 ): UiWidgetAdapter {
   return ({ document: ownerDocument, value, disabled, onChange }) => {
     const available = typeof choices === "function" ? choices() : choices;
@@ -132,7 +158,7 @@ function createValuePickerAdapter<T>(
     select.disabled = disabled;
     const placeholder = ownerDocument.createElement("option");
     placeholder.value = "";
-    placeholder.textContent = placeholderText;
+    placeholder.textContent = placeholderText();
     select.append(placeholder);
     for (const choice of available) {
       const option = ownerDocument.createElement("option");
@@ -160,7 +186,7 @@ function jsonArrayInputAdapter(): UiWidgetAdapter {
     textarea.addEventListener("change", () => {
       const raw = textarea.value.trim();
       if (!raw) {
-        textarea.setCustomValidity(control.required ? "配列を入力してください。" : "");
+        textarea.setCustomValidity(control.required ? sampleText("array.required") : "");
         if (!control.required) onChange(undefined);
         return;
       }
@@ -170,7 +196,7 @@ function jsonArrayInputAdapter(): UiWidgetAdapter {
         textarea.setCustomValidity("");
         onChange(parsed);
       } catch {
-        textarea.setCustomValidity("配列形式のJSONを入力してください。");
+        textarea.setCustomValidity(sampleText("array.json"));
       }
     });
     return textarea;
@@ -229,6 +255,7 @@ async function main(): Promise<void> {
     ...await loadLocale("en"),
     ...(locale === "en" ? [] : await loadLocale(locale)),
     ...sampleCatalog.resources,
+    ...SAMPLE_LOCALE_RESOURCES,
   );
   const translatorFor = async (locale: string) => createUiTranslator(await catalogFor(locale), locale);
   const meanMetadata = metadata.functions.find((item) => item.name === "mean");
@@ -257,8 +284,10 @@ async function main(): Promise<void> {
       })),
     })),
   };
-  let translator: UiTranslator = await translatorFor(localeSelect.value || "ja");
+  let translator: UiTranslator = await translatorFor(localeSelect.value || "en");
   document.documentElement.lang = translator.locale;
+  setSampleTranslator(translator);
+  applyPageTexts();
   // every form in the chosen language: the definition resolved again with the translator (the values stay)
   const translated = new Map<string, ResolvedUiDefinition>();
   const inLanguage = (base: ResolvedUiDefinition): ResolvedUiDefinition => {
@@ -291,6 +320,8 @@ async function main(): Promise<void> {
     if (localeSelect.value !== locale) return; // another language was chosen meanwhile
     translator = next;
     document.documentElement.lang = translator.locale;
+    setSampleTranslator(translator);
+    applyPageTexts();
     definition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
     render();
     for (const renderForm of [renderTTest, renderLmer, renderEmmeans, renderLmerAnova, renderGlmer, renderGlmerAnova,
@@ -305,7 +336,7 @@ async function main(): Promise<void> {
         .join("\n");
       return;
     }
-    resultOutput.textContent = "平均値: " + String(result.value);
+    resultOutput.textContent = sampleText("mean.result", { value: String(result.value) });
   });
 
   render();
@@ -320,7 +351,7 @@ async function main(): Promise<void> {
   let tTestValues: Record<string, unknown> = { ...tTestDefinition.initialValues };
   const datasets = [{
     id: "demo",
-    label: "Example: control vs treatment",
+    label: () => sampleText("ttest.dataset"),
     data: {
       outcome: [1.2, 1.4, 1.1, 1.5, 2.1, 2.4, 2.2, 2.5],
       group: ["control", "control", "control", "control", "treatment", "treatment", "treatment", "treatment"],
@@ -332,8 +363,8 @@ async function main(): Promise<void> {
     "record-input": jsonRecordAdapter,
     // The picker returns the selected DataFrame object, never the UI-only dataset ID.
     "data-frame-picker": createValuePickerAdapter(
-      datasets.map((dataset) => ({ id: dataset.id, label: dataset.label, value: dataset.data })),
-      "データセットを選択",
+      () => datasets.map((dataset) => ({ id: dataset.id, label: dataset.label(), value: dataset.data })),
+      () => sampleText("ttest.chooseData"),
     ),
   };
 
@@ -443,27 +474,35 @@ async function main(): Promise<void> {
   const mixedModels = createModelResultRegistry();
   const glmerModels = createModelResultRegistry();
   const nlsModels = createModelResultRegistry();
+  // the models' labels in the language shown (the registries keep the label of the language at the time of the fit)
+  const modelLabels = new Map<string, () => string>();
+  const labelModel = (id: string, label: () => string): string => {
+    modelLabels.set(id, label);
+    return label();
+  };
+  const labelled = <T extends { readonly id: string; readonly label: string }>(models: readonly T[]): T[] =>
+    models.map((model) => ({ ...model, label: modelLabels.get(model.id)?.() ?? model.label }));
   const lmerAdapters: Record<string, UiWidgetAdapter> = {
-    "data-frame-picker": createValuePickerAdapter([{
+    "data-frame-picker": createValuePickerAdapter(() => [{
       id: "mixed-demo",
-      label: "Repeated treatment measurements",
+      label: sampleText("mixed.dataset"),
       value: mixedData,
-    }], "混合モデル用データを選択"),
+    }], () => sampleText("mixed.chooseData")),
     "record-input": jsonRecordAdapter,
   };
   const emmeansAdapters: Record<string, UiWidgetAdapter> = {
     "model-result-picker": createModelResultPickerAdapter(
-      () => [
+      () => labelled([
         ...mixedModels.list(EMMEANS_CONSUMER_MODEL_KINDS.emmeans),
         ...glmerModels.list(EMMEANS_CONSUMER_MODEL_KINDS.emmeans),
-      ],
+      ]),
       EMMEANS_CONSUMER_MODEL_KINDS.emmeans,
-      "先に対応するモデルを推定してください",
+      () => sampleText("emmeans.choose"),
     ),
     "record-input": jsonRecordAdapter,
   };
   const lmerFitsAdapter = createModelResultMultiPickerAdapter(
-    () => mixedModels.list(LMER_COMPARISON_MODEL_KINDS),
+    () => labelled(mixedModels.list(LMER_COMPARISON_MODEL_KINDS)),
     LMER_COMPARISON_MODEL_KINDS,
     2,
   );
@@ -474,15 +513,15 @@ async function main(): Promise<void> {
     "record-input": jsonRecordAdapter,
   };
   const glmerAdapters: Record<string, UiWidgetAdapter> = {
-    "data-frame-picker": createValuePickerAdapter([{
+    "data-frame-picker": createValuePickerAdapter(() => [{
       id: "glmer-demo",
-      label: "Binary grouped outcome example",
+      label: sampleText("glmer.dataset"),
       value: glmerData,
-    }], "一般化混合モデル用データを選択"),
+    }], () => sampleText("glmer.chooseData")),
     "record-input": jsonRecordAdapter,
   };
   const glmerFitsAdapter = createModelResultMultiPickerAdapter(
-    () => glmerModels.list(GLMER_COMPARISON_MODEL_KINDS),
+    () => labelled(glmerModels.list(GLMER_COMPARISON_MODEL_KINDS)),
     GLMER_COMPARISON_MODEL_KINDS,
     2,
   );
@@ -493,13 +532,13 @@ async function main(): Promise<void> {
     "record-input": jsonRecordAdapter,
   };
   const nlsAdapters: Record<string, UiWidgetAdapter> = {
-    "data-frame-picker": createValuePickerAdapter([{
-      id: "nls-demo", label: "Nested nonlinear-regression example", value: nlsData,
-    }], "非線形回帰用データを選択"),
+    "data-frame-picker": createValuePickerAdapter(() => [{
+      id: "nls-demo", label: sampleText("nls.dataset"), value: nlsData,
+    }], () => sampleText("nls.chooseData")),
     "record-input": numericRecordAdapter(),
   };
   const nlsFitsAdapter = createModelResultMultiPickerAdapter(
-    () => nlsModels.list(NLS_COMPARISON_MODEL_KINDS),
+    () => labelled(nlsModels.list(NLS_COMPARISON_MODEL_KINDS)),
     NLS_COMPARISON_MODEL_KINDS,
     2,
   );
@@ -511,9 +550,9 @@ async function main(): Promise<void> {
   };
   const nlsSummaryAdapters: Record<string, UiWidgetAdapter> = {
     "model-result-picker": createModelResultPickerAdapter(
-      () => nlsModels.list(NLS_CONSUMER_MODEL_KINDS.nlsSummary),
+      () => labelled(nlsModels.list(NLS_CONSUMER_MODEL_KINDS.nlsSummary)),
       NLS_CONSUMER_MODEL_KINDS.nlsSummary,
-      "先にNLSモデルを推定してください",
+      () => sampleText("nlsSummary.choose"),
     ),
   };
 
@@ -650,13 +689,13 @@ async function main(): Promise<void> {
     const modelNumber = Math.floor(mixedModels.list(["lmer"]).length / 2) + 1;
     mixedModels.register({
       id: "lmer-treatment-" + modelNumber,
-      label: "Treatment model " + modelNumber,
+      label: labelModel("lmer-treatment-" + modelNumber, () => sampleText("model.treatment", { n: modelNumber })),
       kind: "lmer",
       value: fit,
     });
     mixedModels.register({
       id: "lmer-intercept-" + modelNumber,
-      label: "Intercept-only model " + modelNumber,
+      label: labelModel("lmer-intercept-" + modelNumber, () => sampleText("model.intercept", { n: modelNumber })),
       kind: "lmer",
       value: interceptFit,
     });
@@ -678,7 +717,7 @@ async function main(): Promise<void> {
 
   addSafeClickHandler(runLmerAnovaButton, lmerAnovaResultOutput, () => {
     if (!Array.isArray(lmerAnovaValues.fits) || lmerAnovaValues.fits.length < 2) {
-      lmerAnovaResultOutput.textContent = "比較するモデルを2件以上選択してください。";
+      showMessage(lmerAnovaResultOutput, "chooseTwo");
       return;
     }
     const result = invokeUiFunction(lmerAnova, lmerAnovaDefinition, lmerAnovaValues);
@@ -714,13 +753,13 @@ async function main(): Promise<void> {
     const modelNumber = Math.floor(glmerModels.list(["glmer"]).length / 2) + 1;
     glmerModels.register({
       id: "glmer-reduced-" + modelNumber,
-      label: "Reduced GLMM " + modelNumber,
+      label: labelModel("glmer-reduced-" + modelNumber, () => sampleText("model.glmerReduced", { n: modelNumber })),
       kind: "glmer",
       value: reducedFit,
     });
     glmerModels.register({
       id: "glmer-full-" + modelNumber,
-      label: "Full GLMM " + modelNumber,
+      label: labelModel("glmer-full-" + modelNumber, () => sampleText("model.glmerFull", { n: modelNumber })),
       kind: "glmer",
       value: fullFit,
     });
@@ -742,7 +781,7 @@ async function main(): Promise<void> {
 
   addSafeClickHandler(runGlmerAnovaButton, glmerAnovaResultOutput, () => {
     if (!Array.isArray(glmerAnovaValues.fits) || glmerAnovaValues.fits.length < 2) {
-      glmerAnovaResultOutput.textContent = "比較するモデルを2件以上選択してください。";
+      showMessage(glmerAnovaResultOutput, "chooseTwo");
       return;
     }
     const result = invokeUiFunction(glmerAnova, glmerAnovaDefinition, glmerAnovaValues);
@@ -767,7 +806,7 @@ async function main(): Promise<void> {
     const modelNumber = nlsModels.list(["nls"]).length + 1;
     nlsModels.register({
       id: "nls-" + modelNumber,
-      label: "NLS fit " + modelNumber + " — " + fit.formula,
+      label: labelModel("nls-" + modelNumber, () => sampleText("model.nls", { n: modelNumber, formula: fit.formula })),
       kind: "nls",
       value: fit,
     });
@@ -784,7 +823,7 @@ async function main(): Promise<void> {
 
   addSafeClickHandler(runNlsAnovaButton, nlsAnovaResultOutput, () => {
     if (!Array.isArray(nlsAnovaValues.fits) || nlsAnovaValues.fits.length < 2) {
-      nlsAnovaResultOutput.textContent = "比較するモデルを2件以上選択してください。";
+      showMessage(nlsAnovaResultOutput, "chooseTwo");
       return;
     }
     const result = invokeUiFunction(nlsAnova, nlsAnovaDefinition, nlsAnovaValues);
@@ -809,6 +848,7 @@ async function main(): Promise<void> {
   });
 
   runEmmeansButton.addEventListener("click", () => {
+    delete emmeansResultOutput.dataset.text; // the output now shows a result, not a message of the page
     try {
       const result = invokeUiFunction(emmeans, emmeansDefinition, emmeansValues, emmeansContext());
       if (!result.ok) {
@@ -822,8 +862,9 @@ async function main(): Promise<void> {
       // Keep synchronous model / covariance failures visible in the sample UI.
       // Without this boundary, an exception leaves the initial placeholder in
       // place and makes a failed invocation look like a click-handler failure.
-      emmeansResultOutput.textContent = "emmeans 実行エラー: " +
-        (error instanceof Error ? error.message : String(error));
+      emmeansResultOutput.textContent = sampleText("emmeans.error", {
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
   });
 
@@ -877,9 +918,9 @@ async function main(): Promise<void> {
     "union-input": matrixInputAdapter(predictionMatrix, true),
     "numeric-vector-input": matrixInputAdapter(predictionMatrix, true),
     "model-result-picker": createModelResultPickerAdapter(
-      fittedModels,
+      () => labelled(fittedModels),
       predictFitKinds,
-      "先に主成分分析を実行してください",
+      () => sampleText("predict.choose"),
     ),
   };
 
@@ -921,7 +962,7 @@ async function main(): Promise<void> {
     const modelNumber = fittedModels.length + 1;
     fittedModels.push({
       id: "pca-" + modelNumber,
-      label: "PCA model " + modelNumber,
+      label: labelModel("pca-" + modelNumber, () => sampleText("model.pca", { n: modelNumber })),
       kind: "princomp",
       value: fit,
     });
