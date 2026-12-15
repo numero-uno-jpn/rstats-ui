@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
 breaking changes.
 
-## 0.1.1 - Unreleased
+## 0.1.1 - 2026-12-16
 
 ### Fixed
 
@@ -34,7 +34,7 @@ breaking changes.
 - `npm run test:browser` also runs `test/sample-first-click.browser.mjs`: every button of the sample clicked once on a
   fresh page, in English, Japanese and German, in the page's order and in reverse.
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-12-16
 
 The first, experimental release: settings forms for the functions of
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) 1.45.0, generated from its machine-readable specification
