@@ -1,0 +1,259 @@
+// The round trip over every function with a recorded base call (test/fixtures/calls.json, written by rStats.js's
+// scripts/rstats-cs/export-base-calls.mjs through scripts/build-metadata.mjs --calls): the call's arguments become form
+// values (argumentsToFormValues), the form values become arguments again (buildFunctionArguments), and
+// - the rebuilt arguments equal the original ones without the values equal to a documented default;
+// - calling the function with them gives the same result as the direct call (for a random function: both succeed).
+// Calls that do not make the round trip are sorted by reason; a reason outside KNOWN_REASONS fails the test.
+import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
+import { describe, expect, it } from "vitest";
+import {
+  argumentsToFormValues,
+  buildFunctionArguments,
+  getVisibleUiControls,
+  resolveUiDefinition,
+} from "../src/index.js";
+import type { ResolvedUiDefinition, UiFunctionMetadata } from "../src/index.js";
+import { allMetadata } from "./helpers/metadata.js";
+import { rstatsFunction } from "./helpers/rstats.js";
+
+interface RecordedCall {
+  readonly args: unknown[];
+  readonly source: string;
+  readonly deterministic: boolean;
+  readonly fitClass?: string;
+}
+interface CallsFixture {
+  readonly rstats: { readonly version: string; readonly commit?: string };
+  readonly summary: Record<string, number>;
+  readonly functions: readonly { readonly name: string; readonly subpaths: readonly string[]; readonly calls: readonly RecordedCall[] }[];
+  readonly skipped: readonly { readonly name: string; readonly reasons: readonly string[] }[];
+}
+
+const fixture = JSON.parse(readFileSync(new URL("./fixtures/calls.json", import.meta.url), "utf8")) as CallsFixture;
+const manifest = allMetadata();
+
+function decode(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(decode);
+  if (value !== null && typeof value === "object") {
+    const tagged = value as Record<string, unknown>;
+    if ("$num" in tagged) return tagged.$num === "-0" ? -0 : Number(tagged.$num);
+    if ("$undefined" in tagged) return undefined;
+    if ("$typed" in tagged) {
+      const Typed = (globalThis as unknown as Record<string, new (values: number[]) => unknown>)[tagged.$typed as string]!;
+      return new Typed(decode(tagged.values) as number[]);
+    }
+    if ("$call" in tagged) {
+      const producer = rstatsFunction(tagged.$call as string);
+      if (!producer) throw new Error("no function " + String(tagged.$call));
+      return producer(...(decode(tagged.args) as unknown[]));
+    }
+    return Object.fromEntries(Object.entries(tagged).map(([key, item]) => [key, decode(item)]));
+  }
+  return value;
+}
+
+function stable(value: unknown): string {
+  const seen = new WeakSet<object>();
+  return JSON.stringify(value, (key, item: unknown) => {
+    if (key === "call" || key === "warnings") return undefined;
+    if (typeof item === "number" && !Number.isFinite(item)) return "#" + String(item);
+    if (typeof item === "function") return "#fn";
+    if (typeof item === "bigint") return "#" + String(item);
+    if (ArrayBuffer.isView(item)) return Array.from(item as unknown as ArrayLike<unknown>);
+    if (item instanceof Map) return [...item.entries()];
+    if (item !== null && typeof item === "object") {
+      if (seen.has(item)) return "#cycle";
+      seen.add(item);
+    }
+    return item;
+  }) ?? "undefined";
+}
+
+/** The numbers of a value in a fixed order (the fields named in `skip` left out): equal results up to echoed options. */
+function numbersOf(value: unknown, skip: ReadonlySet<string>): string {
+  const numbers: string[] = [];
+  const seen = new WeakSet<object>();
+  const walk = (item: unknown, key?: string): void => {
+    if (key !== undefined && (skip.has(key) || key === "call" || key === "warnings")) return;
+    if (typeof item === "number") { numbers.push(Number.isFinite(item) ? item.toPrecision(15) : String(item)); return; }
+    if (ArrayBuffer.isView(item)) { for (const x of Array.from(item as unknown as ArrayLike<number>)) walk(Number(x)); return; }
+    if (item === null || typeof item !== "object") return;
+    if (seen.has(item)) return;
+    seen.add(item);
+    if (Array.isArray(item)) item.forEach((x) => walk(x));
+    else if (item instanceof Map) for (const [k, x] of item) walk(x, String(k));
+    else for (const k of Object.keys(item).sort()) walk((item as Record<string, unknown>)[k], k);
+  };
+  walk(value);
+  return numbers.join(",");
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value) && !ArrayBuffer.isView(value) &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null);
+
+/** The original arguments without the values equal to an optional control's documented default (written independently of src). */
+function withoutDefaults(definition: ResolvedUiDefinition, args: readonly unknown[]): unknown[] {
+  const out = [...args];
+  const isDefault = (path: string, value: unknown): boolean => {
+    const control = definition.controls.find((item) => item.path === path);
+    return Boolean(control && !control.required && control.widget !== "group" &&
+      Object.hasOwn(control, "defaultValue") && Object.is(control.defaultValue, value));
+  };
+  for (const parameter of definition.parameters) {
+    const index = parameter.position - 1;
+    if (parameter.rest || index >= out.length) continue;
+    const value = out[index];
+    if (isDefault(parameter.name, value)) { out[index] = undefined; continue; }
+    if (!isPlainObject(value)) continue;
+    const copy: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) if (!isDefault(parameter.name + "." + key, item)) copy[key] = item;
+    out[index] = Object.keys(copy).length === 0 && !parameter.required ? undefined : copy;
+  }
+  while (out.length > 0 && out.at(-1) === undefined) out.pop();
+  return out;
+}
+
+/** The arguments without the values at these control paths (copies along the paths). */
+function withoutPaths(definition: ResolvedUiDefinition, args: readonly unknown[], paths: readonly string[]): unknown[] {
+  const out = [...args];
+  for (const path of paths) {
+    const [name, ...rest] = path.split(".");
+    const parameter = definition.parameters.find((item) => item.name === name);
+    if (!parameter || rest.length === 0) {
+      if (parameter) out[parameter.position - 1] = undefined;
+      continue;
+    }
+    const index = parameter.position - 1;
+    const copy = (node: unknown, keys: readonly string[]): unknown => {
+      if (!isPlainObject(node)) return node;
+      const [key, ...tail] = keys;
+      const next = { ...node };
+      if (tail.length === 0) delete next[key!];
+      else next[key!] = copy(node[key!], tail);
+      return next;
+    };
+    out[index] = copy(out[index], rest);
+  }
+  return out;
+}
+
+type Outcome =
+  | { readonly kind: "covered"; readonly overloadId: string; readonly resultCompared: boolean; readonly echo?: boolean; readonly hidden?: string }
+  | { readonly kind: "failed"; readonly reason: string; readonly detail: string };
+
+function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) => unknown, call: RecordedCall): Outcome {
+  let args: unknown[];
+  try {
+    args = decode(call.args) as unknown[];
+  } catch (error) {
+    return { kind: "failed", reason: "decode", detail: String(error) };
+  }
+  const context = call.fitClass ? { fitClass: call.fitClass } : {};
+  const attempts: string[] = [];
+  for (const overload of fn.overloads) {
+    const definition = resolveUiDefinition(manifest, fn.id, overload.id);
+    let values: Record<string, unknown>;
+    try {
+      values = argumentsToFormValues(definition, args);
+    } catch (error) {
+      attempts.push(overload.id + ": " + (error as Error).message);
+      continue;
+    }
+    const built = buildFunctionArguments(definition, values, context);
+    if (!built.ok) {
+      attempts.push(overload.id + ": " + built.errors.map((error) => error.code + " " + error.path).join(", "));
+      continue;
+    }
+    let hidden: string | undefined;
+    if (!isDeepStrictEqual(built.args, withoutDefaults(definition, args))) {
+      // options the call gives where the metadata's condition says they do not apply are left out by the form: the
+      // arguments must then equal the call without them, and the result must not change (else the condition is wrong)
+      const visible = new Set(getVisibleUiControls(definition, values, context).map((control) => control.path));
+      const named = Object.fromEntries(definition.parameters.map((parameter) => [parameter.name, args[parameter.position - 1]]));
+      const hiddenGiven = definition.controls.filter((control) => !visible.has(control.path) &&
+        control.path.split(".").reduce<unknown>((node, part) => (isPlainObject(node) ? node[part] : undefined), named) !== undefined);
+      if (hiddenGiven.length === 0 || !isDeepStrictEqual(built.args, withoutDefaults(definition, withoutPaths(definition, args, hiddenGiven.map((control) => control.path))))) {
+        attempts.push(overload.id + ": arguments differ");
+        continue;
+      }
+      hidden = hiddenGiven.map((control) => control.path + " (" + control.visibleWhen + ")").join(", ");
+    }
+    let directValue: unknown;
+    try {
+      directValue = Reflect.apply(implementation, undefined, args);
+    } catch (error) {
+      return { kind: "failed", reason: "the recorded call throws here", detail: String((error as Error).message).slice(0, 160) };
+    }
+    let viaUiValue: unknown;
+    try {
+      viaUiValue = Reflect.apply(implementation, undefined, built.args);
+    } catch (error) {
+      return { kind: "failed", reason: "the rebuilt call throws", detail: overload.id + ": " + String((error as Error).message).slice(0, 160) };
+    }
+    if (!call.deterministic) return { kind: "covered", overloadId: overload.id, resultCompared: false, ...(hidden ? { hidden } : {}) };
+    if (stable(directValue) !== stable(viaUiValue)) {
+      // a result that keeps its options (rmaMh's mhTables.options) differs in the echo of a default left out: compare
+      // the numbers without the fields named like the left-out options
+      const leftOut = new Set(definition.controls.map((control) => control.path.split(".").at(-1)!));
+      if (numbersOf(directValue, leftOut) === numbersOf(viaUiValue, leftOut) && numbersOf(directValue, new Set()) !== "") {
+        return { kind: "covered", overloadId: overload.id, resultCompared: true, echo: true, ...(hidden ? { hidden } : {}) };
+      }
+      return hidden
+        ? { kind: "failed", reason: "a condition hides an option that changes the result", detail: overload.id + ": " + hidden }
+        : { kind: "failed", reason: "result differs", detail: overload.id };
+    }
+    return { kind: "covered", overloadId: overload.id, resultCompared: true, ...(hidden ? { hidden } : {}) };
+  }
+  return { kind: "failed", reason: "no overload rebuilds the call", detail: attempts.join(" | ") };
+}
+
+// Calls reviewed and accepted as outside what a form can rebuild (listed in experiments/log.md): the fuzz1351 call of
+// tamhaneT2Test gives a group label undefined, outside the declared GroupLabel[] (the library tolerates it).
+const KNOWN_FAILURES = new Map([["tamhaneT2Test", "no overload rebuilds the call"]]);
+
+describe("round trip of the recorded base calls", () => {
+  const outcomes: { name: string; outcome: Outcome }[] = [];
+  for (const entry of fixture.functions) {
+    const fn = manifest.functions.find((item) => item.name === entry.name &&
+      (item.subpaths ?? []).some((subpath) => entry.subpaths.includes(subpath)))
+      ?? manifest.functions.find((item) => item.name === entry.name);
+    const implementation = rstatsFunction(entry.name, entry.subpaths);
+    for (const call of entry.calls) {
+      if (!fn || !implementation) {
+        outcomes.push({ name: entry.name, outcome: { kind: "failed", reason: fn ? "no implementation" : "no metadata", detail: "" } });
+        continue;
+      }
+      // a function that gave two results for one call is random: two runs of its other calls may agree by chance
+      // (r2dtable with a nearly fixed table), so none of its results is compared
+      const random = entry.calls.some((item) => !item.deterministic);
+      outcomes.push({ name: entry.name, outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call) });
+    }
+  }
+
+  it("covers the functions of the fixture", () => {
+    const coveredFunctions = new Set(outcomes.filter((item) => item.outcome.kind === "covered").map((item) => item.name));
+    const failed = outcomes.filter((item) => item.outcome.kind === "failed") as { name: string; outcome: Extract<Outcome, { kind: "failed" }> }[];
+    const byReason = new Map<string, string[]>();
+    for (const item of failed) byReason.set(item.outcome.reason, [...(byReason.get(item.outcome.reason) ?? []), item.name + " [" + item.outcome.detail.slice(0, 160) + "]"]);
+    const notCovered = new Set(fixture.functions.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
+    console.log(JSON.stringify({
+      rstats: fixture.rstats.version,
+      fixtureFunctions: fixture.functions.length,
+      fixtureSkipped: fixture.skipped.length,
+      calls: outcomes.length,
+      coveredCalls: outcomes.length - failed.length,
+      resultComparedCalls: outcomes.filter((item) => item.outcome.kind === "covered" && item.outcome.resultCompared).length,
+      resultEqualUpToEchoedOptions: outcomes.filter((item) => item.outcome.kind === "covered" && item.outcome.echo).map((item) => item.name),
+      hiddenOptionsWithoutEffect: outcomes.filter((item) => item.outcome.kind === "covered" && item.outcome.hidden).map((item) => item.name + " [" + (item.outcome as { hidden?: string }).hidden!.slice(0, 120) + "]"),
+      randomCalls: outcomes.filter((item) => item.outcome.kind === "covered" && !item.outcome.resultCompared).map((item) => item.name),
+      coveredFunctions: coveredFunctions.size,
+      functionsWithoutACoveredCall: [...notCovered],
+      failedByReason: Object.fromEntries([...byReason].map(([reason, items]) => [reason, items])),
+    }, null, 1));
+    const unexpected = failed.filter((item) => KNOWN_FAILURES.get(item.name) !== item.outcome.reason);
+    expect(unexpected.map((item) => item.name + ": " + item.outcome.reason + " " + item.outcome.detail)).toEqual([]);
+    expect(coveredFunctions.size).toBeGreaterThan(600);
+  });
+});

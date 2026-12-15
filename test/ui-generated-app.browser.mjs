@@ -3,7 +3,16 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+// The sample built into site/ (npm run example:build). rStats.js is loaded from jsDelivr by the page's import map;
+// the test answers those requests with the same files of the installed package (node_modules), so it runs offline.
+const root = fileURLToPath(new URL("../site/", import.meta.url));
+const packageDist = fileURLToPath(new URL("../node_modules/@numero-uno-jpn/rstats/dist/", import.meta.url));
+const rstatsVersion = JSON.parse(readFileSync(new URL("../metadata/index.json", import.meta.url), "utf8")).rstats.version;
+const installedVersion = JSON.parse(readFileSync(new URL("../node_modules/@numero-uno-jpn/rstats/package.json", import.meta.url), "utf8")).version;
+if (installedVersion !== rstatsVersion) {
+  throw new Error("The installed rStats.js " + installedVersion + " is not the metadata's " + rstatsVersion);
+}
+const cdn = "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@" + rstatsVersion + "/dist/";
 const origin = "http://rstats-ui.test";
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -40,7 +49,14 @@ try {
     });
   });
 
-  await page.goto(origin + "/examples/ui-generated-app/index.html");
+  await page.route(cdn + "**", (route) => {
+    const file = normalize(join(packageDist, new URL(route.request().url()).pathname.slice(new URL(cdn).pathname.length)));
+    if (!file.startsWith(packageDist) || !existsSync(file) || statSync(file).isDirectory()) {
+      return route.fulfill({ status: 404, contentType: "text/plain", body: "not found" });
+    }
+    return route.fulfill({ status: 200, contentType: mime[extname(file)] ?? "application/octet-stream", body: readFileSync(file) });
+  });
+  await page.goto(origin + "/index.html");
   await page.waitForFunction(() => document.querySelector("#settings")?.children.length > 0);
 
   await page.click("#run-mixed");
@@ -52,6 +68,13 @@ try {
   if (selectedLmerModel !== "lmer-treatment-1") {
     throw new Error("emmeans picker did not retain the LMM result: " + selectedLmerModel);
   }
+  // the ordinal options do not apply to an lmer fit: hidden by the metadata's fitClass condition
+  const modeField = page.locator('#emmeans-settings [data-path="options.mode"]');
+  check("emmeans hides the ordinal mode for an lmer fit",
+    (await modeField.count()) === 1 && (await modeField.evaluate((element) => element.hidden)));
+  const lmerDfField = page.locator('#emmeans-settings [data-path="options.lmerDf"]');
+  check("emmeans shows lmerDf for an lmer fit",
+    (await lmerDfField.count()) === 1 && !(await lmerDfField.evaluate((element) => element.hidden)));
   await page.click("#run-emmeans");
   await page.waitForTimeout(250);
   const lmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
@@ -76,7 +99,7 @@ try {
     .filter((value) => typeof value === "number" && Number.isFinite(value));
   check("emmeans consumes a registered LmerResult",
     lmerEmmeans.columns?.length > 0 && lmerEmmeansNumbers.length > 0, lmerEmmeansText);
-  const lmerPicker = page.locator("#lmer-anova-settings select[aria-label='Fits']");
+  const lmerPicker = page.locator('#lmer-anova-settings [data-path="fits"] select');
   await lmerPicker.waitFor();
   await lmerPicker.selectOption([]);
   check("LMM multi-fit picker rejects fewer than two selected fits",
@@ -130,7 +153,7 @@ try {
     .filter((value) => typeof value === "number" && Number.isFinite(value));
   check("emmeans consumes a registered GlmerResult",
     glmerEmmeans.columns?.length > 0 && glmerEmmeansNumbers.length > 0, glmerEmmeansText);
-  const glmerPicker = page.locator("#glmer-anova-settings select[aria-label='Fits']");
+  const glmerPicker = page.locator('#glmer-anova-settings [data-path="fits"] select');
   await glmerPicker.waitFor();
   await glmerPicker.selectOption([]);
   check("GLMM multi-fit picker rejects fewer than two selected fits",
@@ -150,8 +173,8 @@ try {
     glmerResult.Chisq.length === 2 && Number.isFinite(glmerResult.Chisq[1]), JSON.stringify(glmerResult.Chisq));
 
   const nlsSettings = page.locator("#nls-settings");
-  const nlsFormulaField = nlsSettings.locator(".rstats-ui-field").filter({ hasText: "Model formula" });
-  const nlsStartField = nlsSettings.locator(".rstats-ui-field").filter({ hasText: "Start value" });
+  const nlsFormulaField = nlsSettings.locator('.rstats-ui-field[data-path="formula"]');
+  const nlsStartField = nlsSettings.locator('.rstats-ui-field[data-path="options.start"]');
   if (await nlsFormulaField.count() !== 1 || await nlsStartField.count() !== 1) {
     throw new Error("NLS formula/start fields were not uniquely rendered: " +
       JSON.stringify(await nlsSettings.locator("label").evaluateAll((items) =>
@@ -205,7 +228,7 @@ try {
     nlsSummaryValue.coefficients?.rows?.includes("Vm") === true &&
     nlsSummaryValue.coefficients?.values?.every((row) => row.every(Number.isFinite)) === true);
 
-  const nlsPicker = page.locator("#nls-anova-settings select[aria-label='Fits']");
+  const nlsPicker = page.locator('#nls-anova-settings [data-path="fits"] select');
   await nlsPicker.waitFor();
   await nlsPicker.selectOption([]);
   check("NLS multi-fit picker rejects fewer than two selected fits",
