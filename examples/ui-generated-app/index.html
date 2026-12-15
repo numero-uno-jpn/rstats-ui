@@ -12,7 +12,25 @@
     .rstats-ui-field input, .rstats-ui-field textarea, .rstats-ui-field select { box-sizing: border-box; width: 100%; padding: .6rem; }
     fieldset { min-width: 0; margin: 1rem 0; border: 1px solid #dce5eb; border-radius: 8px; }
     button { padding: .65rem 1rem; border: 0; border-radius: 8px; background: #0f766e; color: white; cursor: pointer; }
-    output { display: block; margin-top: 1rem; padding: 1rem; background: #eef7f6; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* a check box beside its label, aligned with the start of the other controls; the help text below both */
+    .rstats-ui-field:has(> input[type="checkbox"]) { grid-template-columns: auto 1fr; align-items: center; column-gap: .6rem; }
+    .rstats-ui-field:has(> input[type="checkbox"]) > input[type="checkbox"] { grid-row: 1; grid-column: 1; width: 1.1rem; height: 1.1rem; margin: 0; padding: 0; }
+    .rstats-ui-field:has(> input[type="checkbox"]) > label { grid-row: 1; grid-column: 2; }
+    .rstats-ui-field:has(> input[type="checkbox"]) > small { grid-column: 1 / -1; }
+    .rstats-ui-error, .result-error { color: #b42318; }
+    .rstats-ui-errors { margin: 1rem 0; padding: .5rem 1rem; border-left: 4px solid #b42318; background: #fef3f2; }
+    .result { margin-top: 1rem; padding: 1rem; background: #eef7f6; border-radius: 8px; overflow-wrap: anywhere; }
+    .result p { margin: .3rem 0; }
+    .result-title { font-weight: 600; }
+    .table-scroll { max-width: 100%; overflow-x: auto; margin: .5rem 0; }
+    .result table { border-collapse: collapse; font-size: .9em; font-variant-numeric: tabular-nums; background: white; }
+    .result caption { text-align: left; font-weight: 600; padding: 0 0 .3rem; }
+    .result th, .result td { padding: .25rem .6rem; border-bottom: 1px solid #d3e2e0; text-align: left; white-space: nowrap; }
+    .result thead th { border-bottom: 2px solid #b8cfcc; }
+    .result td.num { text-align: right; }
+    .result details { margin-top: .75rem; }
+    .result summary { cursor: pointer; color: #0f5f58; }
+    .result pre { max-height: 20rem; overflow: auto; margin: .5rem 0 0; padding: .5rem; background: white; border-radius: 6px; font-size: .85em; white-space: pre-wrap; overflow-wrap: anywhere; }
     small { color: #526574; overflow-wrap: anywhere; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; padding: 0 .2em; background: #eef2f5; border-radius: 4px; overflow-wrap: anywhere; }
     @media (max-width: 480px) {
@@ -39,69 +57,69 @@
     <p data-text="mean.intro">A minimal sample: a settings form generated from the function's TypeScript metadata calls an existing rStats.js function.</p>
     <div id="settings"></div>
     <button id="run" type="button" data-text="mean.run">Compute the mean</button>
-    <output id="result" aria-live="polite" data-text="mean.initial">Enter numbers and run.</output>
+    <div class="result" id="result" aria-live="polite" data-text="mean.initial">Run with the example numbers, or edit them.</div>
     <hr>
     <h2 data-text="ttest.heading">Two-group comparison (DataFrame adapter)</h2>
     <p data-text="ttest.intro">Connects the application's dataset picker adapter to the generated form of the formula overload.</p>
     <div id="ttest-settings"></div>
     <button id="run-ttest" type="button" data-text="ttest.run">Run the two-group comparison</button>
-    <output id="ttest-result" aria-live="polite" data-text="ttest.initial">Choose a dataset and run.</output>
+    <div class="result" id="ttest-result" aria-live="polite" data-text="ttest.initial">The example dataset is chosen: run, or edit the formula.</div>
     <hr>
     <h2 data-text="mixed.heading">Fitting mixed models (DataFrame adapter)</h2>
     <p data-text="mixed.intro">Chooses a DataFrame object from the application's datasets and calls the existing <code>lmer</code>.</p>
     <div id="mixed-settings"></div>
     <button id="run-mixed" type="button" data-text="mixed.run">Fit the mixed models</button>
-    <output id="mixed-result" aria-live="polite" data-text="fitModels">Fit the models.</output>
+    <div class="result" id="mixed-result" aria-live="polite" data-text="fitModels">Fit the models (example fits are already registered for the forms below).</div>
     <h2 data-text="lmerAnova.heading">Comparing mixed models (multi-fit adapter)</h2>
     <p data-text="lmerAnova.intro">Choose two or more lmer fits and run the lmerAnova overload that takes an array. The models compared need the same data and rows, with nested fixed effects. REML fits are refitted by ML for the comparison by default.</p>
     <div id="lmer-anova-settings"></div>
     <button id="run-lmer-anova" type="button" data-text="lmerAnova.run">Compare the mixed models</button>
-    <output id="lmer-anova-result" aria-live="polite" data-text="lmerAnova.initial">Fit two mixed models first.</output>
+    <div class="result" id="lmer-anova-result" aria-live="polite" data-text="lmerAnova.initial">Two example fits are chosen: run, or fit others above and choose them.</div>
     <hr>
     <h2 data-text="glmer.heading">Comparing generalized mixed models (multi-fit adapter)</h2>
     <p data-text="glmer.intro">Fits nested binomial glmer models on the same data, rows and response, and compares them with the array overload of glmerAnova. The family, link, offset and prior weights match too. Choose two or more.</p>
     <div id="glmer-settings"></div>
     <button id="run-glmer" type="button" data-text="glmer.run">Fit the generalized mixed models</button>
-    <output id="glmer-result" aria-live="polite" data-text="fitModels">Fit the models.</output>
+    <div class="result" id="glmer-result" aria-live="polite" data-text="fitModels">Fit the models (example fits are already registered for the forms below).</div>
     <div id="glmer-anova-settings"></div>
     <button id="run-glmer-anova" type="button" data-text="glmerAnova.run">Compare the generalized mixed models</button>
-    <output id="glmer-anova-result" aria-live="polite" data-text="glmerAnova.initial">Fit two glmer models first.</output>
+    <div class="result" id="glmer-anova-result" aria-live="polite" data-text="glmerAnova.initial">Two example fits are chosen: run, or fit others above and choose them.</div>
     <hr>
     <h2 data-text="nls.heading">Comparing nonlinear regression models (typed model-result adapter)</h2>
     <p data-text="nls.intro">Fit a simple model on the data first, then a nested model with one more parameter. Choose two or more fits, in the order registered, and run nlsAnova.</p>
     <div id="nls-settings"></div>
     <button id="run-nls" type="button" data-text="nls.run">Fit and register the nonlinear regression model</button>
-    <output id="nls-result" aria-live="polite" data-text="nls.initial">Fit the models, the simple one first.</output>
+    <div class="result" id="nls-result" aria-live="polite" data-text="nls.initial">Two example fits (the simple model, then the nested one) are registered: fit more here.</div>
     <div id="nls-anova-settings"></div>
     <button id="run-nls-anova" type="button" data-text="nlsAnova.run">Compare the nonlinear regression models</button>
-    <output id="nls-anova-result" aria-live="polite" data-text="nlsAnova.initial">Register two or more nested models.</output>
+    <div class="result" id="nls-anova-result" aria-live="polite" data-text="nlsAnova.initial">The two example fits are chosen: run, or choose two or more nested models.</div>
     <h3 data-text="nlsSummary.heading">Summary of a nonlinear model (single-fit model-result adapter)</h3>
     <p data-text="nlsSummary.intro">Chooses a registered NLS fit object from the kind-filtered registry and passes the same object reference to <code>nlsSummary</code>.</p>
     <div id="nls-summary-settings"></div>
     <button id="run-nls-summary" type="button" data-text="nlsSummary.run">Summarize the chosen NLS model</button>
-    <output id="nls-summary-result" aria-live="polite" data-text="nlsSummary.initial">Fit an NLS model first.</output>
+    <div class="result" id="nls-summary-result" aria-live="polite" data-text="nlsSummary.initial">The first example fit is chosen: run, or choose another.</div>
     <hr>
     <h2 data-text="emmeans.heading">Estimated marginal means (model-result adapter)</h2>
     <p data-text="emmeans.intro">Chooses a fitted lmer object from the kind-filtered registry and calls the existing <code>emmeans</code>.</p>
     <div id="emmeans-settings"></div>
     <button id="run-emmeans" type="button" data-text="emmeans.run">Compute the estimated marginal means</button>
-    <output id="emmeans-result" aria-live="polite" data-text="emmeans.initial">Fit a mixed model first.</output>
+    <div class="result" id="emmeans-result" aria-live="polite" data-text="emmeans.initial">An example lmer fit is chosen: run, or choose another fitted model.</div>
     <hr>
     <h2 data-text="pca.heading">Principal component analysis (matrix adapter)</h2>
     <p data-text="pca.intro">Edit a JSON numeric matrix and call the existing <code>princomp</code> from the generated form.</p>
     <div id="pca-settings"></div>
     <button id="run-pca" type="button" data-text="pca.run">Run the principal component analysis</button>
-    <output id="pca-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</output>
+    <div class="result" id="pca-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</div>
     <h2 data-text="predict.heading">Component scores of new observations (model-result adapter)</h2>
     <p data-text="predict.intro">Choose the PCA fit made above and compute the scores of new observations.</p>
     <div id="predict-settings"></div>
     <button id="run-predict" type="button" data-text="predict.run">Predict the component scores</button>
-    <output id="predict-result" aria-live="polite" data-text="predict.initial">Run the principal component analysis, then predict.</output>
+    <div class="result" id="predict-result" aria-live="polite" data-text="predict.initial">An example PCA fit is chosen: run, or run the analysis above again.</div>
     <h2 data-text="rotation.heading">Rotating factor loadings (shared matrix adapter)</h2>
     <p data-text="rotation.intro">Reuses the same matrix adapter for <code>varimax</code>, which has another rectangular matrix input.</p>
     <div id="rotation-settings"></div>
     <button id="run-rotation" type="button" data-text="rotation.run">Run the varimax rotation</button>
-    <output id="rotation-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</output>
+    <div class="result" id="rotation-result" aria-live="polite" data-text="checkMatrix">Check the matrix and run.</div>
   </main>
   <!-- rStats.js from jsDelivr (scripts/build-example.mjs writes the import map for the version of the metadata) -->
   <!-- IMPORT_MAP -->

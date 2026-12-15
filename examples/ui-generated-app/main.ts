@@ -8,9 +8,14 @@ import { jsonRecordAdapter, numericRecordAdapter } from "./record-adapters.js";
 import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } from "./model-multi-adapter.js";
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
+import { format, toBlocks, type Block } from "@numero-uno-jpn/rstats/format";
 import { SAMPLE_LOCALE_RESOURCES, sampleText, setSampleTranslator, type SampleTextId } from "./sample-texts.js";
+import { formatLocaleFor, showInputErrors, showResult, showRunError } from "./result-view.js";
 import type {
+  InvokeUiFunctionResult,
   ResolvedUiDefinition,
+  UiEvaluationContext,
+  UiInputError,
   UiLocaleResource,
   UiLocalizationCatalog,
   UiMetadataIndex,
@@ -54,15 +59,15 @@ function showMessage(output: HTMLElement, id: SampleTextId): void {
 
 function addSafeClickHandler(
   button: HTMLButtonElement,
-  output: HTMLOutputElement,
+  output: HTMLElement,
   handler: () => void,
 ): void {
   button.addEventListener("click", () => {
-    delete output.dataset.text; // the output now shows a result, not a message of the page
     try {
       handler();
     } catch (error) {
-      output.textContent = sampleText("runError", { message: error instanceof Error ? error.message : String(error) });
+      // an error thrown by the function (a model that does not converge ...): shown in the output
+      showRunError(output, error);
     }
   });
 }
@@ -70,43 +75,43 @@ function addSafeClickHandler(
 const settings = document.querySelector<HTMLDivElement>("#settings")!;
 const localeSelect = document.querySelector<HTMLSelectElement>("#locale")!;
 const runButton = document.querySelector<HTMLButtonElement>("#run")!;
-const resultOutput = document.querySelector<HTMLOutputElement>("#result")!;
+const resultOutput = document.querySelector<HTMLElement>("#result")!;
 const tTestSettings = document.querySelector<HTMLDivElement>("#ttest-settings")!;
 const runTTestButton = document.querySelector<HTMLButtonElement>("#run-ttest")!;
-const tTestResultOutput = document.querySelector<HTMLOutputElement>("#ttest-result")!;
+const tTestResultOutput = document.querySelector<HTMLElement>("#ttest-result")!;
 const pcaSettings = document.querySelector<HTMLDivElement>("#pca-settings")!;
 const runPcaButton = document.querySelector<HTMLButtonElement>("#run-pca")!;
-const pcaResultOutput = document.querySelector<HTMLOutputElement>("#pca-result")!;
+const pcaResultOutput = document.querySelector<HTMLElement>("#pca-result")!;
 const predictSettings = document.querySelector<HTMLDivElement>("#predict-settings")!;
 const runPredictButton = document.querySelector<HTMLButtonElement>("#run-predict")!;
-const predictResultOutput = document.querySelector<HTMLOutputElement>("#predict-result")!;
+const predictResultOutput = document.querySelector<HTMLElement>("#predict-result")!;
 const mixedSettings = document.querySelector<HTMLDivElement>("#mixed-settings")!;
 const runMixedButton = document.querySelector<HTMLButtonElement>("#run-mixed")!;
-const mixedResultOutput = document.querySelector<HTMLOutputElement>("#mixed-result")!;
+const mixedResultOutput = document.querySelector<HTMLElement>("#mixed-result")!;
 const lmerAnovaSettings = document.querySelector<HTMLDivElement>("#lmer-anova-settings")!;
 const runLmerAnovaButton = document.querySelector<HTMLButtonElement>("#run-lmer-anova")!;
-const lmerAnovaResultOutput = document.querySelector<HTMLOutputElement>("#lmer-anova-result")!;
+const lmerAnovaResultOutput = document.querySelector<HTMLElement>("#lmer-anova-result")!;
 const glmerSettings = document.querySelector<HTMLDivElement>("#glmer-settings")!;
 const runGlmerButton = document.querySelector<HTMLButtonElement>("#run-glmer")!;
-const glmerResultOutput = document.querySelector<HTMLOutputElement>("#glmer-result")!;
+const glmerResultOutput = document.querySelector<HTMLElement>("#glmer-result")!;
 const glmerAnovaSettings = document.querySelector<HTMLDivElement>("#glmer-anova-settings")!;
 const runGlmerAnovaButton = document.querySelector<HTMLButtonElement>("#run-glmer-anova")!;
-const glmerAnovaResultOutput = document.querySelector<HTMLOutputElement>("#glmer-anova-result")!;
+const glmerAnovaResultOutput = document.querySelector<HTMLElement>("#glmer-anova-result")!;
 const nlsSettings = document.querySelector<HTMLDivElement>("#nls-settings")!;
 const runNlsButton = document.querySelector<HTMLButtonElement>("#run-nls")!;
-const nlsResultOutput = document.querySelector<HTMLOutputElement>("#nls-result")!;
+const nlsResultOutput = document.querySelector<HTMLElement>("#nls-result")!;
 const nlsAnovaSettings = document.querySelector<HTMLDivElement>("#nls-anova-settings")!;
 const runNlsAnovaButton = document.querySelector<HTMLButtonElement>("#run-nls-anova")!;
-const nlsAnovaResultOutput = document.querySelector<HTMLOutputElement>("#nls-anova-result")!;
+const nlsAnovaResultOutput = document.querySelector<HTMLElement>("#nls-anova-result")!;
 const nlsSummarySettings = document.querySelector<HTMLDivElement>("#nls-summary-settings")!;
 const runNlsSummaryButton = document.querySelector<HTMLButtonElement>("#run-nls-summary")!;
-const nlsSummaryResultOutput = document.querySelector<HTMLOutputElement>("#nls-summary-result")!;
+const nlsSummaryResultOutput = document.querySelector<HTMLElement>("#nls-summary-result")!;
 const emmeansSettings = document.querySelector<HTMLDivElement>("#emmeans-settings")!;
 const runEmmeansButton = document.querySelector<HTMLButtonElement>("#run-emmeans")!;
-const emmeansResultOutput = document.querySelector<HTMLOutputElement>("#emmeans-result")!;
+const emmeansResultOutput = document.querySelector<HTMLElement>("#emmeans-result")!;
 const rotationSettings = document.querySelector<HTMLDivElement>("#rotation-settings")!;
 const runRotationButton = document.querySelector<HTMLButtonElement>("#run-rotation")!;
-const rotationResultOutput = document.querySelector<HTMLOutputElement>("#rotation-result")!;
+const rotationResultOutput = document.querySelector<HTMLElement>("#rotation-result")!;
 
 const pcaMatrix = [
   [2.5, 2.4, 1.2],
@@ -242,13 +247,26 @@ function createLocaleLoader(areas: readonly string[]): (locale: string) => Promi
   };
 }
 
+/** A generated form of the page: its values and the input errors of its last run (shown at the controls). */
+interface FormSection {
+  values: Record<string, unknown>;
+  errors: readonly UiInputError[];
+  render(): void;
+}
+
+// the example values of the forms: every form runs on a first click, and every value stays editable
+const MEAN_EXAMPLE = [2.4, 3.1, 2.8, 3.6, 2.9, 3.3];
+const NLS_SIMPLE = { formula: "rate ~ Vm * conc / (K + conc)", start: { Vm: 200, K: 0.05 } };
+const NLS_NESTED = { formula: "rate ~ (Vm + delV * treated) * conc / (K + conc)", start: { Vm: 160, delV: 40, K: 0.05 } };
+
 async function main(): Promise<void> {
   const { metadata, areas } = await loadMetadata([
     "mean", "tTest", "lmer", "lmerAnova", "glmer", "glmerAnova", "emmeans", "nls", "nlsAnova", "nlsSummary",
     "princomp", "princompPredict", "varimax",
   ]);
-  // the package's locale resources of the areas shown (labels, help and choices of every control): English, the
-  // fallback, and the chosen language; the sample's own messages last, so they override
+  // the package's locale resources of the areas shown (labels, help and choices of every control, and renderer.json:
+  // the renderer's texts and the input errors'): English, the fallback, and the chosen language; the sample's own
+  // messages last, so they override
   const loadLocale = createLocaleLoader(areas);
   const sampleCatalog = await fetchJson<UiLocalizationCatalog>("./locales/catalog.json");
   const catalogFor = async (locale: string) => createUiLocalizationCatalog(
@@ -258,8 +276,12 @@ async function main(): Promise<void> {
     ...SAMPLE_LOCALE_RESOURCES,
   );
   const translatorFor = async (locale: string) => createUiTranslator(await catalogFor(locale), locale);
-  const meanMetadata = metadata.functions.find((item) => item.name === "mean");
-  if (!meanMetadata) throw new Error("The generated UI manifest does not contain mean.");
+  const find = (name: string) => {
+    const item = metadata.functions.find((entry) => entry.name === name);
+    if (!item) throw new Error("The generated UI manifest does not contain " + name + ".");
+    return item;
+  };
+  const meanMetadata = find("mean");
   const firstOverload = meanMetadata.overloads[0];
   if (!firstOverload) throw new Error("The mean function has no generated overload.");
 
@@ -299,21 +321,56 @@ async function main(): Promise<void> {
     }
     return result;
   };
-  let definition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
-  let values: Record<string, unknown> = { ...definition.initialValues };
+  /** The result's tables (rStats.js's toBlocks) in the chosen language, and its JSON. */
+  const show = (output: HTMLElement, value: unknown, blocks: readonly Block[] = toBlocks(value)): void =>
+    showResult(output, blocks, value, formatLocaleFor(translator.locale));
 
-  function render(): void {
-    const form = renderUiForm(definition, {
+  const sections: FormSection[] = [];
+  /** A form in a container: rendered again on each change and on a change of language; input errors at the controls. */
+  function formSection(
+    container: HTMLElement,
+    definition: () => ResolvedUiDefinition,
+    values: Record<string, unknown>,
+    adapters: Readonly<Record<string, UiWidgetAdapter>> = {},
+    context: () => UiEvaluationContext = () => ({}),
+  ): FormSection {
+    const section: FormSection = {
       values,
-      translator,
-      onChange: (path, value) => {
-        values = { ...values, [path]: value };
-        render();
+      errors: [],
+      render() {
+        container.replaceChildren(renderUiForm(definition(), {
+          values: section.values,
+          errors: section.errors,
+          translator,
+          adapters,
+          context: context(),
+          onChange: (path, value) => {
+            section.values = { ...section.values, [path]: value };
+            section.errors = [];
+            section.render();
+          },
+        }));
       },
-    });
-    settings.replaceChildren(form);
+    };
+    sections.push(section);
+    return section;
+  }
+  /** Whether a run built its arguments; if not, its input errors are shown at the controls and in the output. */
+  function succeeded<T>(
+    section: FormSection,
+    output: HTMLElement,
+    result: InvokeUiFunctionResult<T>,
+  ): result is Extract<InvokeUiFunctionResult<T>, { ok: true }> {
+    const errors = result.ok ? [] : result.errors;
+    if (errors.length > 0 || section.errors.length > 0) {
+      section.errors = errors;
+      section.render();
+    }
+    if (!result.ok) showInputErrors(output, result.errors, translator);
+    return result.ok;
   }
 
+  let meanDefinition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
   localeSelect.addEventListener("change", async () => {
     const locale = localeSelect.value;
     const next = await translatorFor(locale);
@@ -322,33 +379,24 @@ async function main(): Promise<void> {
     document.documentElement.lang = translator.locale;
     setSampleTranslator(translator);
     applyPageTexts();
-    definition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
-    render();
-    for (const renderForm of [renderTTest, renderLmer, renderEmmeans, renderLmerAnova, renderGlmer, renderGlmerAnova,
-      renderNls, renderNlsAnova, renderNlsSummary, renderPca, renderPredict, renderRotation]) renderForm();
+    meanDefinition = resolveUiDefinition(localizedMetadata, meanMetadata.id, firstOverload.id, translator);
+    for (const section of sections) section.render();
   });
 
+  // --- mean -------------------------------------------------------------------------------------------------------
+  const meanForm = formSection(settings, () => meanDefinition, { ...meanDefinition.initialValues, x: MEAN_EXAMPLE });
   addSafeClickHandler(runButton, resultOutput, () => {
-    const result = invokeUiFunction(mean, definition, values);
-    if (!result.ok) {
-      resultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    resultOutput.textContent = sampleText("mean.result", { value: String(result.value) });
+    const result = invokeUiFunction(mean, meanDefinition, meanForm.values);
+    if (!succeeded(meanForm, resultOutput, result)) return;
+    show(resultOutput, result.value, [{ type: "fields", rows: [{ label: sampleText("mean.label"), value: format(result.value) }] }]);
   });
 
-  render();
-
-  const tTestMetadata = metadata.functions.find((item) => item.name === "tTest");
-  if (!tTestMetadata) throw new Error("The generated UI manifest does not contain tTest.");
+  // --- tTest (a data set from the application's picker) -------------------------------------------------------------
+  const tTestMetadata = find("tTest");
   const formulaOverload = tTestMetadata.overloads.find((overload) =>
     overload.parameters[0]?.name === "formula");
   if (!formulaOverload) throw new Error("The tTest formula overload is missing.");
-
   const tTestDefinition = resolveUiDefinition(metadata, tTestMetadata.id, formulaOverload.id);
-  let tTestValues: Record<string, unknown> = { ...tTestDefinition.initialValues };
   const datasets = [{
     id: "demo",
     label: () => sampleText("ttest.dataset"),
@@ -357,7 +405,6 @@ async function main(): Promise<void> {
       group: ["control", "control", "control", "control", "treatment", "treatment", "treatment", "treatment"],
     },
   }];
-
   const dataFrameAdapters: Record<string, UiWidgetAdapter> = {
     // Reusable for JSON-compatible record controls in other generated forms.
     "record-input": jsonRecordAdapter,
@@ -367,110 +414,35 @@ async function main(): Promise<void> {
       () => sampleText("ttest.chooseData"),
     ),
   };
-
-  function renderTTest(): void {
-    const form = renderUiForm(inLanguage(tTestDefinition), {
-      translator,
-      values: tTestValues,
-      adapters: dataFrameAdapters,
-      onChange: (path, value) => {
-        tTestValues = { ...tTestValues, [path]: value };
-        renderTTest();
-      },
-    });
-    tTestSettings.replaceChildren(form);
-  }
-
+  // the example data set chosen (the same object as the picker's choice, so the picker shows it)
+  const tTestForm = formSection(tTestSettings, () => inLanguage(tTestDefinition), {
+    ...tTestDefinition.initialValues, formula: "outcome ~ group", data: datasets[0]!.data,
+  }, dataFrameAdapters);
   addSafeClickHandler(runTTestButton, tTestResultOutput, () => {
-    const result = invokeUiFunction(tTest, tTestDefinition, tTestValues);
-    if (!result.ok) {
-      tTestResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    tTestResultOutput.textContent = JSON.stringify(result.value, null, 2);
+    const result = invokeUiFunction(tTest, tTestDefinition, tTestForm.values);
+    if (succeeded(tTestForm, tTestResultOutput, result)) show(tTestResultOutput, result.value);
   });
 
-  renderTTest();
+  // --- mixed models, emmeans and the comparisons: fits retained as live model results -------------------------------
+  const overloadOf = (name: string, test: (parameters: readonly { name: string; typeText: string }[]) => boolean) => {
+    const item = find(name);
+    const overload = item.overloads.find((candidate) => test(candidate.parameters));
+    if (!overload) throw new Error("The " + name + " overload metadata is incomplete.");
+    return resolveUiDefinition(metadata, item.id, overload.id);
+  };
+  const formulaAndData = (parameters: readonly { name: string }[]) =>
+    parameters[0]?.name === "formula" && parameters[1]?.name === "data";
+  const takesFits = (parameters: readonly { name: string }[]) => parameters.some((parameter) => parameter.name === "fits");
+  const lmerDefinition = overloadOf("lmer", formulaAndData);
+  const lmerAnovaDefinition = overloadOf("lmerAnova", takesFits);
+  const glmerDefinition = overloadOf("glmer", formulaAndData);
+  const glmerAnovaDefinition = overloadOf("glmerAnova", takesFits);
+  const emmeansDefinition = overloadOf("emmeans", (parameters) =>
+    parameters[0]?.name === "object" && parameters[1]?.typeText === "string | readonly string[]");
+  const nlsDefinition = overloadOf("nls", formulaAndData);
+  const nlsAnovaDefinition = overloadOf("nlsAnova", takesFits);
+  const nlsSummaryDefinition = overloadOf("nlsSummary", (parameters) => parameters[0]?.name === "fit");
 
-  // A mixed-model fit is retained as a live model result and selected by emmeans.
-  const lmerMetadata = metadata.functions.find((item) => item.name === "lmer");
-  const lmerAnovaMetadata = metadata.functions.find((item) => item.name === "lmerAnova");
-  const glmerMetadata = metadata.functions.find((item) => item.name === "glmer");
-  const glmerAnovaMetadata = metadata.functions.find((item) => item.name === "glmerAnova");
-  const emmeansMetadata = metadata.functions.find((item) => item.name === "emmeans");
-  if (!lmerMetadata || !lmerAnovaMetadata || !glmerMetadata || !glmerAnovaMetadata || !emmeansMetadata) {
-    throw new Error("The generated UI manifest does not contain lmer / lmerAnova / glmer / glmerAnova / emmeans.");
-  }
-  const lmerOverload = lmerMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "formula" && overload.parameters[1]?.name === "data");
-  const lmerAnovaOverload = lmerAnovaMetadata.overloads.find((overload) =>
-    overload.parameters.some((parameter) => parameter.name === "fits"));
-  const glmerOverload = glmerMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "formula" && overload.parameters[1]?.name === "data");
-  const glmerAnovaOverload = glmerAnovaMetadata.overloads.find((overload) =>
-    overload.parameters.some((parameter) => parameter.name === "fits"));
-  const emmeansOverload = emmeansMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "object" &&
-    overload.parameters[1]?.typeText === "string | readonly string[]");
-  if (!lmerOverload || !lmerAnovaOverload || !glmerOverload || !glmerAnovaOverload || !emmeansOverload) {
-    throw new Error("The mixed-model comparison overload metadata is incomplete.");
-  }
-  const lmerDefinition = resolveUiDefinition(metadata, lmerMetadata.id, lmerOverload.id);
-  const lmerAnovaDefinition = resolveUiDefinition(metadata, lmerAnovaMetadata.id, lmerAnovaOverload.id);
-  const glmerDefinition = resolveUiDefinition(metadata, glmerMetadata.id, glmerOverload.id);
-  const glmerAnovaDefinition = resolveUiDefinition(metadata, glmerAnovaMetadata.id, glmerAnovaOverload.id);
-  const emmeansDefinition = resolveUiDefinition(metadata, emmeansMetadata.id, emmeansOverload.id);
-  const nlsMetadata = metadata.functions.find((item) => item.name === "nls");
-  const nlsAnovaMetadata = metadata.functions.find((item) => item.name === "nlsAnova");
-  const nlsSummaryMetadata = metadata.functions.find((item) => item.name === "nlsSummary");
-  if (!nlsMetadata || !nlsAnovaMetadata || !nlsSummaryMetadata) {
-    throw new Error("The generated UI manifest does not contain nls / nlsAnova / nlsSummary.");
-  }
-  const nlsOverload = nlsMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "formula" && overload.parameters[1]?.name === "data");
-  const nlsAnovaOverload = nlsAnovaMetadata.overloads.find((overload) =>
-    overload.parameters.some((parameter) => parameter.name === "fits"));
-  const nlsSummaryOverload = nlsSummaryMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "fit");
-  if (!nlsOverload || !nlsAnovaOverload || !nlsSummaryOverload) {
-    throw new Error("The nonlinear-model result / comparison overload metadata is incomplete.");
-  }
-  const nlsDefinition = resolveUiDefinition(metadata, nlsMetadata.id, nlsOverload.id);
-  const nlsAnovaDefinition = resolveUiDefinition(metadata, nlsAnovaMetadata.id, nlsAnovaOverload.id);
-  const nlsSummaryDefinition = resolveUiDefinition(metadata, nlsSummaryMetadata.id, nlsSummaryOverload.id);
-  let nlsValues: Record<string, unknown> = {
-    ...nlsDefinition.initialValues,
-    formula: "rate ~ Vm * conc / (K + conc)",
-    data: nlsData,
-    options: { start: { Vm: 200, K: 0.05 } },
-  };
-  let nlsAnovaValues: Record<string, unknown> = { ...nlsAnovaDefinition.initialValues, fits: [] };
-  let nlsSummaryValues: Record<string, unknown> = { ...nlsSummaryDefinition.initialValues };
-  let lmerValues: Record<string, unknown> = {
-    ...lmerDefinition.initialValues,
-    formula: "response ~ treatment + (1 | subject)",
-    data: mixedData,
-  };
-  let emmeansValues: Record<string, unknown> = {
-    ...emmeansDefinition.initialValues,
-    specs: "treatment",
-  };
-  let lmerAnovaValues: Record<string, unknown> = {
-    ...lmerAnovaDefinition.initialValues,
-    fits: [],
-  };
-  let glmerValues: Record<string, unknown> = {
-    ...glmerDefinition.initialValues,
-    formula: "y ~ x + f + (1 | g)",
-    data: glmerData,
-    options: { family: "binomial" },
-  };
-  let glmerAnovaValues: Record<string, unknown> = {
-    ...glmerAnovaDefinition.initialValues,
-    fits: [],
-  };
   const mixedModels = createModelResultRegistry();
   const glmerModels = createModelResultRegistry();
   const nlsModels = createModelResultRegistry();
@@ -482,15 +454,90 @@ async function main(): Promise<void> {
   };
   const labelled = <T extends { readonly id: string; readonly label: string }>(models: readonly T[]): T[] =>
     models.map((model) => ({ ...model, label: modelLabels.get(model.id)?.() ?? model.label }));
-  const lmerAdapters: Record<string, UiWidgetAdapter> = {
+  const fitsAdapter = (multi: UiWidgetAdapter): Record<string, UiWidgetAdapter> => ({
+    "array-input": (context) => context.control.path === "fits" ? multi(context) : jsonArrayInputAdapter()(context),
+    "record-input": jsonRecordAdapter,
+  });
+
+  const lmerForm = formSection(mixedSettings, () => inLanguage(lmerDefinition), {
+    ...lmerDefinition.initialValues,
+    formula: "response ~ treatment + (1 | subject)",
+    data: mixedData,
+  }, {
     "data-frame-picker": createValuePickerAdapter(() => [{
       id: "mixed-demo",
       label: sampleText("mixed.dataset"),
       value: mixedData,
     }], () => sampleText("mixed.chooseData")),
     "record-input": jsonRecordAdapter,
+  });
+  const lmerAnovaForm = formSection(lmerAnovaSettings, () => inLanguage(lmerAnovaDefinition), {
+    ...lmerAnovaDefinition.initialValues,
+    fits: [],
+  }, fitsAdapter(createModelResultMultiPickerAdapter(
+    () => labelled(mixedModels.list(LMER_COMPARISON_MODEL_KINDS)),
+    LMER_COMPARISON_MODEL_KINDS,
+    2,
+  )));
+  const glmerForm = formSection(glmerSettings, () => inLanguage(glmerDefinition), {
+    ...glmerDefinition.initialValues,
+    formula: "y ~ x + f + (1 | g)",
+    data: glmerData,
+    options: { family: "binomial" },
+  }, {
+    "data-frame-picker": createValuePickerAdapter(() => [{
+      id: "glmer-demo",
+      label: sampleText("glmer.dataset"),
+      value: glmerData,
+    }], () => sampleText("glmer.chooseData")),
+    "record-input": jsonRecordAdapter,
+  });
+  const glmerAnovaForm = formSection(glmerAnovaSettings, () => inLanguage(glmerAnovaDefinition), {
+    ...glmerAnovaDefinition.initialValues,
+    fits: [],
+  }, fitsAdapter(createModelResultMultiPickerAdapter(
+    () => labelled(glmerModels.list(GLMER_COMPARISON_MODEL_KINDS)),
+    GLMER_COMPARISON_MODEL_KINDS,
+    2,
+  )));
+  const nlsForm = formSection(nlsSettings, () => inLanguage(nlsDefinition), {
+    ...nlsDefinition.initialValues,
+    formula: NLS_SIMPLE.formula,
+    data: nlsData,
+    options: { start: NLS_SIMPLE.start },
+  }, {
+    "data-frame-picker": createValuePickerAdapter(() => [{
+      id: "nls-demo", label: sampleText("nls.dataset"), value: nlsData,
+    }], () => sampleText("nls.chooseData")),
+    "record-input": numericRecordAdapter(),
+  });
+  const nlsAnovaForm = formSection(nlsAnovaSettings, () => inLanguage(nlsAnovaDefinition), {
+    ...nlsAnovaDefinition.initialValues,
+    fits: [],
+  }, fitsAdapter(createModelResultMultiPickerAdapter(
+    () => labelled(nlsModels.list(NLS_COMPARISON_MODEL_KINDS)),
+    NLS_COMPARISON_MODEL_KINDS,
+    2,
+  )));
+  const nlsSummaryForm = formSection(nlsSummarySettings, () => inLanguage(nlsSummaryDefinition), {
+    ...nlsSummaryDefinition.initialValues,
+  }, {
+    "model-result-picker": createModelResultPickerAdapter(
+      () => labelled(nlsModels.list(NLS_CONSUMER_MODEL_KINDS.nlsSummary)),
+      NLS_CONSUMER_MODEL_KINDS.nlsSummary,
+      () => sampleText("nlsSummary.choose"),
+    ),
+  });
+  // The conditions of the metadata hide the options that do not apply to the selected fit (emmeans' ordinal mode for an
+  // lmer fit): the registry knows which rStats.js function produced it.
+  const emmeansContext = (): UiEvaluationContext => {
+    const fitClass = mixedModels.fitClassOf(emmeansForm.values.object) ?? glmerModels.fitClassOf(emmeansForm.values.object);
+    return fitClass ? { fitClass } : {};
   };
-  const emmeansAdapters: Record<string, UiWidgetAdapter> = {
+  const emmeansForm: FormSection = formSection(emmeansSettings, () => inLanguage(emmeansDefinition), {
+    ...emmeansDefinition.initialValues,
+    specs: "treatment",
+  }, {
     "model-result-picker": createModelResultPickerAdapter(
       () => labelled([
         ...mixedModels.list(EMMEANS_CONSUMER_MODEL_KINDS.emmeans),
@@ -500,190 +547,17 @@ async function main(): Promise<void> {
       () => sampleText("emmeans.choose"),
     ),
     "record-input": jsonRecordAdapter,
-  };
-  const lmerFitsAdapter = createModelResultMultiPickerAdapter(
-    () => labelled(mixedModels.list(LMER_COMPARISON_MODEL_KINDS)),
-    LMER_COMPARISON_MODEL_KINDS,
-    2,
-  );
-  const lmerAnovaAdapters: Record<string, UiWidgetAdapter> = {
-    "array-input": (context) => context.control.path === "fits"
-      ? lmerFitsAdapter(context)
-      : jsonArrayInputAdapter()(context),
-    "record-input": jsonRecordAdapter,
-  };
-  const glmerAdapters: Record<string, UiWidgetAdapter> = {
-    "data-frame-picker": createValuePickerAdapter(() => [{
-      id: "glmer-demo",
-      label: sampleText("glmer.dataset"),
-      value: glmerData,
-    }], () => sampleText("glmer.chooseData")),
-    "record-input": jsonRecordAdapter,
-  };
-  const glmerFitsAdapter = createModelResultMultiPickerAdapter(
-    () => labelled(glmerModels.list(GLMER_COMPARISON_MODEL_KINDS)),
-    GLMER_COMPARISON_MODEL_KINDS,
-    2,
-  );
-  const glmerAnovaAdapters: Record<string, UiWidgetAdapter> = {
-    "array-input": (context) => context.control.path === "fits"
-      ? glmerFitsAdapter(context)
-      : jsonArrayInputAdapter()(context),
-    "record-input": jsonRecordAdapter,
-  };
-  const nlsAdapters: Record<string, UiWidgetAdapter> = {
-    "data-frame-picker": createValuePickerAdapter(() => [{
-      id: "nls-demo", label: sampleText("nls.dataset"), value: nlsData,
-    }], () => sampleText("nls.chooseData")),
-    "record-input": numericRecordAdapter(),
-  };
-  const nlsFitsAdapter = createModelResultMultiPickerAdapter(
-    () => labelled(nlsModels.list(NLS_COMPARISON_MODEL_KINDS)),
-    NLS_COMPARISON_MODEL_KINDS,
-    2,
-  );
-  const nlsAnovaAdapters: Record<string, UiWidgetAdapter> = {
-    "array-input": (context) => context.control.path === "fits"
-      ? nlsFitsAdapter(context)
-      : jsonArrayInputAdapter()(context),
-    "record-input": jsonRecordAdapter,
-  };
-  const nlsSummaryAdapters: Record<string, UiWidgetAdapter> = {
-    "model-result-picker": createModelResultPickerAdapter(
-      () => labelled(nlsModels.list(NLS_CONSUMER_MODEL_KINDS.nlsSummary)),
-      NLS_CONSUMER_MODEL_KINDS.nlsSummary,
-      () => sampleText("nlsSummary.choose"),
-    ),
-  };
+  }, emmeansContext);
 
-  function renderLmer(): void {
-    const form = renderUiForm(inLanguage(lmerDefinition), {
-      translator,
-      values: lmerValues,
-      adapters: lmerAdapters,
-      onChange: (path, value) => {
-        lmerValues = { ...lmerValues, [path]: value };
-        renderLmer();
-      },
-    });
-    mixedSettings.replaceChildren(form);
-  }
-
-  // The conditions of the metadata hide the options that do not apply to the selected fit (emmeans' ordinal mode for an
-  // lmer fit): the registry knows which rStats.js function produced it.
-  const emmeansContext = (): { fitClass?: string } => {
-    const fitClass = mixedModels.fitClassOf(emmeansValues.object) ?? glmerModels.fitClassOf(emmeansValues.object);
-    return fitClass ? { fitClass } : {};
-  };
-  function renderEmmeans(): void {
-    const form = renderUiForm(inLanguage(emmeansDefinition), {
-      translator,
-      values: emmeansValues,
-      context: emmeansContext(),
-      adapters: emmeansAdapters,
-      onChange: (path, value) => {
-        emmeansValues = { ...emmeansValues, [path]: value };
-        renderEmmeans();
-      },
-    });
-    emmeansSettings.replaceChildren(form);
-  }
-
-  function renderLmerAnova(): void {
-    const form = renderUiForm(inLanguage(lmerAnovaDefinition), {
-      translator,
-      values: lmerAnovaValues,
-      adapters: lmerAnovaAdapters,
-      onChange: (path, value) => {
-        lmerAnovaValues = { ...lmerAnovaValues, [path]: value };
-        renderLmerAnova();
-      },
-    });
-    lmerAnovaSettings.replaceChildren(form);
-  }
-  function renderGlmer(): void {
-    const form = renderUiForm(inLanguage(glmerDefinition), {
-      translator,
-      values: glmerValues,
-      adapters: glmerAdapters,
-      onChange: (path, value) => {
-        glmerValues = { ...glmerValues, [path]: value };
-        renderGlmer();
-      },
-    });
-    glmerSettings.replaceChildren(form);
-  }
-
-  function renderGlmerAnova(): void {
-    const form = renderUiForm(inLanguage(glmerAnovaDefinition), {
-      translator,
-      values: glmerAnovaValues,
-      adapters: glmerAnovaAdapters,
-      onChange: (path, value) => {
-        glmerAnovaValues = { ...glmerAnovaValues, [path]: value };
-        renderGlmerAnova();
-      },
-    });
-    glmerAnovaSettings.replaceChildren(form);
-  }
-
-  function renderNls(): void {
-    const form = renderUiForm(inLanguage(nlsDefinition), {
-      translator,
-      values: nlsValues,
-      adapters: nlsAdapters,
-      onChange: (path, value) => {
-        nlsValues = { ...nlsValues, [path]: value };
-        renderNls();
-      },
-    });
-    nlsSettings.replaceChildren(form);
-  }
-
-  function renderNlsAnova(): void {
-    const form = renderUiForm(inLanguage(nlsAnovaDefinition), {
-      translator,
-      values: nlsAnovaValues,
-      adapters: nlsAnovaAdapters,
-      onChange: (path, value) => {
-        nlsAnovaValues = { ...nlsAnovaValues, [path]: value };
-        renderNlsAnova();
-      },
-    });
-    nlsAnovaSettings.replaceChildren(form);
-  }
-
-  function renderNlsSummary(): void {
-    const form = renderUiForm(inLanguage(nlsSummaryDefinition), {
-      translator,
-      values: nlsSummaryValues,
-      adapters: nlsSummaryAdapters,
-      onChange: (path, value) => {
-        nlsSummaryValues = { ...nlsSummaryValues, [path]: value };
-        renderNlsSummary();
-      },
-    });
-    nlsSummarySettings.replaceChildren(form);
-  }
-
-  addSafeClickHandler(runMixedButton, mixedResultOutput, () => {
-    const treatmentResult = invokeUiFunction(lmer, lmerDefinition, lmerValues);
-    if (!treatmentResult.ok) {
-      mixedResultOutput.textContent = treatmentResult.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+  /** Fits the treatment and the intercept-only lmer models, registers both, and chooses them in the forms below. */
+  function fitLmerModels(): InvokeUiFunctionResult<ReturnType<typeof lmer>> {
+    const treatmentResult = invokeUiFunction(lmer, lmerDefinition, lmerForm.values);
+    if (!treatmentResult.ok) return treatmentResult;
     const interceptResult = invokeUiFunction(lmer, lmerDefinition, {
-      ...lmerValues,
+      ...lmerForm.values,
       formula: "response ~ 1 + (1 | subject)",
     });
-    if (!interceptResult.ok) {
-      mixedResultOutput.textContent = interceptResult.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+    if (!interceptResult.ok) return interceptResult;
     const fit = treatmentResult.value;
     const interceptFit = interceptResult.value;
     const modelNumber = Math.floor(mixedModels.list(["lmer"]).length / 2) + 1;
@@ -699,55 +573,24 @@ async function main(): Promise<void> {
       kind: "lmer",
       value: interceptFit,
     });
-    emmeansValues = { ...emmeansValues, object: fit };
-    lmerAnovaValues = {
-      ...lmerAnovaValues,
+    emmeansForm.values = { ...emmeansForm.values, object: fit };
+    lmerAnovaForm.values = {
+      ...lmerAnovaForm.values,
       fits: [fit, interceptFit],
       "options.names": ["Treatment model", "Intercept-only model"],
     };
-    mixedResultOutput.textContent = JSON.stringify({
-      fixedEffects: fit.fixef,
-      residualScale: fit.sigma,
-      warnings: fit.warnings,
-      comparisonModels: ["Treatment model", "Intercept-only model"],
-    }, null, 2);
-    renderEmmeans();
-    renderLmerAnova();
-  });
+    return treatmentResult;
+  }
 
-  addSafeClickHandler(runLmerAnovaButton, lmerAnovaResultOutput, () => {
-    if (!Array.isArray(lmerAnovaValues.fits) || lmerAnovaValues.fits.length < 2) {
-      showMessage(lmerAnovaResultOutput, "chooseTwo");
-      return;
-    }
-    const result = invokeUiFunction(lmerAnova, lmerAnovaDefinition, lmerAnovaValues);
-    if (!result.ok) {
-      lmerAnovaResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    lmerAnovaResultOutput.textContent = JSON.stringify(result.value, null, 2);
-  });
-
-  addSafeClickHandler(runGlmerButton, glmerResultOutput, () => {
-    const fullResult = invokeUiFunction(glmer, glmerDefinition, glmerValues);
-    if (!fullResult.ok) {
-      glmerResultOutput.textContent = fullResult.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+  /** Fits the reduced and the full glmer models, registers both, and chooses them in the comparison. */
+  function fitGlmerModels(): InvokeUiFunctionResult<ReturnType<typeof glmer>> {
+    const fullResult = invokeUiFunction(glmer, glmerDefinition, glmerForm.values);
+    if (!fullResult.ok) return fullResult;
     const reducedResult = invokeUiFunction(glmer, glmerDefinition, {
-      ...glmerValues,
+      ...glmerForm.values,
       formula: "y ~ x + (1 | g)",
     });
-    if (!reducedResult.ok) {
-      glmerResultOutput.textContent = reducedResult.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+    if (!reducedResult.ok) return reducedResult;
     const fullFit = fullResult.value;
     const reducedFit = reducedResult.value;
     const modelNumber = Math.floor(glmerModels.list(["glmer"]).length / 2) + 1;
@@ -763,45 +606,18 @@ async function main(): Promise<void> {
       kind: "glmer",
       value: fullFit,
     });
-    glmerAnovaValues = {
-      ...glmerAnovaValues,
+    glmerAnovaForm.values = {
+      ...glmerAnovaForm.values,
       fits: [reducedFit, fullFit],
       "options.names": ["Reduced GLMM", "Full GLMM"],
     };
-    renderEmmeans();
-    glmerResultOutput.textContent = JSON.stringify({
-      fixedEffects: fullFit.fixef,
-      randomEffects: fullFit.ranef,
-      logLikelihood: fullFit.logLik,
-      warnings: fullFit.warnings,
-      comparisonModels: ["Reduced: y ~ x + (1 | g)", "Full: y ~ x + f + (1 | g)"],
-    }, null, 2);
-    renderGlmerAnova();
-  });
+    return fullResult;
+  }
 
-  addSafeClickHandler(runGlmerAnovaButton, glmerAnovaResultOutput, () => {
-    if (!Array.isArray(glmerAnovaValues.fits) || glmerAnovaValues.fits.length < 2) {
-      showMessage(glmerAnovaResultOutput, "chooseTwo");
-      return;
-    }
-    const result = invokeUiFunction(glmerAnova, glmerAnovaDefinition, glmerAnovaValues);
-    if (!result.ok) {
-      glmerAnovaResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    glmerAnovaResultOutput.textContent = JSON.stringify(result.value, null, 2);
-  });
-
-  addSafeClickHandler(runNlsButton, nlsResultOutput, () => {
-    const result = invokeUiFunction(nls, nlsDefinition, nlsValues);
-    if (!result.ok) {
-      nlsResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+  /** Fits an nls model from these values and registers it; the summary form gets the first fit registered. */
+  function fitNlsModel(values: Record<string, unknown>): InvokeUiFunctionResult<ReturnType<typeof nls>> {
+    const result = invokeUiFunction(nls, nlsDefinition, values);
+    if (!result.ok) return result;
     const fit = result.value;
     const modelNumber = nlsModels.list(["nls"]).length + 1;
     nlsModels.register({
@@ -810,108 +626,95 @@ async function main(): Promise<void> {
       kind: "nls",
       value: fit,
     });
-    nlsResultOutput.textContent = JSON.stringify({
-      formula: fit.formula,
-      coefficients: fit.coefficients,
-      residualScale: fit.sigma,
-      iterations: fit.iterations,
-      warnings: fit.warnings,
-    }, null, 2);
-    renderNlsAnova();
-    renderNlsSummary();
+    if (nlsSummaryForm.values.fit === undefined) nlsSummaryForm.values = { ...nlsSummaryForm.values, fit };
+    return result;
+  }
+
+  // the example fits, registered on load and chosen in the forms that take a fitted model (each form runs on a first
+  // click; the fit buttons register more)
+  fitLmerModels();
+  fitGlmerModels();
+  const simpleNls = fitNlsModel(nlsForm.values);
+  const nestedNls = fitNlsModel({ ...nlsForm.values, formula: NLS_NESTED.formula, options: { start: NLS_NESTED.start } });
+  if (simpleNls.ok && nestedNls.ok) nlsAnovaForm.values = { ...nlsAnovaForm.values, fits: [simpleNls.value, nestedNls.value] };
+
+  addSafeClickHandler(runMixedButton, mixedResultOutput, () => {
+    const result = fitLmerModels();
+    if (!succeeded(lmerForm, mixedResultOutput, result)) return;
+    show(mixedResultOutput, result.value);
+    emmeansForm.render();
+    lmerAnovaForm.render();
   });
 
-  addSafeClickHandler(runNlsAnovaButton, nlsAnovaResultOutput, () => {
-    if (!Array.isArray(nlsAnovaValues.fits) || nlsAnovaValues.fits.length < 2) {
-      showMessage(nlsAnovaResultOutput, "chooseTwo");
+  const runComparison = <T>(form: FormSection, output: HTMLElement, invoke: () => InvokeUiFunctionResult<T>): void => {
+    if (!Array.isArray(form.values.fits) || form.values.fits.length < 2) {
+      showMessage(output, "chooseTwo");
       return;
     }
-    const result = invokeUiFunction(nlsAnova, nlsAnovaDefinition, nlsAnovaValues);
-    if (!result.ok) {
-      nlsAnovaResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    nlsAnovaResultOutput.textContent = JSON.stringify(result.value, null, 2);
+    const result = invoke();
+    if (succeeded(form, output, result)) show(output, result.value);
+  };
+  addSafeClickHandler(runLmerAnovaButton, lmerAnovaResultOutput, () => runComparison(lmerAnovaForm, lmerAnovaResultOutput,
+    () => invokeUiFunction(lmerAnova, lmerAnovaDefinition, lmerAnovaForm.values)));
+
+  addSafeClickHandler(runGlmerButton, glmerResultOutput, () => {
+    const result = fitGlmerModels();
+    if (!succeeded(glmerForm, glmerResultOutput, result)) return;
+    show(glmerResultOutput, result.value);
+    emmeansForm.render();
+    glmerAnovaForm.render();
   });
+  addSafeClickHandler(runGlmerAnovaButton, glmerAnovaResultOutput, () => runComparison(glmerAnovaForm,
+    glmerAnovaResultOutput, () => invokeUiFunction(glmerAnova, glmerAnovaDefinition, glmerAnovaForm.values)));
+
+  addSafeClickHandler(runNlsButton, nlsResultOutput, () => {
+    const result = fitNlsModel(nlsForm.values);
+    if (!succeeded(nlsForm, nlsResultOutput, result)) return;
+    show(nlsResultOutput, result.value);
+    nlsAnovaForm.render();
+    nlsSummaryForm.render();
+  });
+  addSafeClickHandler(runNlsAnovaButton, nlsAnovaResultOutput, () => runComparison(nlsAnovaForm, nlsAnovaResultOutput,
+    () => invokeUiFunction(nlsAnova, nlsAnovaDefinition, nlsAnovaForm.values)));
 
   addSafeClickHandler(runNlsSummaryButton, nlsSummaryResultOutput, () => {
-    const result = invokeUiFunction(nlsSummary, nlsSummaryDefinition, nlsSummaryValues);
-    if (!result.ok) {
-      nlsSummaryResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    nlsSummaryResultOutput.textContent = JSON.stringify(result.value, null, 2);
+    const result = invokeUiFunction(nlsSummary, nlsSummaryDefinition, nlsSummaryForm.values);
+    if (!succeeded(nlsSummaryForm, nlsSummaryResultOutput, result)) return;
+    const summary = result.value;
+    // the coefficient table (a named matrix, which toBlocks lists by name), then sigma, df, deviance and n
+    const coefficients: Block = {
+      type: "table",
+      title: { label: "coefficients" },
+      columns: summary.coefficients.cols,
+      rowNames: summary.coefficients.rows,
+      cells: summary.coefficients.values.map((row) => row.map((value) => format(value))),
+    };
+    show(nlsSummaryResultOutput, summary, [coefficients, ...toBlocks(summary)]);
   });
 
-  runEmmeansButton.addEventListener("click", () => {
-    delete emmeansResultOutput.dataset.text; // the output now shows a result, not a message of the page
-    try {
-      const result = invokeUiFunction(emmeans, emmeansDefinition, emmeansValues, emmeansContext());
-      if (!result.ok) {
-        emmeansResultOutput.textContent = result.errors
-          .map((error) => error.path + ": " + error.message)
-          .join("\n");
-        return;
-      }
-      emmeansResultOutput.textContent = JSON.stringify(emmSummary(result.value), null, 2);
-    } catch (error) {
-      // Keep synchronous model / covariance failures visible in the sample UI.
-      // Without this boundary, an exception leaves the initial placeholder in
-      // place and makes a failed invocation look like a click-handler failure.
-      emmeansResultOutput.textContent = sampleText("emmeans.error", {
-        message: error instanceof Error ? error.message : String(error),
-      });
-    }
+  addSafeClickHandler(runEmmeansButton, emmeansResultOutput, () => {
+    const result = invokeUiFunction(emmeans, emmeansDefinition, emmeansForm.values, emmeansContext());
+    if (!succeeded(emmeansForm, emmeansResultOutput, result)) return;
+    // the summary: the estimates with their standard errors, degrees of freedom and confidence limits
+    show(emmeansResultOutput, emmSummary(result.value));
   });
 
-  renderLmer();
-  renderEmmeans();
-  renderLmerAnova();
-  renderGlmer();
-  renderGlmerAnova();
-  renderNls();
-  renderNlsAnova();
-  renderNlsSummary();
-
-  // PCA demonstrates a matrix adapter; the predictor demonstrates a model-result adapter.
-  const pcaMetadata = metadata.functions.find((item) => item.name === "princomp");
-  const predictMetadata = metadata.functions.find((item) => item.name === "princompPredict");
-  if (!pcaMetadata || !predictMetadata) {
-    throw new Error("The generated UI manifest does not contain the principal-component functions.");
-  }
-  const pcaOverload = pcaMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "x");
-  const predictOverload = predictMetadata.overloads.find((overload) =>
-    overload.parameters[0]?.name === "fit" && overload.parameters[1]?.name === "newdata");
-  if (!pcaOverload || !predictOverload) {
-    throw new Error("The principal-component overload metadata is incomplete.");
-  }
-  const predictFitParameter = predictOverload.parameters.find((parameter) => parameter.name === "fit");
-  const predictFitKinds = predictFitParameter
-    ? modelResultKindsFromTypeText(predictFitParameter.typeText)
-    : undefined;
-  if (!predictFitKinds) {
-    throw new Error("The princompPredict fit type is not a registered result type.");
-  }
-
-  const pcaDefinition = resolveUiDefinition(metadata, pcaMetadata.id, pcaOverload.id);
-  const predictDefinition = resolveUiDefinition(metadata, predictMetadata.id, predictOverload.id);
-  let pcaValues: Record<string, unknown> = {
+  // --- PCA (a matrix adapter) and the scores of new observations (a model-result adapter) ---------------------------
+  const pcaDefinition = overloadOf("princomp", (parameters) => parameters[0]?.name === "x");
+  const predictDefinition = overloadOf("princompPredict", (parameters) =>
+    parameters[0]?.name === "fit" && parameters[1]?.name === "newdata");
+  const predictFitParameter = predictDefinition.parameters.find((parameter) => parameter.name === "fit");
+  const predictFitKinds = predictFitParameter ? modelResultKindsFromTypeText(predictFitParameter.typeText) : undefined;
+  if (!predictFitKinds) throw new Error("The princompPredict fit type is not a registered result type.");
+  const fittedModels: Array<{ id: string; label: string; kind: string; value: PrincompResult }> = [];
+  const pcaForm = formSection(pcaSettings, () => inLanguage(pcaDefinition), {
     ...pcaDefinition.initialValues,
     x: pcaMatrix,
-  };
-  let predictValues: Record<string, unknown> = {
+  }, createAnalysisMatrixAdapters("princomp", { x: pcaMatrix }));
+  const predictForm = formSection(predictSettings, () => inLanguage(predictDefinition), {
     ...predictDefinition.initialValues,
     newdata: predictionMatrix,
-  };
-  const fittedModels: Array<{ id: string; label: string; kind: string; value: PrincompResult }> = [];
-
-  const pcaAdapters = createAnalysisMatrixAdapters("princomp", { x: pcaMatrix });
-  const predictionAdapters: Record<string, UiWidgetAdapter> = {
+  }, {
     "matrix-picker": matrixInputAdapter(predictionMatrix),
     "vector-or-matrix-picker": matrixInputAdapter(predictionMatrix, true),
     "vector-or-matrix-input": matrixInputAdapter(predictionMatrix, true),
@@ -922,42 +725,11 @@ async function main(): Promise<void> {
       predictFitKinds,
       () => sampleText("predict.choose"),
     ),
-  };
-
-  function renderPca(): void {
-    const form = renderUiForm(inLanguage(pcaDefinition), {
-      translator,
-      values: pcaValues,
-      adapters: pcaAdapters,
-      onChange: (path, value) => {
-        pcaValues = { ...pcaValues, [path]: value };
-        renderPca();
-      },
-    });
-    pcaSettings.replaceChildren(form);
-  }
-
-  function renderPredict(): void {
-    const form = renderUiForm(inLanguage(predictDefinition), {
-      translator,
-      values: predictValues,
-      adapters: predictionAdapters,
-      onChange: (path, value) => {
-        predictValues = { ...predictValues, [path]: value };
-        renderPredict();
-      },
-    });
-    predictSettings.replaceChildren(form);
-  }
-
-  addSafeClickHandler(runPcaButton, pcaResultOutput, () => {
-    const result = invokeUiFunction(princomp, pcaDefinition, pcaValues);
-    if (!result.ok) {
-      pcaResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
+  });
+  /** Runs the PCA of the form, registers the fit and chooses it for the scores of new observations. */
+  function fitPca(): InvokeUiFunctionResult<PrincompResult> {
+    const result = invokeUiFunction(princomp, pcaDefinition, pcaForm.values);
+    if (!result.ok) return result;
     const fit = result.value;
     const modelNumber = fittedModels.length + 1;
     fittedModels.push({
@@ -966,69 +738,36 @@ async function main(): Promise<void> {
       kind: "princomp",
       value: fit,
     });
-    predictValues = { ...predictValues, fit };
-    pcaResultOutput.textContent = JSON.stringify({
-      standardDeviations: fit.sdev,
-      loadings: fit.loadings,
-      observations: fit.nObs,
-    }, null, 2);
-    renderPredict();
-  });
-
-  addSafeClickHandler(runPredictButton, predictResultOutput, () => {
-    const result = invokeUiFunction(princompPredict, predictDefinition, predictValues);
-    if (!result.ok) {
-      predictResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    predictResultOutput.textContent = JSON.stringify(result.value, null, 2);
-  });
-
-  renderPca();
-  renderPredict();
-
-  // The same matrix adapter also serves a rectangular loadings matrix.
-  const rotationMetadata = metadata.functions.find((item) => item.name === "varimax");
-  const rotationOverload = rotationMetadata?.overloads.find((overload) =>
-    overload.parameters[0]?.name === "x");
-  if (!rotationMetadata || !rotationOverload) {
-    throw new Error("The generated UI manifest does not contain varimax matrix input.");
+    predictForm.values = { ...predictForm.values, fit };
+    return result;
   }
-  const rotationDefinition = resolveUiDefinition(metadata, rotationMetadata.id, rotationOverload.id);
-  let rotationValues: Record<string, unknown> = {
+  fitPca(); // the example fit
+
+  addSafeClickHandler(runPcaButton, pcaResultOutput, () => {
+    const result = fitPca();
+    if (!succeeded(pcaForm, pcaResultOutput, result)) return;
+    show(pcaResultOutput, result.value);
+    predictForm.render();
+  });
+  addSafeClickHandler(runPredictButton, predictResultOutput, () => {
+    const result = invokeUiFunction(princompPredict, predictDefinition, predictForm.values);
+    if (succeeded(predictForm, predictResultOutput, result)) show(predictResultOutput, result.value);
+  });
+
+  // --- varimax: the same matrix adapter for a rectangular loadings matrix --------------------------------------------
+  const rotationDefinition = overloadOf("varimax", (parameters) => parameters[0]?.name === "x");
+  const rotationForm = formSection(rotationSettings, () => inLanguage(rotationDefinition), {
     ...rotationDefinition.initialValues,
     x: loadingMatrix,
-  };
-
-  function renderRotation(): void {
-    const form = renderUiForm(inLanguage(rotationDefinition), {
-      translator,
-      values: rotationValues,
-      adapters: createAnalysisMatrixAdapters("varimax", { x: loadingMatrix }),
-      onChange: (path, value) => {
-        rotationValues = { ...rotationValues, [path]: value };
-        renderRotation();
-      },
-    });
-    rotationSettings.replaceChildren(form);
-  }
-
+  }, createAnalysisMatrixAdapters("varimax", { x: loadingMatrix }));
   addSafeClickHandler(runRotationButton, rotationResultOutput, () => {
-    const result = invokeUiFunction(varimax, rotationDefinition, rotationValues);
-    if (!result.ok) {
-      rotationResultOutput.textContent = result.errors
-        .map((error) => error.path + ": " + error.message)
-        .join("\n");
-      return;
-    }
-    rotationResultOutput.textContent = JSON.stringify(result.value, null, 2);
+    const result = invokeUiFunction(varimax, rotationDefinition, rotationForm.values);
+    if (succeeded(rotationForm, rotationResultOutput, result)) show(rotationResultOutput, result.value);
   });
 
-  renderRotation();
+  for (const section of sections) section.render();
 }
 
 void main().catch((error: unknown) => {
-  resultOutput.textContent = error instanceof Error ? error.message : String(error);
+  showRunError(resultOutput, error);
 });

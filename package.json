@@ -44,7 +44,7 @@
     "typecheck": "tsc --noEmit && tsc -p examples/ui-generated-app/tsconfig.json --noEmit",
     "test": "vitest run",
     "example:build": "node scripts/build-example.mjs",
-    "test:browser": "npm run example:build && node test/ui-generated-app.browser.mjs && node test/renderer.browser.mjs",
+    "test:browser": "npm run example:build && node test/ui-generated-app.browser.mjs && node test/renderer.browser.mjs && node test/sample-first-click.browser.mjs",
     "metadata": "node scripts/build-metadata.mjs",
     "metadata:gaps": "node scripts/report-gaps.mjs",
     "prepack": "npm run build"

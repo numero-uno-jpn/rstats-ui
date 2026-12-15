@@ -1,25 +1,7 @@
 import { chromium } from "playwright";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { routeSample, SAMPLE_ORIGIN as origin } from "./helpers/sample-routes.mjs";
 
-// The sample built into site/ (npm run example:build). rStats.js is loaded from jsDelivr by the page's import map;
-// the test answers those requests with the same files of the installed package (node_modules), so it runs offline.
-const root = fileURLToPath(new URL("../site/", import.meta.url));
-const packageDist = fileURLToPath(new URL("../node_modules/@numero-uno-jpn/rstats/dist/", import.meta.url));
-const rstatsVersion = JSON.parse(readFileSync(new URL("../metadata/index.json", import.meta.url), "utf8")).rstats.version;
-const installedVersion = JSON.parse(readFileSync(new URL("../node_modules/@numero-uno-jpn/rstats/package.json", import.meta.url), "utf8")).version;
-if (installedVersion !== rstatsVersion) {
-  throw new Error("The installed rStats.js " + installedVersion + " is not the metadata's " + rstatsVersion);
-}
-const cdn = "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@" + rstatsVersion + "/dist/";
-const origin = "http://rstats-ui.test";
-const mime = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-};
-
+// The sample built into site/ (npm run example:build), with rStats.js answered from node_modules (offline).
 const browser = await chromium.launch();
 let failures = 0;
 function check(name, condition, detail = "") {
@@ -35,27 +17,7 @@ try {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.route(origin + "/**", (route) => {
-    const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
-    const file = normalize(join(root, pathname));
-    if (!file.startsWith(root.endsWith(sep) ? root : root + sep) ||
-        !existsSync(file) || statSync(file).isDirectory()) {
-      return route.fulfill({ status: 404, contentType: "text/plain", body: "not found" });
-    }
-    return route.fulfill({
-      status: 200,
-      contentType: mime[extname(file)] ?? "application/octet-stream",
-      body: readFileSync(file),
-    });
-  });
-
-  await page.route(cdn + "**", (route) => {
-    const file = normalize(join(packageDist, new URL(route.request().url()).pathname.slice(new URL(cdn).pathname.length)));
-    if (!file.startsWith(packageDist) || !existsSync(file) || statSync(file).isDirectory()) {
-      return route.fulfill({ status: 404, contentType: "text/plain", body: "not found" });
-    }
-    return route.fulfill({ status: 200, contentType: mime[extname(file)] ?? "application/octet-stream", body: readFileSync(file) });
-  });
+  await routeSample(page);
   await page.goto(origin + "/index.html");
   await page.waitForFunction(() => document.querySelector("#settings")?.children.length > 0);
   // English by default: the page's own texts and the forms
@@ -69,7 +31,7 @@ try {
   }));
   const english = await pageTexts();
   check("the page is in English by default", english.lang === "en" && english.h1 === "Compute a mean" &&
-    english.run === "Compute the estimated marginal means" && english.emmeans === "Fit a mixed model first." &&
+    english.run === "Compute the estimated marginal means" && english.emmeans === "An example lmer fit is chosen: run, or choose another fitted model." &&
     english.intro.includes("<code>emmeans</code>"), JSON.stringify(english));
   // help texts: inline code as <code> (built from text), no TSDoc links or backticks left
   const helpState = await page.evaluate(() => {
@@ -85,8 +47,11 @@ try {
   check("help texts show inline code as <code>, without TSDoc links or backticks",
     helpState.withCode > 0 && helpState.raw.length === 0 && helpState.titles === 0, JSON.stringify(helpState).slice(0, 400));
 
+  // a result: its tables, and the whole value as JSON in <details> (the JSON read here)
+  const resultText = async (id) => (await page.locator(id + " pre").count()) > 0
+    ? await page.locator(id + " pre").textContent() : await page.locator(id).textContent();
   await page.click("#run-mixed");
-  await page.waitForFunction(() => document.querySelector("#mixed-result")?.textContent?.includes("fixedEffects"));
+  await page.waitForFunction(() => document.querySelector("#mixed-result table") !== null);
   const emmeansPicker = page.locator('#emmeans-settings [data-path="object"] select');
   await emmeansPicker.waitFor();
   await emmeansPicker.selectOption("lmer-treatment-1");
@@ -103,8 +68,8 @@ try {
     (await lmerDfField.count()) === 1 && !(await lmerDfField.evaluate((element) => element.hidden)));
   await page.click("#run-emmeans");
   await page.waitForTimeout(250);
-  const lmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
-  if (lmerEmmeansText === "Fit a mixed model first.") {
+  const lmerEmmeansText = await resultText("#emmeans-result") ?? "";
+  if (await page.locator("#emmeans-result pre").count() === 0) {
     const emmeansState = await page.evaluate(() => ({
       selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
       specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
@@ -138,14 +103,14 @@ try {
     await lmerPicker.evaluate((element) => element.validity.valid));
   await page.click("#run-lmer-anova");
   await page.waitForTimeout(100);
-  const lmerText = await page.locator("#lmer-anova-result").textContent();
+  const lmerText = await resultText("#lmer-anova-result");
   if (!lmerText.includes("Chisq")) throw new Error("LMM comparison output did not contain Chisq: " + lmerText + "; browser errors: " + pageErrors.join(" | "));
   const lmerResult = JSON.parse(lmerText);
   check("LMM comparison returns a finite likelihood-ratio statistic",
     lmerResult.Chisq.length === 2 && Number.isFinite(lmerResult.Chisq[1]), JSON.stringify(lmerResult.Chisq));
 
   await page.click("#run-glmer");
-  await page.waitForFunction(() => document.querySelector("#glmer-result")?.textContent?.includes("logLikelihood"));
+  await page.waitForFunction(() => document.querySelector("#glmer-result table") !== null);
   const specsControl = page.locator('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select');
   const specsTag = await specsControl.evaluate((element) => element.tagName.toLowerCase());
   if (specsTag === "select") {
@@ -157,8 +122,8 @@ try {
   await emmeansPicker.selectOption("glmer-full-1");
   await page.click("#run-emmeans");
   await page.waitForTimeout(250);
-  const glmerEmmeansText = await page.locator("#emmeans-result").textContent() ?? "";
-  if (glmerEmmeansText === "Fit a mixed model first.") {
+  const glmerEmmeansText = await resultText("#emmeans-result") ?? "";
+  if (await page.locator("#emmeans-result pre").count() === 0) {
     const emmeansState = await page.evaluate(() => ({
       selectedModel: document.querySelector('#emmeans-settings [data-path="object"] select')?.value,
       specs: document.querySelector('#emmeans-settings [data-path="specs"] input, #emmeans-settings [data-path="specs"] textarea, #emmeans-settings [data-path="specs"] select')?.value,
@@ -192,7 +157,7 @@ try {
     await glmerPicker.evaluate((element) => element.validity.valid));
   await page.click("#run-glmer-anova");
   await page.waitForTimeout(100);
-  const glmerText = await page.locator("#glmer-anova-result").textContent();
+  const glmerText = await resultText("#glmer-anova-result");
   if (!glmerText.includes("Chisq")) throw new Error("GLMM comparison output did not contain Chisq: " + glmerText + "; browser errors: " + pageErrors.join(" | "));
   const glmerResult = JSON.parse(glmerText);
   check("GLMM comparison returns a finite likelihood-ratio statistic",
@@ -214,7 +179,7 @@ try {
   await nlsStartInput.press("Tab");
   await page.click("#run-nls");
   await page.waitForTimeout(150);
-  const firstNlsText = await page.locator("#nls-result").textContent();
+  const firstNlsText = await resultText("#nls-result");
   if (!firstNlsText.includes("coefficients")) {
     const fields = await page.locator("#nls-settings label").evaluateAll((items) => items.map((item) => item.textContent));
     throw new Error("First NLS fit failed: " + firstNlsText + "; form labels: " + JSON.stringify(fields) + "; browser errors: " + pageErrors.join(" | "));
@@ -234,7 +199,7 @@ try {
   }
   await page.click("#run-nls");
   await page.waitForTimeout(150);
-  const secondNlsText = await page.locator("#nls-result").textContent();
+  const secondNlsText = await resultText("#nls-result");
   if (!secondNlsText.includes("coefficients")) {
     const fields = await page.locator("#nls-settings label").evaluateAll((items) => items.map((item) => item.textContent));
     throw new Error("Second NLS fit failed: " + secondNlsText + "; form labels: " + JSON.stringify(fields) + "; browser errors: " + pageErrors.join(" | "));
@@ -248,7 +213,7 @@ try {
   }
   await nlsSummaryPicker.selectOption(nlsSummaryOptionValues[0]);
   await page.click("#run-nls-summary");
-  const nlsSummaryText = await page.locator("#nls-summary-result").textContent() ?? "";
+  const nlsSummaryText = await resultText("#nls-summary-result") ?? "";
   const nlsSummaryValue = JSON.parse(nlsSummaryText);
   check("NLS single-fit model-result picker invokes nlsSummary",
     nlsSummaryValue.coefficients?.rows?.includes("Vm") === true &&
@@ -274,7 +239,7 @@ try {
     await nlsPicker.evaluate((element) => element.validity.valid));
   await page.click("#run-nls-anova");
   await page.waitForTimeout(100);
-  const nlsText = await page.locator("#nls-anova-result").textContent();
+  const nlsText = await resultText("#nls-anova-result");
   if (!nlsText.includes("F value")) throw new Error("NLS comparison output did not contain F value: " + nlsText + "; browser errors: " + pageErrors.join(" | "));
   const nlsResult = JSON.parse(nlsText);
   const nlsF = Number(nlsResult.table["F value"][1]);
@@ -299,7 +264,7 @@ try {
     await page.evaluate(() => { document.querySelector("#emmeans-result").textContent = ""; });
     await page.click("#run-emmeans");
     await page.waitForFunction(() => document.querySelector("#emmeans-result")?.textContent !== "");
-    const text = await page.locator("#emmeans-result").textContent() ?? "";
+    const text = await resultText("#emmeans-result") ?? "";
     let numbers = [];
     try {
       numbers = Object.values(JSON.parse(text).data ?? {}).flat().filter((value) => typeof value === "number" && Number.isFinite(value));
@@ -318,10 +283,10 @@ try {
   const jaMessage = await page.locator("#lmer-anova-result").textContent();
   await switchTo("en");
   const enMessage = await page.locator("#lmer-anova-result").textContent();
-  const keptResult = await page.locator("#emmeans-result").textContent() ?? "";
+  const keptResult = await page.locator("#emmeans-result").innerHTML();
   check("a message of the page follows the language, a result stays",
     jaMessage === "比較するモデルを2件以上選択してください。" && enMessage === "Choose two or more models to compare." &&
-    keptResult.startsWith("{"), JSON.stringify({ jaMessage, enMessage, keptResult: keptResult.slice(0, 40) }));
+    keptResult.includes("<table"), JSON.stringify({ jaMessage, enMessage, keptResult: keptResult.slice(0, 40) }));
   await switchTo("ko");
   const korean = await pageTexts();
   check("ko: the page's own texts fall back to English", korean.h1 === "Compute a mean", JSON.stringify(korean));
