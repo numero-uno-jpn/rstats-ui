@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"省略できる設定です。",
 "print:sig-01:options:label":"オプション",
 "print:sig-01:x:label":"表示する値",
-"resolveText:sig-01:locale:help":"言葉: `localeJa()`、`/locales` の言語、または独自のもの。既定は英語 ({@link localeEn})。",
+"resolveText:sig-01:locale:help":"言葉: `localeJa()`、`/locales` の言語、または独自のもの。既定は英語 (`localeEn`)。",
 "resolveText:sig-01:locale:label":"ロケール",
 "resolveText:sig-01:text:help":"ブロックの文字 (文字列、`{ label }`、`{ term }`、`{ msg, params }`、`{ join, sep }`、`{ explain, family }`)。",
 "resolveText:sig-01:text:label":"ブロックの文字",

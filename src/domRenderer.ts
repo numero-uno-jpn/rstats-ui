@@ -1,6 +1,7 @@
 import { getVisibleUiControls, isUiControlEnabled } from "./resolve.js";
 import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext } from "./types.js";
 import type { UiTranslator } from "./i18n.js";
+import { splitUiInlineCode, uiPlainText } from "./text.js";
 
 export interface UiWidgetAdapterContext {
   readonly document: Document;
@@ -40,6 +41,19 @@ function rendererText(translator: UiTranslator | undefined, id: string, params?:
   const text = translator?.translate(id, params);
   if (text !== undefined) return text;
   return (RENDERER_DEFAULTS[id] ?? id).replace(/\{([A-Za-z_]+)\}/g, (token, key: string) => params?.[key] ?? token);
+}
+
+/** Fills an element with a help text: plain text as text nodes, inline code (`...`) as <code> elements; text only. */
+function appendInlineText(document: Document, element: HTMLElement, text: string): void {
+  for (const segment of splitUiInlineCode(text)) {
+    if (!segment.code) {
+      element.append(document.createTextNode(segment.text));
+      continue;
+    }
+    const code = document.createElement("code");
+    code.textContent = segment.text;
+    element.append(code);
+  }
 }
 
 function getPath(values: Readonly<Record<string, unknown>>, path: string): unknown {
@@ -170,7 +184,7 @@ function createWidget(
       option.value = JSON.stringify(choice) ?? "";
       const descriptor = choiceByValue.get(JSON.stringify(choice));
       option.textContent = descriptor?.label ?? String(choice);
-      if (descriptor?.help) option.title = descriptor.help;
+      if (descriptor?.help) option.title = uiPlainText(descriptor.help);
       option.selected = Object.is(choice, value);
       select.append(option);
     }
@@ -274,7 +288,7 @@ export function renderUiForm(
     const label = document.createElement("label");
     label.htmlFor = id;
     label.textContent = control.label;
-    if (control.help) label.title = control.help;
+    if (control.help) label.title = uiPlainText(control.help);
     const value = getPath(values, control.path);
     const widget = createWidget(
       document,
@@ -297,7 +311,7 @@ export function renderUiForm(
     if (control.help) {
       const help = document.createElement("small");
       help.id = id + "-help";
-      help.textContent = control.help;
+      appendInlineText(document, help, control.help);
       describedBy.push(help.id);
       field.append(help);
     }
@@ -306,7 +320,7 @@ export function renderUiForm(
       const choiceHelp = document.createElement("small");
       choiceHelp.id = id + "-choice-help";
       choiceHelp.className = "rstats-ui-choice-help";
-      choiceHelp.textContent = selectedChoice.help;
+      appendInlineText(document, choiceHelp, selectedChoice.help);
       describedBy.push(choiceHelp.id);
       field.append(choiceHelp);
     }

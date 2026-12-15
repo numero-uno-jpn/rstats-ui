@@ -1,4 +1,6 @@
 export { renderUiForm, UI_RENDERER_MESSAGES } from "./domRenderer.js";
+export { splitUiInlineCode } from "./text.js";
+export type { UiTextSegment } from "./text.js";
 export {
   createUiChoiceMessageId,
   createUiControlMessageId,

@@ -92,7 +92,9 @@ function render() {
 The renderer keeps no state: the application keeps `values` and renders again on `onChange`. It draws numbers, text,
 check boxes, selects (with each choice's help) and JSON text areas for arrays and objects; a `union-input` takes JSON
 or, when the text is not JSON, a string. Required inputs get `required` / `aria-required`; hidden controls are
-disabled. Number inputs get `min`, `max` and `step` from the value ranges. Always pass the values through
+disabled. Number inputs get `min`, `max` and `step` from the value ranges. Help texts mark code with backticks
+(`` `lm` ``, `` `"weibull"` ``): the renderer draws each pair as a `<code>` element, built from text only (never
+`innerHTML`), and leaves the marks out of `title` attributes. Always pass the values through
 `buildFunctionArguments` or `invokeUiFunction` before calling.
 
 ## 5. Conditions (`visibleWhen`)
@@ -325,12 +327,20 @@ replacing it changes one overload only.
 
 **Coverage.** Every message of the English (12,456: labels, help texts, choice help and the renderer's texts) is in
 every language. Help texts: 149 controls of the analysis and support functions have none in any language (no TSDoc in
-rStats.js). The help texts carry rStats.js's TSDoc markup as it is (`{@link lm}`, backticks), as in English.
+rStats.js).
+
+**Presentation.** The texts are written as a form shows them. rStats.js's TSDoc links become inline code:
+`{@link lm}` is `` `lm` `` and `{@link lm | the fit}` is "the fit", in the metadata (labels, help, function
+descriptions) and in every language; placeholders such as `{widget}` stay. Each language may have a small
+terminology table (`TERM_REPLACEMENTS` in `scripts/lib/locales.mjs`) that gives one term per concept: Japanese 欠測
+for missing data (as rStats.js's glossary) and パラメータ; Korean 형상 모수 (shape parameter) and 척도 모수 (scale
+parameter). Both are applied whenever the files are written (`scripts/build-metadata.mjs`, `--apply-only`); the
+translation memories keep the texts as they were translated. Show the inline code with `splitUiInlineCode`
+(section 9) or the DOM renderer.
 
 **Translating again.** `scripts/translate-locales.mjs` translates the English texts that are not yet in the
 translation memories (`translations/<locale>.json`: English → translation; each distinct text once), with mechanical
-checks (the same `{@link ...}` tags, inline code, placeholders and numbers as the English, the language's script, no
-English left); a text that fails twice stays missing. It needs an OpenRouter key and uses only
+checks (the same inline code, placeholders and numbers as the English, the language's script, no English left); a text that fails twice stays missing. It needs an OpenRouter key and uses only
 `anthropic/claude-haiku-5.5`. After editing a memory by hand, `node scripts/translate-locales.mjs --apply-only`
 rewrites the locale files. `scripts/build-metadata.mjs` applies the memories too, so a new rStats.js release keeps
 every translation whose English is unchanged.
@@ -347,6 +357,18 @@ as hints (input `min`/`max`).
 Render `definition.controls` yourself: `path` as the state key, `widget` to choose a component, `getVisibleUiControls`
 and `isUiControlEnabled` for conditions, `localizeUiControl` (done by `resolveUiDefinition` with a translator) for
 texts, and `buildFunctionArguments` / `invokeUiFunction` to call.
+
+Help texts mark code with backticks. `splitUiInlineCode(text)` splits a text into segments `{ text, code }`; draw a
+code segment as your framework's code element, as text (not as HTML: the texts come from metadata and translations).
+An unpaired backtick stays plain text.
+
+```tsx
+import { splitUiInlineCode } from "@numero-uno-jpn/rstats-ui";
+
+const Help = ({ text }: { text: string }) => (
+  <small>{splitUiInlineCode(text).map((segment, i) => segment.code ? <code key={i}>{segment.text}</code> : segment.text)}</small>
+);
+```
 
 ## 10. The sample's adapters
 

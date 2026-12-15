@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"Opciones adicionales.",
 "print:sig-01:options:label":"Opciones",
 "print:sig-01:x:label":"Valor a imprimir",
-"resolveText:sig-01:locale:help":"Las palabras: `localeJa()`, una configuración regional de `/locales` o una propia. Por defecto, inglés ({@link localeEn }).",
+"resolveText:sig-01:locale:help":"Las palabras: `localeJa()`, una configuración regional de `/locales` o una propia. Por defecto, inglés (`localeEn`).",
 "resolveText:sig-01:locale:label":"Configuración regional",
 "resolveText:sig-01:text:help":"Texto de un bloque (una cadena, `{ label }`, `{ term }`, `{ msg, params }`, `{ join, sep }` o `{ explain, family }`).",
 "resolveText:sig-01:text:label":"Texto del bloque",

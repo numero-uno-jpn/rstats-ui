@@ -1,5 +1,5 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"io","messages":{
-"asFactor:sig-01:file:help":"- un résultat de {@link readSav}, {@link readPor}, {@link readSas}, {@link readXpt} ou {@link readDta}",
+"asFactor:sig-01:file:help":"- un résultat de `readSav`, `readPor`, `readSas`, `readXpt` ou `readDta`",
 "asFactor:sig-01:file:label":"Fichier de données",
 "asFactor:sig-01:options.columns:help":"Les colonnes à transformer en facteurs ; par défaut, chaque colonne dotée d'étiquettes de valeurs (comme as_factor de haven sur un data frame)",
 "asFactor:sig-01:options.columns:label":"Colonnes",

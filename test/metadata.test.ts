@@ -173,6 +173,35 @@ describe("metadata files", () => {
     expect(problems).toEqual([]);
   });
 
+  it("present the texts: no TSDoc links (inline code instead), one term per concept (scripts/lib/locales.mjs)", () => {
+    const avoided: Record<string, string[]> = {
+      ja: ["欠損", "パラメーター"],
+      ko: ["형상 매개변수", "모양 모수", "척도모수"],
+    };
+    const problems: string[] = [];
+    for (const locale of Object.keys(localeIndex.locales)) {
+      for (const [id, text] of Object.entries(localeResource(locale).messages)) {
+        if (text.includes("{@link")) problems.push(locale + " link " + id);
+        for (const term of avoided[locale] ?? []) if (text.includes(term)) problems.push(locale + " " + term + " " + id);
+      }
+    }
+    for (const fn of manifest.functions) {
+      if (fn.description.includes("{@link")) problems.push("metadata description " + fn.name);
+      for (const overload of fn.overloads) {
+        for (const control of overload.controls) {
+          const texts = [control.label, control.help, ...(control.choices ?? []).flatMap((choice) => [choice.label, choice.help])];
+          if (texts.some((text) => text?.includes("{@link"))) problems.push("metadata " + fn.name + " " + control.path);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+    // the link of rStats.js's "Result returned by {@link betareg}." is inline code in every language
+    expect(englishMessages.messages["betaregConfint:sig-01:fit:help"]).toBe("Result returned by `betareg`.");
+    for (const locale of MACHINE_TRANSLATED) {
+      expect(localeResource(locale).messages["betaregConfint:sig-01:fit:help"], locale).toContain("`betareg`");
+    }
+  });
+
   it("translate nearly every message into every language, and form a valid catalog", () => {
     const total = localeIndex.locales.en!.messages;
     for (const locale of [...MACHINE_TRANSLATED, "ja"]) {

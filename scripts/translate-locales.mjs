@@ -22,6 +22,8 @@
  * - --limit n sends only the first n texts of each language (a pilot).
  * - --apply-only rebuilds the locale files from the memories without calling the model (after editing a memory by hand).
  * - --prune removes memory entries whose English is no longer in the locale files.
+ * - The English of the locale files is presented (scripts/lib/locales.mjs presentMarkup: {@link X} as `X`), the memory
+ *   keeps the texts as they were sent; both are compared presented (presentMemory), and new texts are sent presented.
  * Clean room: the material is only rstats-ui's and rStats.js's own English texts and dictionaries.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -29,7 +31,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  LANGUAGES, localeSizes, readLocaleSources, readMemory, writeLocaleFiles, writeMemory,
+  LANGUAGES, localeSizes, presentMarkup, presentMemory, readLocaleSources, readMemory, writeLocaleFiles, writeMemory,
 } from "./lib/locales.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,6 +53,7 @@ const log = join(WORK, "calls.log");
 const sources = readLocaleSources(ROOT);
 const rebuild = () => {
   const summary = writeLocaleFiles(ROOT, sources);
+  for (const [tag, counts] of Object.entries(summary.replacements)) console.log(`terms ${tag}: ${JSON.stringify(counts)}`);
   const sizes = localeSizes(ROOT);
   for (const [tag, count] of Object.entries(summary.locales)) {
     console.log(`locales/${tag}/: ${count.messages} messages (${count.machineTranslated} from the memory, ${count.missing} missing), ${(sizes[tag] / 1024).toFixed(0)} kB`);
@@ -76,7 +79,7 @@ if (has("prune")) {
   for (const tag of TARGETS) {
     const memory = readMemory(ROOT, tag);
     const before = Object.keys(memory.texts).length;
-    memory.texts = Object.fromEntries(Object.entries(memory.texts).filter(([en]) => english.has(en)));
+    memory.texts = Object.fromEntries(Object.entries(memory.texts).filter(([en]) => english.has(presentMarkup(en))));
     writeMemory(ROOT, tag, memory);
     console.log(`translations/${tag}.json: ${before - Object.keys(memory.texts).length} entries pruned`);
   }
@@ -153,11 +156,11 @@ function problem(tag, item, translated) {
 
 const todo = new Map(); // tag -> [{ en, kind }]
 for (const tag of targets) {
-  const memory = readMemory(ROOT, tag).texts;
+  const memory = presentMemory(readMemory(ROOT, tag).texts);
   const wanted = tag === "ja" ? [...japaneseGaps] : [...english.keys()];
   // a text not in the memory, or whose translation there fails the current checks
   todo.set(tag, wanted.map((en) => ({ en, kind: english.get(en).has("label") ? "label" : english.get(en).has("help") ? "help" : "choice-help" }))
-    .filter((item) => memory[item.en] === undefined || problem(tag, item, memory[item.en])));
+    .filter((item) => !memory.has(item.en) || problem(tag, item, memory.get(item.en))));
 }
 if (flag("limit")) for (const [tag, items] of todo) todo.set(tag, items.slice(0, Number(flag("limit"))));
 for (const [tag, items] of todo) {

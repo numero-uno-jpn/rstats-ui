@@ -72,7 +72,7 @@ function render() {
 }
 ```
 
-レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
+レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
 
 ## 5. 出す条件 (`visibleWhen`)
 
@@ -268,9 +268,11 @@ emmeans:sig-01:options.lmerDf="asymptotic":help
 
 関数は公開の名前です (rStats.js で一意。`anova` と `Anova` は大文字小文字だけが違う)。数の値は `=1`、文字列の "1" は `="1"` になります。`createUiControlMessageId(functionName, overloadId, path, field)` と `createUiChoiceMessageId(functionName, overloadId, path, value, field)` で作れます (部分の中の "%"・":"・"=" は符号化します。rStats.js の名前にはありません)。ID は overload を含みます。関数の複数の overload に同じ文があれば、それぞれに繰り返します (メッセージの約 10 %。圧縮でほぼ消えます)。そのため、1 回の検索でメッセージが見つかり、差し替えは 1 つの overload だけを変えます。
 
-**揃っている度合い**: 英語の全部のメッセージ (12,456。表示名・説明・選択肢の説明・レンダラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。説明の文は、英語と同じく rStats.js の TSDoc の書き方 (`{@link lm}`、バッククォート) のままです。
+**揃っている度合い**: 英語の全部のメッセージ (12,456。表示名・説明・選択肢の説明・レンダラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。
 
-**訳し直し**: `scripts/translate-locales.mjs` は、翻訳メモリー (`translations/<言語>.json`。英文 → 訳。同じ英文は 1 回だけ訳す) にまだない英文を訳します。機械的な検査 (英文と同じ `{@link ...}`・インラインコード・プレースホルダー・数、その言語の文字、英語が残っていない) を 2 回通らない文は、ないまま残します。OpenRouter の鍵が要り、モデルは `anthropic/claude-haiku-5.5` だけです。メモリーを手で直した後は `node scripts/translate-locales.mjs --apply-only` で言語のファイルを書き直します。`scripts/build-metadata.mjs` もメモリーを当てるので、rStats.js の新しい版でも英文が変わらない文の訳は残ります。
+**表示の整え**: 文は、フォームに出す形で書き出します。rStats.js の TSDoc のリンクはインラインコードにします。`{@link lm}` は `` `lm` ``、`{@link lm | the fit}` は "the fit" です。メタデータ (表示名・説明・関数の説明) とすべての言語に当て、`{widget}` などのプレースホルダーは残します。言語ごとに小さな用語の表 (`scripts/lib/locales.mjs` の `TERM_REPLACEMENTS`) を持てて、1 つの概念に 1 つの語を当てます。日本語は欠測 (rStats.js の用語集と同じ) とパラメータ、韓国語は 형상 모수 (shape parameter) と 척도 모수 (scale parameter) です。どちらもファイルを書くたびに当てる (`scripts/build-metadata.mjs`、`--apply-only`) ので、翻訳メモリーは訳したときの文のままです。インラインコードは `splitUiInlineCode` (9 節) か DOM レンダラーで表示します。
+
+**訳し直し**: `scripts/translate-locales.mjs` は、翻訳メモリー (`translations/<言語>.json`。英文 → 訳。同じ英文は 1 回だけ訳す) にまだない英文を訳します。機械的な検査 (英文と同じインラインコード・プレースホルダー・数、その言語の文字、英語が残っていない) を 2 回通らない文は、ないまま残します。OpenRouter の鍵が要り、モデルは `anthropic/claude-haiku-5.5` だけです。メモリーを手で直した後は `node scripts/translate-locales.mjs --apply-only` で言語のファイルを書き直します。`scripts/build-metadata.mjs` もメモリーを当てるので、rStats.js の新しい版でも英文が変わらない文の訳は残ります。
 
 ## 8. 値の範囲
 
@@ -279,6 +281,16 @@ emmeans:sig-01:options.lmerDf="asymptotic":help
 ## 9. 他のフレームワーク
 
 `definition.controls` を自分で描きます。`path` を状態の鍵に、`widget` で部品を選び、条件は `getVisibleUiControls` と `isUiControlEnabled`、文は `localizeUiControl` (translator つきの `resolveUiDefinition` が行う)、呼び出しは `buildFunctionArguments` / `invokeUiFunction` を使います。
+
+説明の文はコードをバッククォートで示します。`splitUiInlineCode(text)` は文を `{ text, code }` の切れに分けます。コードの切れは、そのフレームワークのコードの要素に文字として描きます (メタデータと訳から来る文なので、HTML として扱わない)。対のないバッククォートは普通の文字のままです。
+
+```tsx
+import { splitUiInlineCode } from "@numero-uno-jpn/rstats-ui";
+
+const Help = ({ text }: { text: string }) => (
+  <small>{splitUiInlineCode(text).map((segment, i) => segment.code ? <code key={i}>{segment.text}</code> : segment.text)}</small>
+);
+```
 
 ## 10. サンプルのアダプター
 

@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"선택 설정입니다.",
 "print:sig-01:options:label":"옵션",
 "print:sig-01:x:label":"출력할 값",
-"resolveText:sig-01:locale:help":"사용할 용어: `localeJa()`, `/locales`의 로캘 또는 직접 만든 로캘. 기본값은 영어({@link localeEn })입니다.",
+"resolveText:sig-01:locale:help":"사용할 용어: `localeJa()`, `/locales`의 로캘 또는 직접 만든 로캘. 기본값은 영어(`localeEn`)입니다.",
 "resolveText:sig-01:locale:label":"로캘",
 "resolveText:sig-01:text:help":"블록의 텍스트(문자열, `{ label }`, `{ term }`, `{ msg, params }`, `{ join, sep }` 또는 `{ explain, family }`)입니다.",
 "resolveText:sig-01:text:label":"블록 텍스트",

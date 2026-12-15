@@ -11,6 +11,9 @@
  *    checking needs) and split by area; the English and Japanese texts of labels, help and choices become the locale
  *    resources, keyed by the stable message IDs of src/i18n.ts (function name, overload, path, field); the other
  *    languages come from the translation memories (translations/<locale>.json, scripts/translate-locales.mjs).
+ *    The texts are presented as a form shows them (scripts/lib/locales.mjs presentMarkup: {@link X} becomes `X`,
+ *    {@link X | text} becomes text) in the metadata (labels, help, function descriptions) and in the locale files (where
+ *    each language's terminology table is applied too).
  * The library code must be the released one: `git diff <tag> <commit> -- src` must be empty (the tag defaults to
  * v<version of package.json at the ref>); the header of every file records the version, the ref, the commit and the tag.
  * With --calls, scripts/rstats-cs/export-base-calls.mjs of that commit writes test/fixtures/calls.json (--calls-fuzz:
@@ -24,7 +27,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUiChoiceMessageId, createUiControlMessageId } from "../src/i18n.ts";
-import { RENDERER_AREA, localeSizes, writeLocaleFiles } from "./lib/locales.mjs";
+import { RENDERER_AREA, localeSizes, presentMarkup, writeLocaleFiles } from "./lib/locales.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const argv = process.argv.slice(2);
@@ -142,12 +145,14 @@ const CONTROL_KEYS = ["path", "widget", "requiresAdapter", "label", "help", "lab
 function slimControl(control) {
   const out = {};
   for (const key of CONTROL_KEYS) if (Object.hasOwn(control, key)) out[key] = control[key];
+  for (const key of ["label", "help"]) if (typeof out[key] === "string") out[key] = presentMarkup(out[key]);
   // a group takes the defaults of its fields; a default parsed from the group's own TSDoc is not one of its values
   if (control.widget === "group") delete out.defaultValue;
   if (control.choices) {
     out.choices = control.choices.map((choice) => {
       const item = { value: choice.value };
       for (const key of ["label", "help", "labelMessageId", "helpMessageId"]) if (choice[key] !== undefined) item[key] = choice[key];
+      for (const key of ["label", "help"]) if (typeof item[key] === "string") item[key] = presentMarkup(item[key]);
       return item;
     });
   }
@@ -204,7 +209,7 @@ for (const fn of manifest.functions) {
   const slim = {
     id: fn.id,
     name: fn.name,
-    description: shortDescription(fn.description),
+    description: shortDescription(presentMarkup(String(fn.description ?? ""))),
     areas: fn.areas,
     subpaths: fn.subpaths,
     uiRole: fn.uiRole,
@@ -245,6 +250,7 @@ const RENDERER_MESSAGES = {
 area = RENDERER_AREA;
 for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { put("en", id, en); put("ja", id, ja); }
 const locales = writeLocaleFiles(ROOT, { header, en: messages.en, ja: messages.ja });
+for (const [tag, counts] of Object.entries(locales.replacements)) console.log(`terms ${tag}: ${JSON.stringify(counts)}`);
 
 const kb = (bytes) => (bytes / 1024).toFixed(0) + " kB";
 const fileSize = (path) => statSync(path).size;

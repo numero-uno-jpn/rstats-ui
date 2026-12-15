@@ -17,7 +17,10 @@ whose results match R).
 - **Texts in eight languages** under short, stable message IDs (`emmeans:sig-01:options.lmerDf:label`): English and
   Japanese from rStats.js; Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese (the languages
   and tags of rStats.js's `/locales`) machine-translated. One file per language and area
-  (`locales/<locale>/<area>.json`), so an application loads only the texts of the forms it shows.
+  (`locales/<locale>/<area>.json`), so an application loads only the texts of the forms it shows. The texts are
+  written as a form shows them: rStats.js's TSDoc links become inline code (`{@link lm}` is `` `lm` ``), drawn as
+  `<code>` by the DOM renderer and split by `splitUiInlineCode` for other frameworks; one term per concept in each
+  language (docs/guide.md, section 7).
 - **A small runtime**: resolve a function's form, render it in the DOM (or with your own components), turn the form
   values into the function's arguments (checking required values, choices, verified ranges and the TypeScript shapes)
   and back (`argumentsToFormValues`, to edit an existing call). A value equal to a documented default is not passed,
@@ -68,8 +71,9 @@ language switching.
 ## Sample app
 
 `examples/ui-generated-app/` builds forms for mean, tTest, lmer, glmer, emmeans, nls, princomp and varimax, with
-adapters for data frames, matrices, records and fitted models, and a language selector (the eight languages). It
-loads rStats.js from jsDelivr.
+adapters for data frames, matrices, records and fitted models, and a language selector (the eight languages). The
+page is in English by default; its own texts (headings, buttons, messages) are in English and Japanese, and the other
+six languages show them in English (the forms are translated). It loads rStats.js from jsDelivr.
 
 ```sh
 npm ci

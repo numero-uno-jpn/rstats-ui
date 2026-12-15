@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"可选设置。",
 "print:sig-01:options:label":"选项",
 "print:sig-01:x:label":"要打印的值",
-"resolveText:sig-01:locale:help":"词语：`localeJa()`、`/locales` 中的语言环境或自定义的语言环境。默认为英语（{@link localeEn }）。",
+"resolveText:sig-01:locale:help":"词语：`localeJa()`、`/locales` 中的语言环境或自定义的语言环境。默认为英语（`localeEn`）。",
 "resolveText:sig-01:locale:label":"语言环境",
 "resolveText:sig-01:text:help":"块的文本（字符串、`{ label }`、`{ term }`、`{ msg, params }`、`{ join, sep }` 或 `{ explain, family }`）。",
 "resolveText:sig-01:text:label":"块文本",

@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"Optionale Einstellungen.",
 "print:sig-01:options:label":"Optionen",
 "print:sig-01:x:label":"Auszugebender Wert",
-"resolveText:sig-01:locale:help":"Die Wörter: `localeJa()`, eine Locale aus `/locales` oder eine eigene. Standard Englisch ({@link localeEn }).",
+"resolveText:sig-01:locale:help":"Die Wörter: `localeJa()`, eine Locale aus `/locales` oder eine eigene. Standard Englisch (`localeEn`).",
 "resolveText:sig-01:locale:label":"Locale",
 "resolveText:sig-01:text:help":"Ein Text eines Blocks (eine Zeichenkette, `{ label }`, `{ term }`, `{ msg, params }`, `{ join, sep }` oder `{ explain, family }`).",
 "resolveText:sig-01:text:label":"Blocktext",

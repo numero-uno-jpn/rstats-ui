@@ -49,7 +49,7 @@
 "print:sig-01:options:help":"Paramètres facultatifs.",
 "print:sig-01:options:label":"Options",
 "print:sig-01:x:label":"Valeur à afficher",
-"resolveText:sig-01:locale:help":"Les mots : `localeJa()`, une locale de `/locales` ou une locale personnalisée. Anglais par défaut ({@link localeEn }).",
+"resolveText:sig-01:locale:help":"Les mots : `localeJa()`, une locale de `/locales` ou une locale personnalisée. Anglais par défaut (`localeEn`).",
 "resolveText:sig-01:locale:label":"Locale",
 "resolveText:sig-01:text:help":"Un texte d'un bloc (une chaîne, `{ label }`, `{ term }`, `{ msg, params }`, `{ join, sep }` ou `{ explain, family }`).",
 "resolveText:sig-01:text:label":"Texte du bloc",
