@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { mean } from "../src/descriptive/basic.js";
-import { tTest } from "../src/htest/tTest.js";
-import { pnorm } from "../src/distributions/normal.js";
-import { glm } from "../src/models/glm.js";
-import { lm } from "../src/index.js";
-import { manova } from "../src/entries/multivariate.js";
-import { princomp, princompPredict } from "../src/multivariate/princomp.js";
-import { lmer } from "../src/models/lmer.js";
-import { emmeans, emmSummary } from "../src/models/emmeans.js";
+import { mean } from "@numero-uno-jpn/rstats/descriptive";
+import { tTest } from "@numero-uno-jpn/rstats/tests";
+import { pnorm } from "@numero-uno-jpn/rstats/distributions";
+import { glm } from "@numero-uno-jpn/rstats/tests";
+import { lm } from "@numero-uno-jpn/rstats/tests";
+import { manova } from "@numero-uno-jpn/rstats/multivariate";
+import { princomp, princompPredict } from "@numero-uno-jpn/rstats/multivariate";
+import { lmer } from "@numero-uno-jpn/rstats/mixed";
+import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
 import {
   buildFunctionArguments,
   evaluateUiCondition,
@@ -16,8 +16,8 @@ import {
   isUiControlEnabled,
   listUiFunctions,
   resolveUiDefinition,
-} from "../src/ui/index.js";
-import type { UiMetadataManifest, UiTypeShape } from "../src/ui/index.js";
+} from "../src/index.js";
+import type { UiMetadataManifest, UiTypeShape } from "../src/index.js";
 
 const numberShape: UiTypeShape = { kind: "number", text: "number" };
 const booleanShape: UiTypeShape = { kind: "boolean", text: "boolean" };
@@ -366,14 +366,15 @@ describe("framework-neutral UI metadata", () => {
 
     const built = buildFunctionArguments(definition, {
       x: [1, 2, 3],
-      "options.__proto__.polluted": "safe",
+      // a value other than the default (a default is not passed to the function)
+      "options.__proto__.polluted": "chosen",
     });
     expect(built.ok).toBe(true);
     if (built.ok) {
       const options = built.args[1] as Record<string, unknown>;
       expect(Object.getPrototypeOf(options)).toBe(Object.prototype);
       expect(Object.hasOwn(options, "__proto__")).toBe(true);
-      expect((options.__proto__ as Record<string, unknown>).polluted).toBe("safe");
+      expect((options.__proto__ as Record<string, unknown>).polluted).toBe("chosen");
     }
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
   });

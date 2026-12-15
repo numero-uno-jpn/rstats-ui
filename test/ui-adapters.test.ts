@@ -190,7 +190,7 @@ describe("sample UI model-result registry", () => {
 
 describe("sample UI record adapter value contracts", () => {
   function runAdapter(
-    adapter: import("../src/ui/domRenderer.js").UiWidgetAdapter,
+    adapter: import("../src/domRenderer.js").UiWidgetAdapter,
     source: string,
     initialValue: unknown = {},
   ): { value: unknown; validity: string; displayed: string } {
@@ -315,7 +315,7 @@ describe("sample UI record adapter value contracts", () => {
 
 describe("sample UI registry adapter serialization keys", () => {
   function renderInitialValue(
-    adapter: import("../src/ui/domRenderer.js").UiWidgetAdapter,
+    adapter: import("../src/domRenderer.js").UiWidgetAdapter,
     value: unknown,
   ): string {
     const textarea = {

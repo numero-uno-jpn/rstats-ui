@@ -8,8 +8,8 @@ import {
   resolveUiDefinition,
   validateUiLocalizationCatalog,
   validateUiLocalizationReferences,
-} from "../src/ui/index.js";
-import type { UiLocalizationCatalog, UiMetadataManifest } from "../src/ui/index.js";
+} from "../src/index.js";
+import type { UiLocalizationCatalog, UiMetadataManifest } from "../src/index.js";
 
 const catalog: UiLocalizationCatalog = {
   formatVersion: "1.0.0",

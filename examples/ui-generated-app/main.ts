@@ -8,13 +8,13 @@ import { jsonRecordAdapter, numericRecordAdapter } from "./record-adapters.js";
 import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } from "./model-multi-adapter.js";
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
-import type { UiLocalizationCatalog, UiMetadataManifest, UiWidgetAdapter, UiTranslator } from "@numero-uno-jpn/rstats/ui";
+import type { UiLocalizationCatalog, UiMetadataManifest, UiWidgetAdapter, UiTranslator } from "@numero-uno-jpn/rstats-ui";
 import {
   createUiTranslator,
   invokeUiFunction,
   renderUiForm,
   resolveUiDefinition,
-} from "@numero-uno-jpn/rstats/ui";
+} from "@numero-uno-jpn/rstats-ui";
 
 function addSafeClickHandler(
   button: HTMLButtonElement,

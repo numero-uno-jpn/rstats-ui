@@ -1,4 +1,4 @@
-import type { UiWidgetAdapter } from "../../src/ui/domRenderer.js";
+import type { UiWidgetAdapter } from "../../src/domRenderer.js";
 
 export interface ModelResultChoice<T> {
   readonly id: string;

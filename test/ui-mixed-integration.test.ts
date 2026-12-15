@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { glmer, glmerAnova, lmer, lmerAnova, type GlmerResult, type LmerResult, type LmerCompareTable } from "../src/entries/mixed.js";
-import { buildFunctionArguments, invokeUiFunction } from "../src/ui/arguments.js";
-import type { ResolvedUiDefinition } from "../src/ui/types.js";
-import type { UiWidgetAdapter } from "../src/ui/domRenderer.js";
+import { glmer, glmerAnova, lmer, lmerAnova, type GlmerResult, type LmerResult, type LmerCompareTable } from "@numero-uno-jpn/rstats/mixed";
+import { buildFunctionArguments, invokeUiFunction } from "../src/arguments.js";
+import type { ResolvedUiDefinition } from "../src/types.js";
+import type { UiWidgetAdapter } from "../src/domRenderer.js";
 import { createModelResultMultiPickerAdapter } from "../examples/ui-generated-app/model-multi-adapter.js";
 
 const mixedData = {

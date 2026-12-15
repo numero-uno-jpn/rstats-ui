@@ -1,0 +1,55 @@
+{
+  "name": "@numero-uno-jpn/rstats-ui",
+  "version": "0.1.0",
+  "description": "Experimental, framework-neutral helpers that generate settings forms for the statistical functions of rStats.js from machine-readable metadata.",
+  "type": "module",
+  "license": "MIT",
+  "author": "numero-uno-jpn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/numero-uno-jpn/rstats-ui.git"
+  },
+  "homepage": "https://github.com/numero-uno-jpn/rstats-ui#readme",
+  "bugs": "https://github.com/numero-uno-jpn/rstats-ui/issues",
+  "keywords": ["rstats", "statistics", "ui", "form", "generator", "metadata", "i18n"],
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./metadata/*": "./metadata/*",
+    "./locales/*": "./locales/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "metadata",
+    "locales"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit && tsc -p examples/ui-generated-app/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "example:build": "node scripts/build-example.mjs",
+    "test:browser": "npm run example:build && node test/ui-generated-app.browser.mjs",
+    "metadata": "node scripts/build-metadata.mjs",
+    "metadata:gaps": "node scripts/report-gaps.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@numero-uno-jpn/rstats": "^1.45.0"
+  },
+  "devDependencies": {
+    "@numero-uno-jpn/rstats": "1.45.0",
+    "@types/node": "^26.6.5",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.64.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

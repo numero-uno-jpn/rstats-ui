@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import * as T from "../src/api-reference.js";
-import type { UiWidgetAdapterContext } from "../src/ui/domRenderer.js";
+import { rstats as T } from "./helpers/rstats.js";
+import type { UiWidgetAdapterContext } from "../src/domRenderer.js";
 import {
   createAnalysisMatrixAdapters,
   type AnalysisMatrixFunction,
