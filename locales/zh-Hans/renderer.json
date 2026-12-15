@@ -1,3 +1,6 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"renderer","messages":{
-
+"ui.adapter.required":"此输入需要 {widget} 控件的应用适配器。",
+"ui.input.invalid":"请检查输入的格式。",
+"ui.select.placeholder":"请选择...",
+"ui.widget.unsupported":"不支持的控件: {widget}"
 }}

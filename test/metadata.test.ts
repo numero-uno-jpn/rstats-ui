@@ -11,7 +11,26 @@ import {
   resolveUiDefinition,
   validateUiLocalizationCatalog,
 } from "../src/index.js";
-import { allMetadata, areaMetadata, englishMessages, japaneseMessages, localeArea, localeIndex, metadataIndex } from "./helpers/metadata.js";
+import { readFileSync } from "node:fs";
+import {
+  allMetadata, areaMetadata, englishMessages, japaneseMessages, localeArea, localeIndex, localeResource, metadataIndex,
+} from "./helpers/metadata.js";
+
+const MACHINE_TRANSLATED = ["zh-Hans", "ko", "es", "de", "fr", "pt-BR"];
+const japaneseFromMemory = new Set<string>(
+  JSON.parse(readFileSync(new URL("../translations/ja-gaps.json", import.meta.url), "utf8")).ids);
+const TOKEN = /\{@link\s[^}]*\}|`[^`]*`|\{[A-Za-z_][A-Za-z0-9_.-]*\}/g;
+const tokenList = (text: string): string[] => (text.match(TOKEN) ?? []).map((token) => token.replace(/\s+/g, " ")).sort();
+/** As scripts/translate-locales.mjs: every token of the English kept; added only backticks around the English's words. */
+function keepsTokens(english: string, translated: string): boolean {
+  const extra = tokenList(translated);
+  for (const token of tokenList(english)) {
+    const at = extra.indexOf(token);
+    if (at < 0) return false;
+    extra.splice(at, 1);
+  }
+  return extra.every((token) => /^`[^`]+`$/.test(token) && english.includes(token.slice(1, -1)));
+}
 
 const manifest = allMetadata();
 const userFacing = manifest.functions.filter((fn) => fn.uiRole === "analysis" || fn.uiRole === "support");
@@ -131,6 +150,41 @@ describe("metadata files", () => {
 
   it("have locale resources that form a valid catalog with the same placeholders", () => {
     expect(validateUiLocalizationCatalog(createUiLocalizationCatalog(englishMessages, japaneseMessages))).toEqual([]);
+  });
+
+  it("have machine translations with the English's links, inline code and placeholders, in the language's script", () => {
+    const script: Record<string, RegExp> = {
+      ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "zh-Hans": /\p{Script=Han}/u, ko: /\p{Script=Hangul}/u,
+    };
+    const problems: string[] = [];
+    for (const locale of [...MACHINE_TRANSLATED, "ja"]) {
+      for (const [id, text] of Object.entries(localeResource(locale).messages)) {
+        if (locale === "ja" && !japaneseFromMemory.has(id)) continue;
+        const english = englishMessages.messages[id]!;
+        if (!keepsTokens(english, text)) problems.push(locale + " tokens " + id);
+        // (an English text of code words only, such as the label "logP" of pkumar, may stay as it is)
+        const words = english.replace(TOKEN, " ").split(/\s+/)
+          .filter((word) => /\p{L}{2,}/u.test(word) && !/[0-9._]|\p{Ll}\p{Lu}/u.test(word));
+        if (script[locale] && words.length > 0 && !script[locale]!.test(text)) {
+          problems.push(locale + " script " + id);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("translate nearly every message into every language, and form a valid catalog", () => {
+    const total = localeIndex.locales.en!.messages;
+    for (const locale of [...MACHINE_TRANSLATED, "ja"]) {
+      expect(localeIndex.locales[locale]!.missing, locale).toBeLessThanOrEqual(total * 0.01);
+    }
+    const all = createUiLocalizationCatalog(...Object.keys(localeIndex.locales).map(localeResource));
+    expect(validateUiLocalizationCatalog(all)).toEqual([]);
+    // pt-BR falls back to pt (none here) and then English; a missing message is the English text
+    const brazil = createUiTranslator(all, "pt-BR");
+    expect(brazil.translate("emmeans:sig-01:options.lmerDf:label")).toBe(localeResource("pt-BR").messages["emmeans:sig-01:options.lmerDf:label"]);
+    expect(createUiTranslator(createUiLocalizationCatalog(englishMessages, { locale: "pt-BR", messages: {} }), "pt-BR")
+      .translate("emmeans:sig-01:options.lmerDf:label")).toBe(englishMessages.messages["emmeans:sig-01:options.lmerDf:label"]);
   });
 
   it("translate a resolved definition with the stable message IDs", () => {

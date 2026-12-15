@@ -267,6 +267,7 @@
 "optim:sig-01:options:help":"省略できる設定です。",
 "optim:sig-01:options:label":"オプション",
 "optim:sig-01:par:label":"開始パラメータ",
+"optimHess:sig-01:control:label":"制御",
 "optimHess:sig-01:fn:label":"目的関数",
 "optimHess:sig-01:gr:label":"勾配関数",
 "optimHess:sig-01:par:label":"パラメータ",

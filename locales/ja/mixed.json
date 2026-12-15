@@ -131,6 +131,7 @@
 "confintLmer:sig-01:options:label":"オプション",
 "coxme:sig-01:data:help":"データフレームです (列のオブジェクト)。",
 "coxme:sig-01:data:label":"データ",
+"coxme:sig-01:formula:help":"`\"Surv(time, status) ~ x + (1 | g)\"` のような式です。固定の部分は {@link coxph } と同じです (strata() を含みます)。変量効果の項は、`(1 | g)` (水準ごとの切片)、`(1 + x | g)` (相関のある切片と傾き)、`(x | g)` (傾きのみ。coxme と同じく切片は想定されません)、`(1 | a/b)` (入れ子。項 `a/b` と `a`)、複数の項 (交差) と `(x + z | 1)` (共変量の縮小。分散は 1 つ) を指定できます。",
 "coxme:sig-01:formula:label":"モデルの式",
 "coxme:sig-01:options.contrasts:help":"固定部分の因子ごとの対比です (既定は `\"contr.treatment\"`)。",
 "coxme:sig-01:options.contrasts:label":"対比",
