@@ -137,20 +137,37 @@ function withDefaults(
   return result;
 }
 
+function readPath(values: Readonly<Record<string, unknown>>, path: string): unknown {
+  if (Object.hasOwn(values, path)) return values[path];
+  let current: unknown = values;
+  for (const part of path.split(".")) {
+    if (!isPlainObject(current) || !Object.hasOwn(current, part)) return undefined;
+    current = current[part];
+  }
+  return current;
+}
+
 function evaluateControlCondition(
   definition: ResolvedUiDefinition,
   source: string,
   values: Readonly<Record<string, unknown>>,
   context: UiEvaluationContext,
 ): boolean {
-  // a condition on the fitted model's class cannot be decided without the application's answer: keep the control
-  if (context.fitClass === undefined && usesFitClass(source)) return true;
+  const merged = withDefaults(definition.initialValues, values);
+  // facts that are not known: the fitted model's class without the application's answer, and a control that is not
+  // given and has no documented default (tsFilter's method): the parts of the condition that use them are undecided
+  const unknown = definition.controls
+    .filter((control) => control.widget !== "group" && !Object.hasOwn(control, "defaultValue") &&
+      readPath(merged, control.path) === undefined)
+    .map((control) => control.path);
+  if (context.fitClass === undefined && usesFitClass(source)) unknown.push("fitClass");
   return evaluateUiCondition(source, {
     overload: definition.overloadId,
     ...(context.fitClass !== undefined ? { fitClass: context.fitClass } : {}),
-    values: withDefaults(definition.initialValues, values),
+    values: merged,
     literals: definition.overloadIds,
     identifiers: definition.controls.map((item) => item.path),
+    unknown,
   });
 }
 
