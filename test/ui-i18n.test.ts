@@ -84,6 +84,15 @@ const manifest: UiMetadataManifest = {
           value: "holm",
           label: "Holm",
         }],
+      }, {
+        // a form value needs a control (a key that matches no control is an unknown-control error)
+        path: "p",
+        widget: "numeric-vector-input",
+        source: "test",
+        label: "P-values",
+        help: "",
+        required: true,
+        order: 2,
       }],
     }],
   }],

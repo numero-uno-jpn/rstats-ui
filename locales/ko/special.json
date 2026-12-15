@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"special","messages":{
 "besselI:sig-01:nu:help":"- 차수는 임의의 실수입니다. `nu < 0`인 경우 `I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)`입니다\n(A&S 9.6.2, R과 동일).",
 "besselI:sig-01:nu:label":"차수 nu",
 "besselI:sig-01:options.exponScaled:help":"`true`이면 (`besselI`의 경우) `exp(-x) I(x, nu)` 또는 (`besselK`의 경우) `exp(x) K(x, nu)`를 반환합니다. 기본값은 `false`.",

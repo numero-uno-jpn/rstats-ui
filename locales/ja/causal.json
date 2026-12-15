@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"causal","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"causal","messages":{
 "balTab:sig-01:covariates:help":"評価する、名前付きの数値またはカテゴリの共変量列。",
 "balTab:sig-01:covariates:label":"共変量",
 "balTab:sig-01:options.binary:help":"2 値の共変量: `\"raw\"` は割合の差 (既定、cobalt と同じ)、`\"std\"` は標準化した差です。",

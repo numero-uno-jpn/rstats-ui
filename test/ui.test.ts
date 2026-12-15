@@ -331,7 +331,7 @@ describe("framework-neutral UI metadata", () => {
     expect(definition.initialValues).toEqual({ options: { trim: 0, naRm: false } });
   });
 
-  it("treats prototype-sensitive path segments as ordinary own properties", () => {
+  it("keeps prototype-sensitive path segments as own properties and never builds them", () => {
     const sourceFunction = manifest.functions.find((item) => item.id === "rstats.descriptive.mean")!;
     const sourceOverload = sourceFunction.overloads[0]!;
     const hardenedManifest: UiMetadataManifest = {
@@ -364,18 +364,12 @@ describe("framework-neutral UI metadata", () => {
     expect((initialOptions.__proto__ as Record<string, unknown>).polluted).toBe("safe");
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
 
+    // the names __proto__, constructor and prototype are always rejected as form keys, also with such a control
     const built = buildFunctionArguments(definition, {
       x: [1, 2, 3],
-      // a value other than the default (a default is not passed to the function)
       "options.__proto__.polluted": "chosen",
     });
-    expect(built.ok).toBe(true);
-    if (built.ok) {
-      const options = built.args[1] as Record<string, unknown>;
-      expect(Object.getPrototypeOf(options)).toBe(Object.prototype);
-      expect(Object.hasOwn(options, "__proto__")).toBe(true);
-      expect((options.__proto__ as Record<string, unknown>).polluted).toBe("chosen");
-    }
+    expect(built).toMatchObject({ ok: false, errors: [{ path: "options.__proto__.polluted", code: "unknown-control" }] });
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
   });
 
@@ -510,7 +504,7 @@ describe("framework-neutral UI metadata", () => {
     })).toBe(true);
     expect(() => evaluateUiCondition("length(options.flag)", {
       values: { options: { flag: true } },
-    })).toThrow(/length\(\) requires a string or array/);
+    })).toThrow(/length\(\) requires a string, array or typed array/);
     expect(() => evaluateUiCondition("unknown(options.x)", {
       values: { options: { x: [] } },
     })).toThrow(/Unknown UI condition function/);

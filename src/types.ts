@@ -171,9 +171,15 @@ export interface ResolvedUiDefinition {
   readonly locale?: string;
 }
 
+/**
+ * An error of the form values: `required` (a required value is not given; a cleared control counts as not given),
+ * `type` (the value does not match the TypeScript input shape), `choice` (a value that is not one of the accepted
+ * values), `range` (outside a verified range), `unknown-control` (a key of the values that matches no control of the
+ * overload; the names `__proto__`, `constructor` and `prototype` are always rejected).
+ */
 export interface UiInputError {
   readonly path: string;
-  readonly code: "required" | "type" | "choice" | "shape" | "range";
+  readonly code: "required" | "type" | "choice" | "shape" | "range" | "unknown-control";
   readonly message: string;
 }
 

@@ -41,12 +41,16 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // 関数
 ```ts
 const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
 if (built.ok) emmeans(...built.args);
-else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "shape", message }]
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message }]
 
 const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // 組み立てて呼ぶ
 ```
 
 - 値の鍵は欄の path です。options は入れ子の object (`{ options: { adjust: "tukey" } }`) でも、ドット区切りの鍵 (`{ "options.adjust": "tukey" }`) でもかまいません。
+- **どの欄にも当たらない鍵はエラーです** (`unknown-control`、path つき: `bogus`、`options.bogus`)。`__proto__`・`constructor`・`prototype` は鍵のどの区切りにあっても受けません。グループでない欄の値 (データフレーム、glm の `link: { power: 0.5 }`) はその欄の値そのもので、中の鍵は調べません。
+- **空にした欄は「値なし」です。** 値が `undefined` (中身を消した数値の欄など) なら渡さず (`{ trim: undefined }` にはしない)、関数は自分の既定値を使います。必須の欄を空にすると `required` です。
+- 欄の受ける値 (`choice`) は、プリミティブの値にだけ当てます。TypeScript の型が許す object の値 (glm の `link: { power }`) は型と照らします。
+- 必須の options の object で、欄がすべて省かれた (既定値のまま、または空にした) ものは `{}` を渡します。足りない必須の欄は `required` として 1 回だけ示します。
 - **省略できる欄の値が文書の既定値と同じ (`Object.is`) なら、関数に渡しません** (フォームには表示します)。関数は自分の既定値を使うので、その呼び出しに当てはまらない既定値 (線形混合モデルに対する emmeans の順序モデル用 `mode`) が関数に届くことはありません。引数も手で書いた呼び出しと同じ短さになります。空になった options の object も渡しません。
 - 表示されない欄 ([5 節](#5-出す条件-visiblewhen)) の値も渡しません。
 - `argumentsToFormValues(definition, args)` は逆向きです。既存の呼び出しを編集するフォームのために、引数をフォームの値に直します (各引数を引数名の下に置き、既定値の上に重ねる)。
@@ -72,13 +76,13 @@ function render() {
 }
 ```
 
-レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
+レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。`vector-or-matrix-input` (crossprod の `x`、qrSolve の `b`) は、カンマか空白で区切った数 (ベクトル)、行列なら 1 行ずつ改行で (`1 2` / `3 4`)、または JSON の配列 (`[1, 2]`、`[[1, 2], [3, 4]]`。1 行だけの行列はこの書き方で) を受けます。それ以外の文字や、長さの違う行は、その欄の入力エラー (`setCustomValidity`) になり、値を渡しません。空にした欄 (中身を消した数値の欄やこの入力) は `undefined` を返します。要素の ID は `idPrefix` (renderUiForm の設定) で始まり、既定では描いたフォームごとに番号の違う `rstats-ui-<n>-` なので、1 つのページに 2 つのフォームがあっても ID は重なりません (描き直すたびに ID は変わるので、欄はフィールドの `data-path` で探してください)。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
 
 ## 5. 出す条件 (`visibleWhen`)
 
-約 450 の欄に、rStats.js の仕様 (契約) から写した「その option が当てはまる条件」があります。条件は小さな DSL で、JavaScript は実行しません。比較、`and` / `or` / `not`、括弧、`exists(path)`、`length(path)`、述語 `isFinite`・`allFinite`・`allNonNegativeFinite`・`isInteger`・`allInteger` が使えます。識別子は欄の path と `fitClass` です。値がない欄は既定値として評価し、`undefined` は `null` と等しいとします (`y != null` は「y が与えられているか」)。
+約 450 の欄に、rStats.js の仕様 (契約) から写した「その option が当てはまる条件」があります。条件は小さな DSL で、JavaScript は実行しません。比較、`and` / `or` / `not`、括弧、`exists(path)`、`length(path)`、述語 `isFinite`・`allFinite`・`allNonNegativeFinite`・`isInteger`・`allInteger` が使えます。識別子は欄の path と `fitClass` です。値がない欄は既定値として評価し、`undefined` は `null` と等しいとします (`y != null` は「y が与えられているか」)。`-0` は `0` と、`NaN` は `NaN` と等しいとします。空にした欄 (`undefined`・`null`・`""`。既定値のある欄でも) は大小を比べる値がないので、それとの大小比較 (`options.coincident >= 3`) は「決まらない」になり、決まらない条件は欄を残します。型の違う 2 つの値の比較 (数と文字列) はメタデータの誤りとしてエラーです。`length(path)` は配列・型付き配列・文字列を受けます (`null` や値なしは「決まらない」)。文字列は `"` でも `'` でも囲めて、同じエスケープ (`\n`、`\t`、`\\`、`\'`、`\"`、`\u00e9` など) を読みます。
 
-`fitClass` は、関数に渡す当てはめ結果を作った rStats.js の関数の名前です (`"lmer"`、`"clm"`、`"glm"` など)。フォームは object から判断できないので、アプリが渡します。ふつうはアプリのモデル選択の部品 (6 節) が知っています。`fitClass` がないとき、それを使う条件は欄を隠しません。
+`fitClass` は、関数に渡す当てはめ結果を作った rStats.js の関数の名前です (`"lmer"`、`"clm"`、`"glm"` など)。フォームは object から判断できないので、アプリが渡します。ふつうはアプリのモデル選択の部品 (6 節) が知っています。`fitClass` がないとき、それを使う条件は欄を隠しません (それとの比較はすべて「決まらない」で、`fitClass != null` も同じです)。
 
 ```ts
 getVisibleUiControls(definition, values, { fitClass: "lmer" }); // emmeans: lmerDf を出し、mode と rescale を隠す

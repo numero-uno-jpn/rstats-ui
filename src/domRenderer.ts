@@ -22,7 +22,15 @@ export interface UiDomRendererOptions {
   readonly translator?: UiTranslator;
   /** Facts for the conditions of the metadata, such as the fitClass of the selected fitted model. */
   readonly context?: UiEvaluationContext;
+  /**
+   * The start of the element IDs (each control's is the prefix and its encoded path). Without it, each rendered form
+   * gets a prefix of its own (rstats-ui-<n>-), so two forms on one page never share an ID.
+   */
+  readonly idPrefix?: string;
 }
+
+/** The number of forms rendered (the default ID prefix of each). */
+let renderedForms = 0;
 
 /** Message IDs of the renderer's own texts (in locales/en.json and locales/ja.json); {widget} is the widget name. */
 export const UI_RENDERER_MESSAGES = {
@@ -70,8 +78,14 @@ function getPath(values: Readonly<Record<string, unknown>>, path: string): unkno
 const JSON_WIDGETS = new Set(["array-input", "tuple-input", "object-editor", "advanced-object", "union-input",
   "composite-input", "unknown"]);
 
+const isRow = (item: unknown): boolean => Array.isArray(item) || (ArrayBuffer.isView(item) && !(item instanceof DataView));
+
 function displayValue(value: unknown, widget?: string): string {
   if (value === undefined || value === null) return "";
+  // a matrix of a vector-or-matrix input: one row per line (parseVectorOrMatrix reads it back)
+  if (widget === "vector-or-matrix-input" && Array.isArray(value) && value.length > 0 && value.every(isRow)) {
+    return value.map((row) => Array.from(row as ArrayLike<unknown>).join(", ")).join("\n");
+  }
   if (widget && JSON_WIDGETS.has(widget) && typeof value === "object") {
     return JSON.stringify(ArrayBuffer.isView(value) ? Array.from(value as unknown as ArrayLike<unknown>) : value);
   }
@@ -80,7 +94,35 @@ function displayValue(value: unknown, widget?: string): string {
   return String(value);
 }
 
+/**
+ * The text of a vector-or-matrix input: a JSON array (a vector, or an array of rows), or numbers separated by commas or
+ * white space, one row per line for a matrix (a single line is a vector). Empty text clears the control (undefined).
+ * Anything else, or rows of different lengths, throws (an input error shown at the control).
+ */
+function parseVectorOrMatrix(source: string): unknown {
+  const trimmed = source.trim();
+  if (trimmed === "") return undefined;
+  const number = (token: string): number => {
+    const value = Number(token);
+    if (Number.isNaN(value) && token !== "NaN") throw new SyntaxError("Not a number: " + token);
+    return value;
+  };
+  const value: unknown = trimmed.startsWith("[")
+    ? JSON.parse(trimmed)
+    : (() => {
+        const rows = trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+          .map((line) => line.split(/[\s,]+/).filter(Boolean).map(number));
+        return rows.length === 1 ? rows[0] : rows;
+      })();
+  const numbers = (item: unknown): boolean => Array.isArray(item) && item.every((entry) => typeof entry === "number");
+  if (numbers(value)) return value;
+  if (Array.isArray(value) && value.length > 0 && value.every(numbers) &&
+      value.every((row: unknown[]) => row.length === (value[0] as unknown[]).length && row.length > 0)) return value;
+  throw new SyntaxError("A vector or a matrix (rows of the same length) of numbers is expected.");
+}
+
 function parseTextareaValue(widget: string, source: string): unknown {
+  if (widget === "vector-or-matrix-input") return parseVectorOrMatrix(source);
   if (widget === "numeric-vector-input") {
     const trimmed = source.trim();
     if (trimmed.startsWith("[")) return JSON.parse(trimmed) as unknown;
@@ -205,7 +247,7 @@ function createWidget(
     const textarea = document.createElement("textarea");
     textarea.value = displayValue(value, control.widget);
     textarea.disabled = disabled;
-    textarea.rows = control.widget.includes("object") ? 5 : 3;
+    textarea.rows = control.widget.includes("object") || control.widget === "vector-or-matrix-input" ? 5 : 3;
     textarea.addEventListener("change", () => {
       try {
         onChange(parseTextareaValue(control.widget, textarea.value));
@@ -232,6 +274,7 @@ export function renderUiForm(
 ): HTMLFormElement {
   const document = options.document ?? globalThis.document;
   if (!document) throw new Error("renderUiForm requires a browser Document.");
+  const idPrefix = options.idPrefix ?? "rstats-ui-" + ++renderedForms + "-";
   const values = options.values ?? definition.initialValues;
   const context = options.context ?? {};
   const visible = new Set(getVisibleUiControls(definition, values, context).map((control) => control.path));
@@ -284,7 +327,7 @@ export function renderUiForm(
     field.className = "rstats-ui-field";
     field.hidden = !isVisible;
     field.dataset.path = control.path;
-    const id = "rstats-ui-" + encodeURIComponent(control.path);
+    const id = idPrefix + encodeURIComponent(control.path);
     const label = document.createElement("label");
     label.htmlFor = id;
     label.textContent = control.label;

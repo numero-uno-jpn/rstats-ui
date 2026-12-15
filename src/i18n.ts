@@ -178,8 +178,9 @@ export function createUiTranslator(
     translate(messageId, params) {
       if (!messageId.trim()) throw new TypeError("messageId must not be empty.");
       for (const candidate of chain) {
-        const message = resources.get(candidate)?.[messageId];
-        if (message !== undefined) return formatter(message, params);
+        // own messages only: "constructor", "toString" ... are messages the resource does not have
+        const messages = resources.get(candidate);
+        if (messages && Object.hasOwn(messages, messageId)) return formatter(messages[messageId]!, params);
       }
       return undefined;
     },

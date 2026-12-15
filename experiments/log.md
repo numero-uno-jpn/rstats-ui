@@ -217,3 +217,32 @@
 - 用語の表は今の 2 言語 5 項目だけ。zh-Hans の全角括弧・コロンの混在、deviance =「偏差」などは触っていない (表に足すかは未決)。
 - 他の 6 言語のサンプルの画面の文は英語のまま (依頼どおり)。
 - 「欠損」→「欠測」は全部の文に当てる単純な置き換え。今の文はすべて欠測の意味だが、rStats.js の新しい版で別の意味の「欠損」が出たら表を見直す (表の注に書いた)。
+
+## 02:25 — 独立レビュー (0.1.0) の指摘 R1〜R14 の修正
+
+レビューの報告は `experiments/review-0.1.0.md` (確かな指摘 13、疑い 1)。方針は主のセッションの決定 (R1〜R14) どおり。試験は指摘ごとに `test/review-0.1.0.test.ts` (R1・R3〜R13 と全メタデータの確かめ) と `test/renderer.browser.mjs` (R1・R2・R14、Chromium) に置き、直す前の src で落ち、直した後で通ることを 1 回ずつ確かめた (vitest 20 件すべて失敗 → 通過。ブラウザーは HEAD の src を `git archive` で取り出して束ね、12 件失敗 → 13 件通過)。
+
+- R1 (指摘): 空にした欄 (`undefined`・`null`・`""`) との大小比較 (`options.coincident >= 3`) が例外を投げ、pbirthday・qbirthday・forecastArima の描画と組み立てが止まる。→ 修正: 条件の評価で、大小比較の片方が欠けていれば「決まらない」(三値)。既定値のある欄でも空にしたら欠けたとみなす。型の違う 2 つの値 (数と文字列) の比較はメタデータの誤りとして例外のまま。決まらない条件は欄を残す。
+- R2: `vector-or-matrix-input` の text area が文字列をそのまま返し、組み立てで必ず `type` になる。→ 参照用 DOM レンダラーで読む: JSON の配列 (ベクトルか行の配列)、またはカンマか空白で区切った数 (1 行ならベクトル、行列は 1 行ずつ改行)。それ以外・長さの違う行は欄の入力エラー (`setCustomValidity`、値は渡さない)。空は `undefined`。行列は 1 行ずつ改行で表示 (読み戻せる)。
+- R3: glm の `link: { power }` (型が許す) を受ける値の検査が `choice` で落とす。→ 受ける値の検査はプリミティブの値だけ。object の値は型の検査に任せる。
+- R4: 必須の options (欄はすべて省略可) を既定値のままにすると `required` (tabulate sig-02 など 12 個)。→ 欄がすべて省かれた必須の options は `{}` を渡す。合わせて、足りない必須の欄は `required` で 1 回だけ示し、その object の `type` を重ねない (`{}` で新たに重複を作らないため。レビューの「Also noted」の重複もこれで消えた)。
+- R5: quantile sig-01 の `probs: number` に、ベクトルの部品と配列の既定値。→ 原因はメタデータの抜き出し: overload の対応は正しい (sig-01 ↔ single-probability)。部品は契約のヒント (関数全体に 1 つ) を overload の型を見ずに当てたため、既定値は TSDoc の「Default `[0, 0.25, 0.5, 0.75, 1]`」(2 つの overload で共有の文) を sig-01 にも当てたため。rStats.js の worktree (dev/ui-meta) の `build-ui-metadata.mjs` で、既定値はその欄の型の値であるものだけ (静的・契約・TSDoc の順で、型に合うものを使う。合わないものは `default-not-in-type` の診断)、ヒントの部品は型の値を持てる場合だけ (スカラーの型にベクトルの部品は使わず `hint-widget-not-in-type`)、引数と property の `documentedDefaultValue` も型に合うものだけ、にした。全メタデータの走査 (各欄の既定値をその欄の型で検査) は直す前 26 件 → 0 件。消えた既定値は quantile の 1 件と、要素ごとの既定値を書いた TSDoc の 25 件 (weights `1`、contrasts `"contr.treatment"`、names `"MODEL1"`、init `0`、xregNames など。どれも配列か record の型で、既定値なしの欄になり、関数は自分の既定値を使う)。メタデータの差分はこの 26 欄と対応する property の `documentedDefaultValue` だけ、ロケールは見出しの ref だけ。
+- R6: 選択肢のエラーが引数の数だけ繰り返される (glm で 3 回)。→ 検査を引数のループの外へ出し、1 欄 1 回。
+- R7: 空にした欄が `{ trim: undefined }` として渡り、`{ options: undefined }`・空の必須 `x` は `type`。→ 値が `undefined` の鍵は組み立ての前に除く (グループの中も)。空の必須の欄は `required`。
+- R8: どの欄にも当たらない鍵 (`bogus`、`options.__proto__.p`) がそのまま関数に渡る。→ `unknown-control` のエラー (path つき)。鍵のどの区切りでも `__proto__`・`constructor`・`prototype` は必ず拒む。グループでない欄の値 (データフレーム、`link: { power }`) は中を見ない。既存の試験の手書きの定義 3 つ (欄のない引数) に欄を足し、`options.__proto__.polluted` を普通の欄として通す試験は「必ず拒む」に書き換えた。
+- R9: `-0 == 0` が偽。→ 等しさは `===` に、`NaN` どうしも等しい。
+- R10: `length()` が型付き配列と `null` で例外。→ 配列・型付き配列・文字列を受け、`null`・値なしは「決まらない」。
+- R11: 単引用符の文字列が `\n` を読まない (二重引用符は JSON.parse)。→ 両方を同じ解読 (JSON のエスケープと `\'`・`\v`・`\0`、それ以外の `\x` などは構文エラー)。
+- R12: fitClass を渡さないとき `fitClass != null` が偽で欄を隠す (文書は「隠さない」)。→ fitClass が分からない値は、null との比較も含めすべて「決まらない」。既定値のない値なしの欄は従来どおり null と等しい (`y != null` は偽)。
+- R13: `translate("constructor")` などが継承した関数を返し、引数つきで例外。→ 自分の鍵だけ引く (`Object.hasOwn`)。
+- R14 (疑い): 2 つのフォームで要素 ID が重なる。→ 確かめて本当だった (16 個中 8 種)。`renderUiForm` に `idPrefix` を足し、既定はフォームごとに番号の違う `rstats-ui-<n>-`。
+- 文書: README (en, ja) の「できること」、手引き (en, ja) の 3 節 (`unknown-control`・空にした欄・受ける値・必須の options)、4 節 (ベクトルと行列の文字の入力・`idPrefix`)、5 節 (欠けた値の大小比較・`-0`・`length`・引用符・fitClass)。`npm run test:browser` にレンダラーの試験を足した。
+- rStats.js 側のコミット (dev/ui-meta、手元だけ): cd88620f8 (抜き出し)、d4f2c20e1 (診断の 2 つの code をスキーマに。最初の作り直しはスキーマ検査で止まった)。`npm run metadata -- --ref d4f2c20e1` で作り直し (src は v1.45.0 と同じ。`--ref v1.44.7 --tag v1.45.0` では「refused」で止まることも確かめた)。manifest は `/tmp/manifest-d4f2c20e.json`。`test/fixtures/calls.json` は作り直していない (抜き出しの変更は呼び出しの記録に関係しない)。
+- 確かめ: 型検査、vitest 13 ファイル 139 件 (Node 24.19.0 と Node 22)、ブラウザー 45 件 (サンプル 32 + レンダラー 13)。全メタデータの確かめ (1036 overload が解決・評価・初期値から組み立て、省略できる欄をすべて空にしても `required` 以外のエラーなし) は vitest の 1 件。レビューの道具 (dist を作り直して) も流し直した: R1〜R13 の再現はすべて期待どおり。
+
+残したこと
+
+- cond.mjs の 6 件 (数の欄に配列 `[]`・`Float64Array` を入れた大小比較) は例外のまま。決定 R1 で「欠けた値」は `undefined`・`null`・`""` だけ、型の違う値は誤り。数の欄の部品が配列を出すことはない。
+- vm.mjs の `buildFunctionArguments(d, { x: "1, 2, 3" })` は `type` のまま (決定 R2 でレンダラーが読む。アプリの部品は配列を渡す)。
+- prop.mjs の往復の違い 1 件 (cohenES sig-02: `test` を省いて組み立てた `[undefined, {}]` が、フォームの値に戻すと既定値 `"p"` を持ち `["p", {}]`)。R4 で `{}` が通るようになって見えたもの。`test` は必須だが既定値 `"p"` があり、`undefined` と `"p"` は同じ呼び出し。直していない。
+- quantile sig-01 の `probs` の説明は契約のヒントのまま ("defaults to minimum, quartiles, median, and maximum")。スカラーの overload には合わない文だが、ヒントの文は関数全体に 1 つで、今回は部品と既定値だけ直した。

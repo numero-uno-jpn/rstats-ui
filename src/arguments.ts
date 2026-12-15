@@ -256,10 +256,12 @@ function omitPath(target: Record<string, unknown>, path: string): void {
 
 function valuesWithoutHiddenControls(
   definition: ResolvedUiDefinition,
+  formValues: Readonly<Record<string, unknown>>,
   values: Readonly<Record<string, unknown>>,
   context: UiEvaluationContext,
 ): { values: Record<string, unknown>; hiddenPaths: Set<string>; visiblePaths: Set<string> } {
-  const visibleControls = getVisibleUiControls(definition, values, context);
+  // the conditions see the form as the renderer does (a cleared control is not given, also one with a default)
+  const visibleControls = getVisibleUiControls(definition, formValues, context);
   const visiblePaths = new Set(visibleControls.map((control) => control.path));
   const groups = new Set(definition.controls.filter((control) => control.widget === "group").map((control) => control.path));
   const hiddenPaths = new Set<string>();
@@ -282,6 +284,67 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value) || ArrayBuffer.isView(value)) return false;
   const prototype = Object.getPrototypeOf(value) as unknown;
   return prototype === Object.prototype || prototype === null;
+}
+
+/** Names never accepted as a segment of a form key (they reach an object's prototype). */
+const RESERVED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * The form values the build reads: a value cleared to undefined is left out (not passed, so a required control that is
+ * cleared is `required`), and a key that matches no control of the overload (or names __proto__, constructor or
+ * prototype) is an `unknown-control` error. A key of a group (options) is read field by field, flat ("options.trim") or
+ * nested ({ options: { trim } }); the value of any other control is the control's own (a record, glm's link { power }).
+ */
+function prepareFormValues(
+  definition: ResolvedUiDefinition,
+  values: Readonly<Record<string, unknown>>,
+  errors: UiInputError[],
+): Record<string, unknown> {
+  const controls = new Map(definition.controls.map((control) => [control.path, control]));
+  const isGroupPath = (path: string): boolean => controls.get(path)?.widget === "group" ||
+    (!controls.has(path) && definition.controls.some((control) => control.path.startsWith(path + ".")));
+  const insideControl = (path: string): boolean => {
+    const parts = path.split(".");
+    while (parts.length > 1) {
+      parts.pop();
+      const control = controls.get(parts.join("."));
+      if (control) return control.widget !== "group";
+    }
+    return false;
+  };
+  const unknown = (path: string, reserved: boolean): void => {
+    errors.push({
+      path,
+      code: "unknown-control",
+      message: reserved
+        ? "The name " + path + " is not accepted in form values."
+        : path + " is not a control of " + definition.name + "/" + definition.overloadId + ".",
+    });
+  };
+  const read = (source: Readonly<Record<string, unknown>>, prefix: string): Record<string, unknown> => {
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(source)) {
+      const path = prefix ? prefix + "." + key : key;
+      if (path.split(".").some((part) => RESERVED_KEYS.has(part))) {
+        unknown(path, true);
+        continue;
+      }
+      if (value === undefined) continue;
+      const control = controls.get(path);
+      if (control && control.widget !== "group") {
+        setOwnProperty(result, key, value);
+      } else if (isGroupPath(path)) {
+        setOwnProperty(result, key, isPlainObject(value) ? read(value, path) : value);
+        if (!control && !isPlainObject(value)) unknown(path, false);
+      } else if (insideControl(path)) {
+        setOwnProperty(result, key, value);
+      } else {
+        unknown(path, false);
+      }
+    }
+    return result;
+  };
+  return read(values, "");
 }
 
 /**
@@ -336,9 +399,11 @@ function checkRange(control: UiControlMetadata, value: unknown, errors: UiInputE
 }
 
 /**
- * The arguments of the function from the form values: hidden controls (visibleWhen false) and values equal to an optional
- * control's documented default are left out; required values, choices, verified ranges and the TypeScript input shapes
- * are checked. `context.fitClass` is the producer of the fitted model (for the conditions of the metadata).
+ * The arguments of the function from the form values: hidden controls (visibleWhen false), values cleared to undefined
+ * and values equal to an optional control's documented default are left out; required values, choices, verified ranges
+ * and the TypeScript input shapes are checked, and a key that matches no control is an `unknown-control` error. A
+ * required options object whose fields are all left out is passed as {}. `context.fitClass` is the producer of the
+ * fitted model (for the conditions of the metadata).
  */
 export function buildFunctionArguments(
   definition: ResolvedUiDefinition,
@@ -346,7 +411,8 @@ export function buildFunctionArguments(
   context: UiEvaluationContext = {},
 ): BuildArgumentsResult {
   const errors: UiInputError[] = [];
-  const filtered = valuesWithoutHiddenControls(definition, values, context);
+  const prepared = prepareFormValues(definition, values, errors);
+  const filtered = valuesWithoutHiddenControls(definition, values, prepared, context);
   const effectiveValues = filtered.values;
   omitDefaultValues(definition, effectiveValues);
   for (const control of definition.controls) {
@@ -371,6 +437,22 @@ export function buildFunctionArguments(
     }
   }
 
+  // the accepted values are those of a primitive value; an object value allowed by the type (glm's link { power }) is
+  // checked against the TypeScript shape instead
+  for (const control of definition.controls) {
+    if (!control.acceptedValues || filtered.hiddenPaths.has(control.path) ||
+        !hasPath(effectiveValues, control.path)) continue;
+    const controlValue = getPath(effectiveValues, control.path);
+    if (controlValue !== null && typeof controlValue === "object") continue;
+    if (!control.acceptedValues.some((item) => Object.is(item, controlValue))) {
+      errors.push({
+        path: control.path,
+        code: "choice",
+        message: "Choose one of the supported values for " + control.path + ".",
+      });
+    }
+  }
+
   for (const parameter of [...definition.parameters].sort((a, b) => a.position - b.position)) {
     const directPresent = hasPath(effectiveValues, parameter.name);
     let present = directPresent;
@@ -391,19 +473,15 @@ export function buildFunctionArguments(
       });
       continue;
     }
-    for (const control of definition.controls) {
-      if (!control.acceptedValues || filtered.hiddenPaths.has(control.path) ||
-          !hasPath(effectiveValues, control.path)) continue;
-      const controlValue = getPath(effectiveValues, control.path);
-      if (!control.acceptedValues.some((item) => Object.is(item, controlValue))) {
-        errors.push({
-          path: control.path,
-          code: "choice",
-          message: "Choose one of the supported values for " + control.path + ".",
-        });
-      }
+    // a required options object whose fields are all left out (at their defaults, or cleared) is passed as {}
+    if (!present && parameter.required && !parameter.rest && parameterVisible && rootControl?.widget === "group") {
+      value = {};
+      present = true;
     }
-    validateParameter(parameter, value, present, parameterVisible, filtered.hiddenPaths, errors);
+    // a required field that is not given is reported once, as required (above), not again as a type error of its object
+    if (!errors.some((error) => error.code === "required" && error.path.startsWith(parameter.name + "."))) {
+      validateParameter(parameter, value, present, parameterVisible, filtered.hiddenPaths, errors);
+    }
     ordered.push({ position: parameter.position, present, value, rest: parameter.rest });
   }
 

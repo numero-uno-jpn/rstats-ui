@@ -172,7 +172,7 @@ describe("generated mixed-model comparison workflow", () => {
         typeText: "readonly ModelResult[]",
         shape: { kind: "array", text: "readonly ModelResult[]", element },
       }],
-      controls: [],
+      controls: [{ path: "fits", widget: "model-result-picker", source: "test", label: "Fits", help: "", required: true, order: 1 }],
       initialValues: {},
     });
     const originalFit = { formula: "y ~ x" };
@@ -244,7 +244,11 @@ describe("generated mixed-model comparison workflow", () => {
           },
         },
       ],
-      controls: [],
+      // the adapter's objects are the values of these controls (their fields are not controls of their own)
+      controls: [
+        { path: "fits", widget: "model-result-picker", source: "test", label: "Fits", help: "", required: true, order: 1 },
+        { path: "options", widget: "object-editor", source: "test", label: "Options", help: "", required: false, order: 2 },
+      ],
       initialValues: {},
     };
     const fits = [{ formula: "y ~ x", optionalValue: undefined }];

@@ -22,9 +22,11 @@ whose results match R).
   `<code>` by the DOM renderer and split by `splitUiInlineCode` for other frameworks; one term per concept in each
   language (docs/guide.md, section 7).
 - **A small runtime**: resolve a function's form, render it in the DOM (or with your own components), turn the form
-  values into the function's arguments (checking required values, choices, verified ranges and the TypeScript shapes)
-  and back (`argumentsToFormValues`, to edit an existing call). A value equal to a documented default is not passed,
-  so the call is the one a person would write.
+  values into the function's arguments (checking required values, choices, verified ranges and the TypeScript shapes;
+  a key that matches no control is an `unknown-control` error) and back (`argumentsToFormValues`, to edit an existing
+  call). A value equal to a documented default, or cleared to `undefined`, is not passed, so the call is the one a
+  person would write. The DOM renderer reads vectors and matrices typed as text (one row per line) and gives each
+  rendered form element IDs of its own (`idPrefix`).
 
 The functions are rStats.js's; this package does no statistics.
 
@@ -86,7 +88,7 @@ npx playwright install chromium && npm run test:browser
 ```sh
 npm run typecheck
 npm test                # unit tests, metadata checks, and the round trip over every recorded rStats.js call
-npm run test:browser    # the sample app in Chromium
+npm run test:browser    # the sample app and the DOM renderer in Chromium
 npm run metadata:gaps   # what the metadata still lacks
 node scripts/build-metadata.mjs --rstats ../rStats.js --ref <ref> --calls   # remake metadata/, locales/ and the fixture
 node scripts/translate-locales.mjs   # translate English texts not yet in translations/ (OpenRouter; see the guide)

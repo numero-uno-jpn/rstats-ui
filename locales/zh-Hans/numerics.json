@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"33d92919","commit":"33d929191f6da9e0278297ea04587f39af109f5e","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"对于 `\"constant\"`：阶跃值为 (1 - f) y_left + f y_right，其中 f 在 [0, 1] 内（否则报错，与 R 相同）。默认 `0`。",
 "approx:sig-01:options.f:label":"阶跃比例 f",
 "approx:sig-01:options.method:help":"`\"linear\"`（默认）或 `\"constant\"`（阶跃函数）。可接受唯一前缀，其他取值均报错，与 R 相同。",

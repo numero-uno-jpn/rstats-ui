@@ -7,9 +7,11 @@ export interface UiConditionContext {
   readonly overload?: string;
   readonly fitClass?: string;
   /**
-   * Identifiers whose value is not known (a control not given that has no documented default, or fitClass when the
-   * application does not supply it). A comparison with such a value is undecided (compared with null, it is null: not
-   * given); undecided parts follow three-valued logic, and a condition left undecided is true, so the control is kept.
+   * Identifiers whose value is not known: a control not given that has no documented default (compared with null, it is
+   * null: not given; any other comparison is undecided), or fitClass when the application does not supply it (every
+   * comparison is undecided, also with null). Undecided parts follow three-valued logic, and a condition left undecided
+   * is true, so the control is kept. A missing operand of an ordered comparison (a control cleared to undefined, null or
+   * an empty text, also one with a default) is undecided as well.
    */
   readonly unknown?: readonly string[];
   readonly values?: Readonly<Record<string, unknown>>;
@@ -17,7 +19,31 @@ export interface UiConditionContext {
   readonly identifiers?: readonly string[];
 }
 
+/** A fact that is not known (fitClass without the application's answer): every comparison with it is undecided. */
 const UNKNOWN = Symbol("unknown");
+/** A control not given that has no documented default: equal to null (not given), any other comparison undecided. */
+const NOT_GIVEN = Symbol("not given");
+const isUndecided = (value: unknown): boolean => value === UNKNOWN || value === NOT_GIVEN;
+/** An operand an ordered comparison cannot use: not given (a cleared control), null or an empty text. */
+const isMissing = (value: unknown): boolean => value === undefined || value === null || value === "";
+/** Equality of the condition language: undefined equals null (not given), -0 equals 0 and NaN equals NaN. */
+function equalValues(left: unknown, right: unknown): boolean {
+  const a = left ?? null;
+  const b = right ?? null;
+  return a === b || (Number.isNaN(a) && Number.isNaN(b));
+}
+
+/** The escapes of a quoted literal, the same for single and double quotes: JSON's escapes and \', \v, \0. */
+const STRING_ESCAPES: Readonly<Record<string, string>> = {
+  n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v", "0": "\0", "\\": "\\", "'": "'", '"': '"', "/": "/",
+};
+function decodeStringLiteral(raw: string): string {
+  return raw.slice(1, -1).replace(/\\(u[0-9A-Fa-f]{4}|[^])/g, (token, escape: string) => {
+    if (escape.length === 5) return String.fromCharCode(Number.parseInt(escape.slice(1), 16));
+    if (!Object.hasOwn(STRING_ESCAPES, escape)) throw new SyntaxError("Invalid escape " + token + " in a UI condition string.");
+    return STRING_ESCAPES[escape]!;
+  });
+}
 
 /** The functions a condition may call: exists(path), length(path) and the value predicates of rStats-CS. */
 const CONDITION_FUNCTIONS = new Set(["exists", "length", "isFinite", "allFinite", "allNonNegativeFinite", "isInteger", "allInteger"]);
@@ -67,10 +93,7 @@ function tokenize(source: string): Token[] {
     const string = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/.exec(rest);
     if (string) {
       const raw = string[0];
-      const value = raw.startsWith('"')
-        ? JSON.parse(raw) as string
-        : raw.slice(1, -1).replace(/\\'/g, "'").replace(/\\\\/g, "\\");
-      tokens.push({ kind: "string", value });
+      tokens.push({ kind: "string", value: decodeStringLiteral(raw) });
       offset += raw.length;
       continue;
     }
@@ -128,7 +151,7 @@ function lookupContextValue(
     }
     if (found) return { found: true, value: current };
   }
-  if (context.unknown?.includes(name)) return { found: true, value: UNKNOWN };
+  if (context.unknown?.includes(name)) return { found: true, value: NOT_GIVEN };
   if (context.identifiers?.includes(name)) return { found: true, value: undefined };
   if (context.literals?.includes(name)) return { found: true, value: name };
   return { found: false, value: undefined };
@@ -215,13 +238,16 @@ export function evaluateUiCondition(
       expectPunctuation(")");
       if (token.value === "exists") {
         const result = lookupContextValue(argument.value, context);
-        return result.found && result.value !== undefined && result.value !== UNKNOWN;
+        if (result.value === UNKNOWN) return UNKNOWN;
+        return result.found && result.value !== undefined && result.value !== NOT_GIVEN;
       }
       const value = readContextValue(argument.value, context);
-      if (value === UNKNOWN) return UNKNOWN;
+      if (isUndecided(value)) return UNKNOWN;
       if (token.value !== "length") return valuePredicate(token.value, value);
+      if (value === undefined || value === null) return UNKNOWN;
       if (typeof value === "string" || Array.isArray(value)) return value.length;
-      throw new TypeError("length() requires a string or array value.");
+      if (ArrayBuffer.isView(value) && !(value instanceof DataView)) return (value as unknown as ArrayLike<unknown>).length;
+      throw new TypeError("length() requires a string, array or typed array value.");
     }
     if (token.value === "true") return true;
     if (token.value === "false") return false;
@@ -236,9 +262,11 @@ export function evaluateUiCondition(
     }
     take();
     const right = primary();
-    if (left === UNKNOWN || right === UNKNOWN) {
-      // a value not known compared with null is a value not given; any other comparison is undecided
-      const other = left === UNKNOWN ? right : left;
+    // fitClass not supplied: undecided, also compared with null (the documented "does not hide")
+    if (left === UNKNOWN || right === UNKNOWN) return UNKNOWN;
+    if (left === NOT_GIVEN || right === NOT_GIVEN) {
+      // a control not given compared with null is a value not given; any other comparison is undecided
+      const other = left === NOT_GIVEN ? right : left;
       if ((token.value === "==" || token.value === "!=") && (other === null || other === undefined)) {
         return token.value === "==";
       }
@@ -246,12 +274,15 @@ export function evaluateUiCondition(
     }
     switch (token.value) {
       // a value that is not given (undefined) equals null: "x != null" asks whether x is given
-      case "==": return Object.is(left ?? null, right ?? null);
-      case "!=": return !Object.is(left ?? null, right ?? null);
+      case "==": return equalValues(left, right);
+      case "!=": return !equalValues(left, right);
       case ">":
       case ">=":
       case "<":
       case "<=":
+        // a cleared control (undefined, null, "") has no value to order: undecided; two present values of different
+        // types are an error of the metadata (compareOrderedValues throws)
+        if (isMissing(left) || isMissing(right)) return UNKNOWN;
         return compareOrderedValues(left, right, token.value);
       default: return false;
     }
@@ -259,7 +290,7 @@ export function evaluateUiCondition(
   function negation(): unknown {
     if (matchOperator("not")) {
       const value = negation();
-      return value === UNKNOWN ? UNKNOWN : !Boolean(value);
+      return isUndecided(value) ? UNKNOWN : !Boolean(value);
     }
     return comparison();
   }
@@ -268,8 +299,8 @@ export function evaluateUiCondition(
     while (matchOperator("and")) {
       const right = negation();
       // three-valued: false wins, then undecided
-      value = (value !== UNKNOWN && !value) || (right !== UNKNOWN && !right) ? false
-        : value === UNKNOWN || right === UNKNOWN ? UNKNOWN : true;
+      value = (!isUndecided(value) && !value) || (!isUndecided(right) && !right) ? false
+        : isUndecided(value) || isUndecided(right) ? UNKNOWN : true;
     }
     return value;
   }
@@ -278,13 +309,13 @@ export function evaluateUiCondition(
     while (matchOperator("or")) {
       const right = conjunction();
       // three-valued: true wins, then undecided
-      value = (value !== UNKNOWN && Boolean(value)) || (right !== UNKNOWN && Boolean(right)) ? true
-        : value === UNKNOWN || right === UNKNOWN ? UNKNOWN : false;
+      value = (!isUndecided(value) && Boolean(value)) || (!isUndecided(right) && Boolean(right)) ? true
+        : isUndecided(value) || isUndecided(right) ? UNKNOWN : false;
     }
     return value;
   }
   const result = disjunction();
   if (index !== tokens.length) throw new SyntaxError("Unexpected trailing token in UI condition.");
   // a condition that cannot be decided keeps the control
-  return result === UNKNOWN ? true : Boolean(result);
+  return isUndecided(result) ? true : Boolean(result);
 }

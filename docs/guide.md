@@ -52,13 +52,23 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // a func
 ```ts
 const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
 if (built.ok) emmeans(...built.args);
-else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "shape", message }]
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message }]
 
 const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // build and call
 ```
 
 - Values are keyed by control path; options can be a nested object (`{ options: { adjust: "tukey" } }`) or flat keys
   (`{ "options.adjust": "tukey" }`).
+- **A key that matches no control is an error** (`unknown-control`, with its path: `bogus`, `options.bogus`), and
+  the names `__proto__`, `constructor` and `prototype` are never accepted in any segment of a key. The value of a
+  control that is not a group (a data frame, glm's `link: { power: 0.5 }`) is that control's own and is not looked
+  into.
+- **A cleared control is not given:** a value of `undefined` (an emptied number input) is left out, never passed as
+  `{ trim: undefined }`, so the function uses its own default; a cleared required control is `required`.
+- The accepted values of a control (`choice`) apply to a primitive value; an object value that its TypeScript type
+  allows (glm's `link: { power }`) is checked against the type instead.
+- A required options object whose fields are all left out (at their defaults or cleared) is passed as `{}`; a required
+  field it lacks is reported once, as `required`.
 - **A value equal to the documented default of an optional control is not passed** (the form still shows it). The
   function then uses its own default, so a default that does not apply to the call (emmeans' ordinal `mode` for a linear
   mixed model) never reaches the function, and the arguments are as short as a hand-written call. An options object
@@ -91,7 +101,13 @@ function render() {
 
 The renderer keeps no state: the application keeps `values` and renders again on `onChange`. It draws numbers, text,
 check boxes, selects (with each choice's help) and JSON text areas for arrays and objects; a `union-input` takes JSON
-or, when the text is not JSON, a string. Required inputs get `required` / `aria-required`; hidden controls are
+or, when the text is not JSON, a string. A `vector-or-matrix-input` (crossprod's `x`, qrSolve's `b`) takes numbers
+separated by commas or spaces (a vector), one row per line for a matrix (`1 2` / `3 4`), or a JSON array (`[1, 2]`,
+`[[1, 2], [3, 4]]`; a matrix of one row only this way); other text, or rows of different lengths, is an input error
+shown at the control (`setCustomValidity`) and no value is passed. A cleared input (an emptied number or such a text
+area) gives `undefined`. Element IDs start with `idPrefix` (an option), by default `rstats-ui-<n>-` with a number of
+its own for each rendered form, so two forms on one page never share an ID (the IDs change on each render; find a
+control by its field's `data-path`). Required inputs get `required` / `aria-required`; hidden controls are
 disabled. Number inputs get `min`, `max` and `step` from the value ranges. Help texts mark code with backticks
 (`` `lm` ``, `` `"weibull"` ``): the renderer draws each pair as a `<code>` element, built from text only (never
 `innerHTML`), and leaves the marks out of `title` attributes. Always pass the values through
@@ -103,11 +119,16 @@ About 450 controls carry a condition from the rStats.js contracts: when an optio
 small DSL (no JavaScript): comparisons, `and` / `or` / `not`, parentheses, `exists(path)`, `length(path)` and the
 predicates `isFinite`, `allFinite`, `allNonNegativeFinite`, `isInteger`, `allInteger`. Identifiers are control paths and
 `fitClass`. A value that is not given counts as its default, and `undefined` equals `null` (`y != null` asks whether `y`
-is given).
+is given); `-0` equals `0` and `NaN` equals `NaN`. A control that is cleared (`undefined`, `null` or `""`, also one
+with a default) has no value to order: an ordered comparison with it (`options.coincident >= 3`) is undecided, and an
+undecided condition keeps the control. A comparison of two values of different types (a number with a string) is an
+error of the metadata. `length(path)` takes arrays, typed arrays and strings (`null` or not given: undecided). Strings
+are quoted with `"` or `'`, with the same escapes (`\n`, `\t`, `\\`, `\'`, `\"`, `\u00e9` ...).
 
 `fitClass` is the name of the rStats.js function that produced the fitted model given to the function (`"lmer"`,
 `"clm"`, `"glm"`, ...). The form cannot know it from the object, so the application supplies it, usually from its
-model-result adapter (section 6). Without a `fitClass`, a condition that uses it does not hide the control.
+model-result adapter (section 6). Without a `fitClass`, a condition that uses it does not hide the control (every
+comparison with it is undecided, also `fitClass != null`).
 
 ```ts
 getVisibleUiControls(definition, values, { fitClass: "lmer" }); // emmeans: lmerDf shown, mode and rescale hidden
