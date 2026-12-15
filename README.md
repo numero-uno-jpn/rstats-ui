@@ -14,7 +14,10 @@ whose results match R).
   and option with its widget, label, help, default, choices, value range, and the condition under which it applies
   (`visibleWhen`, including the class of the fitted model). Generated from rStats.js's TypeScript declarations and its
   machine-readable specification (rStats-CS); split by area (`metadata/<area>.json`, about 3 MB in all).
-- **English and Japanese texts** (`locales/en.json`, `locales/ja.json`) under stable message IDs.
+- **Texts in eight languages** under short, stable message IDs (`emmeans:sig-01:options.lmerDf:label`): English and
+  Japanese from rStats.js; Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese (the languages
+  and tags of rStats.js's `/locales`) machine-translated. One file per language and area
+  (`locales/<locale>/<area>.json`), so an application loads only the texts of the forms it shows.
 - **A small runtime**: resolve a function's form, render it in the DOM (or with your own components), turn the form
   values into the function's arguments (checking required values, choices, verified ranges and the TypeScript shapes)
   and back (`argumentsToFormValues`, to edit an existing call). A value equal to a documented default is not passed,
@@ -65,7 +68,8 @@ language switching.
 ## Sample app
 
 `examples/ui-generated-app/` builds forms for mean, tTest, lmer, glmer, emmeans, nls, princomp and varimax, with
-adapters for data frames, matrices, records and fitted models. It loads rStats.js from jsDelivr.
+adapters for data frames, matrices, records and fitted models, and a language selector (the eight languages). It
+loads rStats.js from jsDelivr.
 
 ```sh
 npm ci
@@ -81,6 +85,7 @@ npm test                # unit tests, metadata checks, and the round trip over e
 npm run test:browser    # the sample app in Chromium
 npm run metadata:gaps   # what the metadata still lacks
 node scripts/build-metadata.mjs --rstats ../rStats.js --ref <ref> --calls   # remake metadata/, locales/ and the fixture
+node scripts/translate-locales.mjs   # translate English texts not yet in translations/ (OpenRouter; see the guide)
 ```
 
 ## License

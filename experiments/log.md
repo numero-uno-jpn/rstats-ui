@@ -71,8 +71,7 @@
   - mqcc・ldaPredict: inventory が深さで切った型 (`truncated`) が、中身のない union として検査され、どの値も通らなかった。→ メタデータでは不透明 (何でも通す) にする。
   - tamhaneT2Test: fuzz の呼び出しが群のラベルに undefined を含む。宣言の型 (GroupLabel[]) の外なのでフォームでは作れない。ライブラリは受け付ける。→ 既知として試験に書いた。
   - 条件が隠す option を呼び出しが与える 10 件 (qcc・rocTest・dist・invBoxCox・predictHoltWinters・tsFilter): フォームはその値を渡さないので引数が違う。→ 隠した値を除いた呼び出しと結果を比べる。同じなら条件は正しい (その option は効いていない)。
-EOF
-echo written  - 3 回目の前に、ブランチ dev/ui-meta の HEAD (ac8977da) から `scripts/build-metadata.mjs --calls-fuzz` で作り直した (約 17 分、うち fuzz の記録 935 秒)。メタデータ 2965 kB (17 分野、index 150 kB、最大 tests 1057 kB)、locales en 1715 kB / ja 1793 kB。一時 worktree は消えた。
+- 3 回目の前に、ブランチ dev/ui-meta の HEAD (ac8977da) から `scripts/build-metadata.mjs --calls-fuzz` で作り直した (約 17 分、うち fuzz の記録 935 秒)。メタデータ 2965 kB (17 分野、index 150 kB、最大 tests 1057 kB)、locales en 1715 kB / ja 1793 kB。一時 worktree は消えた。
   - tsFilter: `options.sides` の条件 `options.method == "convolution"` は正しい (verified) が、method に文書の既定値がない (TSDoc に書かれていない) ため、method を与えない呼び出しで偽になり sides が隠れ、結果が変わった。→ 条件を 3 値で評価する: 与えられず既定値もない欄と、アプリが渡さない fitClass は「不明」。null との比較は「与えられていない」、それ以外は不明。and は偽が勝ち、or は真が勝ち、最後まで不明なら欄を残す。これで fitClass がないときの `(fitClass が順序モデル) and mode == "latent"` も、mode が "prob" なら隠れるようになった。
   - r2dtable: 乱数の関数だが、ほぼ決まった表の呼び出しは 2 回の結果が偶然一致して deterministic とされた。→ ある呼び出しで結果が揺れた関数は、全部の呼び出しで結果を比べない。
 
@@ -93,3 +92,83 @@ echo written  - 3 回目の前に、ブランチ dev/ui-meta の HEAD (ac8977da)
 - 文書の既定値を渡さない規則は、文書の既定値が実装と違うと結果を変える。往復の試験で見つけた 3 種は rStats.js の抽出で直したが、記録のない 108 関数は確かめていない。
 - rStats.js の scaffold --check は、既定値の読みの直しで 9 契約の tsdoc 由来の default が消える差を示す (仕様は書き換えていない)。
 - サンプルの画面の文は日本語のまま (元のブランチどおり)。mean 以外のフォームは translator なしで英語。
+
+# 続き: 短い ID、分野ごとの言語ファイル、6 言語の訳 (2026-12-16、エージェント 1 体)
+
+依頼: 言語のファイルが大きい (ID に URL 符号化した関数の位置が入る) のを直し、rStats.js の `/locales` の 6 言語と日本語の欠け (説明 306) を OpenRouter の `anthropic/claude-haiku-5.5` だけで訳す (予算 US$6)。push・タグ・npm はしない。
+
+## 01:10 — メタデータを rStats.js dev/ui-meta 33d92919 から作り直す
+
+- 主セッションの指示: 33d92919 (build-ui-metadata.mjs: 日本語の表示名を API の用語集に合わせて パラメーター → パラメータ) から作る。
+- `scripts/build-metadata.mjs` に `--save-manifest <file>` (手順 2 の manifest を残す) と `--manifest <file>` (一時 worktree・npm ci を省き、残した manifest から手順 3 だけ) を足した。以後の作り直しは tmp の manifest から。
+- 結果: メタデータは header (ref・commit) 以外同じ。en は同じ。ja は 15 件が パラメーター → パラメータ (形状パラメータ 1 など)。一時 worktree は消えた (rStats.js の worktree の一覧は元のまま)。コミット 082e0b8。
+- 前の記録の 74〜75 行目に紛れ込んでいた heredoc の残り (`EOF`、`echo written`) を消した。
+
+## 01:15 — 短いメッセージ ID と分野ごとのファイル
+
+- ID: `<関数名>:<overload>:<path>:<field>`、選択肢は `<path>=<値の JSON>` (`emmeans:sig-01:options.lmerDf="asymptotic":help`、数は `=1`、文字列の "1" は `="1"`)。`rstats-ui:` と URL 符号化した関数 ID (`src%2Fcausal%2Fbalance.ts%23balTab%3A%3AbalTab`) をやめた。関数名は 923 関数で一意 (`anova`/`Anova`、`icc`/`ICC` は大文字小文字だけ違う。JSON の鍵としては別)。部分の中の "%"・":"・"=" は符号化する (実データにはない)。メッセージの数は 12456 のまま (ID が衝突していない)。
+- `UiMessageScope` は `{ functionName, overloadId }` に (0.1.0 は未公開なので互換は考えない)。
+- ファイル: `locales/<言語>/<分野>.json` (メタデータと同じ 17 分野 + `renderer.json`) と `locales/index.json` (言語・出どころ・数、分野)。メッセージのない分野 (`locales`: 引数のない関数) も空のファイルを置く (アプリが分野名だけで読める)。1 行 1 メッセージで書く (訳の差分を git で読める。1 件 1 バイト増える)。
+- 大きさ (英語・日本語、生): en 1715 kB → 1056 kB、ja 1793 kB → 1151 kB (最大は en の tests 412 kB)。gzip では en 200 kB → 187 kB、ja 217 kB → 203 kB と小さくしか変わらない (長い接頭辞は gzip がほぼ消していた)。効くのは生のまま読む場合と、分野ごとに分けたこと。
+- 重複の判断: overload をまたいで同じ文は 852 組・1190 メッセージ (約 10 %)。ID から overload を外し「overload の ID → 関数の ID」の 2 段で探す案は、ID の衝突の考え (path が overload ID に見える場合など)、差し替えの範囲 (1 つで全 overload が変わる) の説明、実行部分の分岐に比べ、生で 10 %・gzip でほぼ 0 の得しかないので、しない。
+- 実行部分: 探す順に、求めた言語の `Intl.Locale.maximize()` の「言語-文字」「言語-地域」を足した (`zh-CN`・`zh` → `zh-Hans`、`pt` → `pt-BR`)。`pt-BR` → `pt` → `en` は前からの親の順。`pt-PT` は `pt-BR` に届かず英語 (判断を仰ぐ)。どこにもない文はメタデータの英文 (前から)。
+- 生成: 言語のファイルの書き出しを `scripts/lib/locales.mjs` に分けた。英語と日本語は rStats.js から、他の言語と日本語の欠けは翻訳メモリー `translations/<言語>.json` (英文 → 訳) から。`translations/ja-gaps.json` に日本語をメモリーからとった ID を残す (rStats.js なしで作り直せるように)。
+- 試験: ID の形・符号化・型の区別、`pt-BR` → `pt` → `en` と likely subtags、言語ごとのファイルの中身 (分野と関数の対応、数が index と一致)。サンプルは表示する分野だけ、選んだ言語を選んだときに 1 回だけ読み、全部のフォームを translator で描き直す (値はそのまま)。言語の選択は 8 言語。
+- 外れ: 1 回目の試験で、分野の一覧に `locales` がない (メッセージがないのでファイルがなかった) → 空のファイルを書く。コミット ec24f31。
+
+## 01:20 — 訳の仕組み (scripts/translate-locales.mjs)
+
+- `scripts/lib/openrouter.mjs` は rStats.js の `scripts/rstats-cs/lib/openrouter.mjs` の写し (鍵は `~/.config/openrouter/key` の # で始まらない最初の行、表示・記録しない、エラーから消す、答えたモデルの確かめ、ledger と予算で止める、出力上限は最大)。モデルの一覧を `anthropic/claude-haiku-5.5` だけにした。
+- 同じ英文は 1 回だけ訳す (6385 文。ラベル 2053、説明 4335 ほか)。60 文ずつ (9000 字で区切る)、言語を交互に並べて 8 本並行。system prompt (キャッシュ) は規則と、rStats.js の出力用の辞書 (公開版 1.45.0 の `localeDe()` などの labels・messages・terms・explain を英語と対にしたもの、約 540 語) を用語の例として。日本語には rStats.js の API の訳の文体 (TRANSLATING.md の 3 節の要点) と `docs/ja/api-glossary.md` を足した。
+- 機械的な検査: 空でない、`{@link ...}`・インラインコード・`{name}` が英文と同じ、英文の数が残る、文字 (ko はハングル、zh-Hans は漢字、ja は仮名か漢字、他はラテン文字で CJK を含まない)、英語のまま (2 語以上のラベル・3 語以上の説明が英文と同じ)、英語の機能語 (the・of・and など) の残り、極端な長さ、ja の全角括弧、zh の半角の , ;、先頭の "- "。落ちた文は問題を添えて 1 回だけ訳し直し、それでも落ちた文は書かない (英語が出る)。メモリーの訳も毎回今の検査で確かめ、落ちるものは訳し直す。
+- 試し (各言語 40 文、$0.026): 全部通った。読んで見つけた外れ: zh が文中に半角の ", " を使う (rStats.js の zh の辞書は文中で全角の，) → 規則と検査を足した (15 文が訳し直しに)。ja が先頭の "- " を 1 件落とした → 検査を足した。
+
+## 01:21 — 訳の本番
+
+- 1 回目 (8 本並行、647 呼び出し、約 21 分、$1.6168): ja 182・他 6 言語 各約 6350 文。1 回目で落ちたのは zh 92・ko 37・es 23・de 44・fr 27・pt 58、訳し直し後も残ったのは zh 11・ko 15・es 13・de 15・fr 3・pt 3 文 (メッセージでは最大 es の 34)。
+- 残りを読んだ。多くは検査の側の誤り。
+  - 英文の行の折り返しがインラインコードの中にある (`` `[0.9, 0.95,⏎0.99]` ``) のを、規則どおり 1 行にした訳がトークンの違いで落ちた → トークンの中の空白は 1 つにまとめて比べる。
+  - モデルが英文の素の語をバッククォートで囲む (`true`、`false`、`"weibull"` を囲む) → 英文の語を囲んで足したコードだけは許す (英文のトークンは全部残っていること、他のトークンは足さないこと、は今までどおり)。
+  - JavaScript の `\b` は ASCII だけを語の文字とみなすので、pt の "Orçamento" の "Or" が英語の "or" に数えられた → 前後を `\p{L}` で見る。
+  - de の "Parameter a"・"Matrix x"・"Argument x" は英文と同じで正しい → 1 文字の語とコードの語を語数に数えない (依頼の「1 語より長いラベル、コードの名前は除く」に合わせた)。
+  - zh の "[成功数, 失败数]" は配列の書き方なので半角の , でよい → [ ] の中は除いて見る。
+  - 本当に落ちるべきもの: zh が `"nrd0"` のバッククォートを外す、ko が `"weibull"` のバッククォートを外す、など。
+- 検査を直した後、メモリーにない文だけを 2 回流した (2 回目 $0.0189 で 6 文を除き通過、3 回目 $0.0066 で全部通過)。依頼の「1 回だけ訳し直し」は各回の中で守り、回を重ねたのは検査の誤りを直したため。
+- 結果: どの言語も 12456 メッセージ全部 (ja は rStats.js の 12134 + メモリーの 322)。欠け 0。
+- 費用: 674 呼び出し、ledger の合計 US$1.6683 (試し $0.026 を含む。予算 $6)。入力 11.75M token (うちキャッシュ 10.02M)、出力 2.78M token。答えたモデルは全部 `anthropic/claude-haiku-5.5`、finish は全部 stop、再試行 0。
+- 大きさ (生): en 1056 kB、ja 1189 kB、zh-Hans 1039 kB、ko 1139 kB、es 1152 kB、de 1143 kB、fr 1177 kB、pt-BR 1127 kB。`npm pack --dry-run`: 181 ファイル、2.0 MB (展開 12.4 MB)。前は 38 ファイル 818 kB (展開 6.7 MB)。
+
+## 01:45 — 訳を読む (各言語 20 組、種 20261216)
+
+- 読み方: 表示名と説明のある欄を種つきで 20 選び、英文と並べた (ja はメモリーの説明のある欄から)。6 言語は同じ 20 欄で、言語の間でも比べた。加えて、CJK の訳に残った英語の語を機械で探した。
+- 直した明らかな誤り (メモリーを直して `--apply-only`):
+  - ja glm の naAction の説明: "exclude also pads per-row extractor outputs" を「出力も詰め」(反対の意味) → 「行を除いたうえで行ごとの値を取り出す関数の出力をその行で NaN に埋め」。
+  - ko makeArima の options: "See" が英語のまま → 「{@link MakeArimaOptions}를 참조하세요.」。
+  - de の "The residual degrees of freedom." が「Die Residuen-df.」(略語の文) → 「Die Freiheitsgrade der Residuen.」。
+  - 手元の確かめで見つけた: emmeans 系の "By variables" (`by` の欄、11 か所) が ko「변수별」(変数ごと)・pt「Por variáveis」(直訳) → 「그룹화 변수」「Variáveis de agrupamento」(他の言語の「群分けの変数」に合わせた)。
+- 全体の質: 20 組の範囲では、用語は rStats.js の辞書に沿い、コード・既定値・数は保たれ、文は自然。ja は です・ます、半角括弧、パラメータ。
+- 迷う用語 (直していない):
+  - ja: rStats.js の表示名に「欠損値」が 27 か所 (用語集は「欠測値」。機械翻訳ではなく rStats.js の build-ui-metadata の表示名)。
+  - zh-Hans: 括弧とコロンが全角 （）：の訳が多い (rStats.js の zh の辞書は半角 ( ) :)。混在。deviance =「偏差」(辞書どおりだが bias と同じ語)。
+  - ko: shape parameter が「형상 모수」18・「형상 매개변수」5・「모양 모수」3 と揺れる。
+  - de: response =「Antwort(variable)」(辞書どおり。統計の文書では Zielvariable も多い)。
+  - fr: df =「ddl」、offset =「décalage」(辞書どおり)。ラベルが小文字の「ddl ...」で始まる。
+  - es・pt-BR: df =「gl」の略語のラベル。es の hang =「Fracción de desplazamiento de las hojas」はぎこちない。
+  - pt-BR: 一部の説明に英文の改行が残る (HTML では空白になる)。
+  - 全言語: pkumar・qkumar の英語の表示名が "logP"・"lowerTail" (コードの名前) なので訳もそのまま。
+
+## 01:47 — 試験と手元の確かめ
+
+- 型検査 (src・test・サンプル) 通過。vitest 11 ファイル 112 件、Node 24.19.0 と Node 22 (`npx --yes node@22 node_modules/vitest/vitest.mjs run`) で通過。試験を足した: ID の形、likely subtags と `pt-BR` → `pt` → `en`、言語のファイルの中身、機械翻訳のトークンと文字、欠けが 1 % 以下、全 8 言語で catalog が正しい。
+- ブラウザーの試験 25 件通過 (前の 18 件 + 7 言語: emmeans のフォームの表示名が 8 割以上その言語になり、lmer の当てはめで emmeans が数を返す)。
+- 手元の配信: `site/` を `/usr/bin/python3 -m http.server 8767 --bind 127.0.0.1` で配り、playwright で開いた。rStats.js は jsDelivr から本当に読まれ (82 件、全部 200)、8 言語それぞれで、lmer の当てはめを選んだ emmeans が結果を返し、mode は隠れたまま、表示名はその言語 (19 欄)。ページのエラー 0。この確かめで "By variables" の ko・pt の訳を見つけて直した。
+
+## 残したこと・判断を仰ぐこと (この続きの分)
+
+- 重複は除かない (上の 01:15)。overload の ID を残す。
+- `pt-PT` は `pt-BR` に戻らず英語、`zh-TW` は `zh-Hans` に戻らず英語 (likely subtags は「言語-文字」「言語-地域」だけ)。広げるならアプリの `fallbackLocales` で。
+- 6 言語と日本語の 322 文は機械翻訳 (下訳)。各言語 20 組しか読んでいない。母語話者の確かめはしていない。
+- 説明の文は rStats.js の TSDoc の書き方 (`{@link lm }`、バッククォート) のまま、DOM レンダラーもそのまま出す。表示用に整えるかは未決 (前からの課題)。
+- サンプルの画面の文 (見出し・ボタン・アダプターの文) は日本語のまま。言語の選択はフォームだけを替える。
+- パッケージが 2.0 MB (展開 12.4 MB) になった。言語を npm の別パッケージに分けるかは未決。
+- 翻訳の ledger・report・system prompt は `~/.claude/jobs/e76da9c2/tmp/b2/translate/` (版の管理の外)。

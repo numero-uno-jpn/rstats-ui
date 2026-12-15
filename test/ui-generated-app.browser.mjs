@@ -255,6 +255,33 @@ try {
   check("NLS comparison returns a finite nested-model F statistic",
     Number.isFinite(nlsF), JSON.stringify(nlsResult.table["F value"]));
 
+  // every language of the selector: the emmeans form on the lmer fit shows that language's labels and still runs
+  const emmeansLabels = () => page.locator("#emmeans-settings .rstats-ui-field:not([hidden]) > label").allTextContents();
+  const switchTo = async (locale) => {
+    await page.selectOption("#locale", locale);
+    await page.waitForFunction((tag) => document.documentElement.lang === tag, locale);
+  };
+  await switchTo("en");
+  const englishLabels = await emmeansLabels();
+  const scriptOf = {
+    ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "zh-Hans": /\p{Script=Han}/u, ko: /\p{Script=Hangul}/u,
+  };
+  for (const locale of ["zh-Hans", "ko", "es", "de", "fr", "pt-BR", "ja"]) {
+    await switchTo(locale);
+    const labels = await emmeansLabels();
+    const translated = labels.filter((label, i) => label !== englishLabels[i] && (!scriptOf[locale] || scriptOf[locale].test(label)));
+    await page.evaluate(() => { document.querySelector("#emmeans-result").textContent = ""; });
+    await page.click("#run-emmeans");
+    await page.waitForFunction(() => document.querySelector("#emmeans-result")?.textContent !== "");
+    const text = await page.locator("#emmeans-result").textContent() ?? "";
+    let numbers = [];
+    try {
+      numbers = Object.values(JSON.parse(text).data ?? {}).flat().filter((value) => typeof value === "number" && Number.isFinite(value));
+    } catch { /* not JSON: an error message */ }
+    check(`${locale}: the emmeans form on the lmer fit is translated and runs`,
+      labels.length === englishLabels.length && translated.length >= labels.length * 0.8 && numbers.length > 0,
+      `${translated.length}/${labels.length} labels translated (${labels.slice(0, 4).join(" | ")}); output ${text.slice(0, 160)}`);
+  }
   check("sample page has no uncaught browser errors", pageErrors.length === 0, pageErrors.join(" | "));
 } finally {
   await browser.close();

@@ -9,7 +9,7 @@
 ## できること
 
 - **rStats.js 1.45.0 の全公開関数のメタデータ** (923 関数、1036 overload): 引数と option の欄ごとに、部品の種類・表示名・説明・既定値・選択肢・値の範囲・当てはまる条件 (`visibleWhen`。当てはめ結果の種類による条件を含む)。rStats.js の TypeScript の宣言と機械可読な仕様 (rStats-CS) から生成し、分野ごとのファイル (`metadata/<分野>.json`、合計約 3 MB) に分けています。
-- **英語と日本語の文** (`locales/en.json`、`locales/ja.json`)。鍵は安定したメッセージ ID です。
+- **8 言語の文**。鍵は短く安定したメッセージ ID です (`emmeans:sig-01:options.lmerDf:label`)。英語と日本語は rStats.js から、簡体字中国語・韓国語・スペイン語・ドイツ語・フランス語・ブラジルのポルトガル語 (rStats.js の `/locales` と同じ言語とタグ) は機械翻訳です。言語と分野ごとのファイル (`locales/<言語>/<分野>.json`) なので、アプリは表示するフォームの文だけを読みます。
 - **小さな実行部分**: 関数のフォームを解決し、DOM に描き (自前の部品でも描けます)、フォームの値を関数の引数に直します (必須・選択肢・確かめ済みの範囲・TypeScript の型を検査)。逆向き (`argumentsToFormValues`、既存の呼び出しの編集用) もあります。文書の既定値と同じ値は渡さないので、人が書くのと同じ呼び出しになります。
 
 計算は rStats.js の関数が行います。このパッケージは統計の計算をしません。
@@ -53,7 +53,7 @@ else console.log(result.errors);
 
 ## サンプルアプリ
 
-`examples/ui-generated-app/` は mean・tTest・lmer・glmer・emmeans・nls・princomp・varimax のフォームを、データフレーム・行列・record・当てはめ結果のアダプターつきで作ります。rStats.js は jsDelivr から読みます。
+`examples/ui-generated-app/` は mean・tTest・lmer・glmer・emmeans・nls・princomp・varimax のフォームを、データフレーム・行列・record・当てはめ結果のアダプターと言語の選択 (8 言語) つきで作ります。rStats.js は jsDelivr から読みます。
 
 ```sh
 npm ci
@@ -69,6 +69,7 @@ npm test                # 単体の試験、メタデータの検査、記録さ
 npm run test:browser    # サンプルアプリを Chromium で
 npm run metadata:gaps   # メタデータにまだ足りないもの
 node scripts/build-metadata.mjs --rstats ../rStats.js --ref <ref> --calls   # metadata/、locales/、試験のデータを作り直す
+node scripts/translate-locales.mjs   # translations/ にまだない英文を訳す (OpenRouter。案内を参照)
 ```
 
 ## ライセンス

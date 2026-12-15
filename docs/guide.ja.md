@@ -237,24 +237,40 @@ invokeUiFunction(emmeans, definition, values, { fitClass });
 
 ## 7. 言語の切り替え
 
-`locales/en.json` と `locales/ja.json` に、全部の欄の表示名・説明・選択肢の説明があります。鍵は安定したメッセージ ID です (`createUiControlMessageId(functionId, overloadId, path, field)`、`createUiChoiceMessageId(...)`)。アプリのメッセージと合わせて catalog を作り、translator で定義を解決します。言語を切り替えるときは、別の translator で解決し直して描き直します。
+全部の欄の文 (表示名・説明・選択肢の説明) とレンダラー自身の文は、8 つの言語にあります。タグは rStats.js の `/locales` と同じで、英語 (`en`)、日本語 (`ja`)、簡体字中国語 (`zh-Hans`)、韓国語 (`ko`)、スペイン語 (`es`)、ドイツ語 (`de`)、フランス語 (`fr`)、ブラジルのポルトガル語 (`pt-BR`) です。英語は rStats.js の TSDoc と仕様から、日本語は rStats.js の API の日本語訳からとっています。残りの 6 言語と、rStats.js に日本語のない 322 の文は、英語からの機械翻訳です (Claude Haiku 5.5。用語は rStats.js の出力用の辞書に合わせ、一部を読んで確かめた)。アプリが差し替えてよい下訳として扱ってください。`locales/index.json` に、言語 (名前・出どころ・メッセージの数・機械翻訳の数・ない数) と分野の一覧があります。
+
+**ファイル**: メタデータと同じく、言語と分野ごとに 1 つです。`locales/<言語>/<分野>.json` の分野は、関数のメタデータのファイルの名前です (`metadata/index.json` の `file: "emmeans.json"`)。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) は `locales/<言語>/renderer.json` にあります。どのファイルも言語の資源 (`{ locale, messages }`) です。表示するフォームの分野、renderer.json、戻り先の英語を読み、`createUiLocalizationCatalog` でまとめます (アプリのメッセージは最後に)。
 
 ```ts
-import en from "@numero-uno-jpn/rstats-ui/locales/en.json" with { type: "json" };
-import ja from "@numero-uno-jpn/rstats-ui/locales/ja.json" with { type: "json" };
+// ブラウザーで: 表示する関数の分野を、英語 (戻り先) と選んだ言語で
+const areas = ["emmeans", "mixed"];
+const load = (locale: string) => Promise.all([...areas, "renderer"].map(async (area) =>
+  (await fetch(`${base}/locales/${locale}/${area}.json`)).json()));
 
-const catalog = createUiLocalizationCatalog(en, ja, myMessages);
-let translator = createUiTranslator(catalog, "ja");              // ないものは "en" に戻る
-let definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
-
-select.addEventListener("change", () => {
-  translator = createUiTranslator(catalog, select.value);
+async function useLanguage(locale: string) {
+  const catalog = createUiLocalizationCatalog(...await load("en"), ...await load(locale), ...myMessages);
+  translator = createUiTranslator(catalog, locale);
   definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
-  render();
-});
+  render();                                // renderUiForm(definition, { values, translator, ... })。値はそのまま
+}
 ```
 
-分析と補助の役割の関数では、全部の欄に英語と日本語の表示名があります。説明は、149 の欄にありません (rStats.js に TSDoc がない)。306 の説明は日本語がまだなく、英語を出します。同じ言語の後の資源が前の資源を上書きするので、アプリはどの文も差し替えられます。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) も同じファイルにあります。
+bundler では import します: `import emmeansDe from "@numero-uno-jpn/rstats-ui/locales/de/emmeans.json" with { type: "json" };`。サンプルアプリ (`examples/ui-generated-app/main.ts`) は、言語を選んだときにその言語を 1 回だけ読みます。
+
+**戻り先**: メッセージは、求めた言語、その親 (`pt-BR` の次に `pt`)、その言語のありそうな文字と地域 (`zh-CN` と `zh` は `zh-Hans`、`pt` は `pt-BR` を見つける)、戻り先の言語 (`fallbackLocales` を指定しなければ `["en"]`) の順に探します。どの資源にもないメッセージは、メタデータの英文のままです。同じ言語の後の資源が前の資源を上書きするので、アプリはどの文も差し替えられます。
+
+**メッセージ ID**: 欄の文は `<関数>:<overload>:<path>:<field>`、選択肢の文はそれに `=` と値の JSON を足したものです。
+
+```text
+emmeans:sig-01:options.lmerDf:label
+emmeans:sig-01:options.lmerDf="asymptotic":help
+```
+
+関数は公開の名前です (rStats.js で一意。`anova` と `Anova` は大文字小文字だけが違う)。数の値は `=1`、文字列の "1" は `="1"` になります。`createUiControlMessageId(functionName, overloadId, path, field)` と `createUiChoiceMessageId(functionName, overloadId, path, value, field)` で作れます (部分の中の "%"・":"・"=" は符号化します。rStats.js の名前にはありません)。ID は overload を含みます。関数の複数の overload に同じ文があれば、それぞれに繰り返します (メッセージの約 10 %。圧縮でほぼ消えます)。そのため、1 回の検索でメッセージが見つかり、差し替えは 1 つの overload だけを変えます。
+
+**揃っている度合い**: 英語の全部のメッセージ (12,456。表示名・説明・選択肢の説明・レンダラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。説明の文は、英語と同じく rStats.js の TSDoc の書き方 (`{@link lm}`、バッククォート) のままです。
+
+**訳し直し**: `scripts/translate-locales.mjs` は、翻訳メモリー (`translations/<言語>.json`。英文 → 訳。同じ英文は 1 回だけ訳す) にまだない英文を訳します。機械的な検査 (英文と同じ `{@link ...}`・インラインコード・プレースホルダー・数、その言語の文字、英語が残っていない) を 2 回通らない文は、ないまま残します。OpenRouter の鍵が要り、モデルは `anthropic/claude-haiku-5.5` だけです。メモリーを手で直した後は `node scripts/translate-locales.mjs --apply-only` で言語のファイルを書き直します。`scripts/build-metadata.mjs` もメモリーを当てるので、rStats.js の新しい版でも英文が変わらない文の訳は残ります。
 
 ## 8. 値の範囲
 

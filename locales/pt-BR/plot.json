@@ -77,7 +77,7 @@
 "emmipData:sig-01:options.biasAdjust:help":"Ajusta as estimativas transformadas de volta para viés por padrão nos resumos (`bias.adjust` do R: a opção\n`biasAdjust` dos resumos); com `regrid`, as estimativas regrideadas são ajustadas para viés.",
 "emmipData:sig-01:options.biasAdjust:label":"Ajuste de viés",
 "emmipData:sig-01:options.by:help":"As variáveis `by` (condicionamento, efeitos simples).",
-"emmipData:sig-01:options.by:label":"Por variáveis",
+"emmipData:sig-01:options.by:label":"Variáveis de agrupamento",
 "emmipData:sig-01:options.counterfactuals:help":"Variáveis contrafactuais (`counterfactuals` do R, G-computação): a grade contém, para cada combinação de seus\nníveis e dos níveis observados dos fatores entre elas (\"actual_A\"), a predição média na escala da resposta das observações com\nesses níveis observados, com as variáveis de cada observação fixadas na combinação; as demais variáveis mantêm seus valores observados.",
 "emmipData:sig-01:options.counterfactuals:label":"Variáveis contrafactuais",
 "emmipData:sig-01:options.covKeep:help":"Covariáveis tratadas como fatores: nomes, ou um número n de modo que uma covariável com no máximo n valores distintos seja mantida\n(padrão 2, como `cov.keep = \"2\"` do R).",

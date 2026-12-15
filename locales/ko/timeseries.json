@@ -679,7 +679,7 @@
 "makeArima:sig-01:options.ssInit:label":"정상 공분산 방법",
 "makeArima:sig-01:options.ssInit=\"Gardner1980\":help":"기본 정상 공분산 방법",
 "makeArima:sig-01:options.ssInit=\"Rossignol2011\":help":"대체 방법; 여기서는 같은 값을 줌",
-"makeArima:sig-01:options:help":"See {@link MakeArimaOptions}; 상태 초기화 방법과 확산 분산을 포함합니다.",
+"makeArima:sig-01:options:help":"{@link MakeArimaOptions}를 참조하세요. 상태 초기화 방법과 확산 분산을 포함합니다.",
 "makeArima:sig-01:options:label":"옵션",
 "makeArima:sig-01:phi:help":"자기회귀 계수입니다.",
 "makeArima:sig-01:phi:label":"AR 계수",

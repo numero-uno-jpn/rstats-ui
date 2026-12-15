@@ -271,30 +271,69 @@ regenerates this list):
 
 ## 7. Languages
 
-`locales/en.json` and `locales/ja.json` hold the label, help and choice texts of every control, keyed by stable message
-IDs (`createUiControlMessageId(functionId, overloadId, path, field)`, `createUiChoiceMessageId(...)`). Join them (and
-your own messages) into a catalog, make a translator, and resolve the definition with it; to switch the language,
-resolve again with another translator and render.
+The texts of every control (label, help, the help of each choice) and the renderer's own texts are in eight
+languages, with the tags of rStats.js's `/locales`: English (`en`), Japanese (`ja`), Simplified Chinese (`zh-Hans`),
+Korean (`ko`), Spanish (`es`), German (`de`), French (`fr`) and Brazilian Portuguese (`pt-BR`). English comes from
+rStats.js's TSDoc and specification, Japanese from rStats.js's Japanese API translations. The other six, and the
+322 Japanese texts rStats.js has none for, are machine-translated from the English (Claude Haiku 5.5, with
+the terms of rStats.js's dictionaries for printed results; samples reviewed by reading): treat them as drafts that
+an application may replace. `locales/index.json` lists the languages (name, source, number of messages, how many are
+machine-translated and missing) and the areas.
+
+**Files.** One file per language and area, like the metadata: `locales/<locale>/<area>.json`, where the area is the
+name of the function's metadata file (`metadata/index.json` gives `file: "emmeans.json"`), and
+`locales/<locale>/renderer.json` for the renderer's own texts (`UI_RENDERER_MESSAGES`, such as the select
+placeholder). Each file is a locale resource (`{ locale, messages }`). Load the areas your forms show, renderer.json,
+and English as the fallback; join them (and your own messages, last) with `createUiLocalizationCatalog`.
 
 ```ts
-import en from "@numero-uno-jpn/rstats-ui/locales/en.json" with { type: "json" };
-import ja from "@numero-uno-jpn/rstats-ui/locales/ja.json" with { type: "json" };
+// in the browser: the areas of the functions shown, in English (the fallback) and the chosen language
+const areas = ["emmeans", "mixed"];
+const load = (locale: string) => Promise.all([...areas, "renderer"].map(async (area) =>
+  (await fetch(`${base}/locales/${locale}/${area}.json`)).json()));
 
-const catalog = createUiLocalizationCatalog(en, ja, myMessages);
-let translator = createUiTranslator(catalog, "ja");              // falls back to "en"
-let definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
-
-select.addEventListener("change", () => {
-  translator = createUiTranslator(catalog, select.value);
+async function useLanguage(locale: string) {
+  const catalog = createUiLocalizationCatalog(...await load("en"), ...await load(locale), ...myMessages);
+  translator = createUiTranslator(catalog, locale);
   definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
-  render();
-});
+  render();                                // renderUiForm(definition, { values, translator, ... }); values stay
+}
 ```
 
-Every control of the analysis and support functions has an English and a Japanese label. Help texts: 149 controls have
-none (no TSDoc in rStats.js), and 306 helps have no Japanese yet (they fall back to English). A later resource of the
-same locale overrides an earlier one, so an application can replace any text. The renderer's own texts
-(`UI_RENDERER_MESSAGES`, such as the select placeholder) are in the same files.
+With a bundler, import the files: `import emmeansDe from "@numero-uno-jpn/rstats-ui/locales/de/emmeans.json" with
+{ type: "json" };`. The sample app (`examples/ui-generated-app/main.ts`) loads each language once, when it is chosen.
+
+**Fallback.** A message is looked up in the requested locale, its parents (`pt-BR`, then `pt`), the language with its
+likely script and region (`zh-CN` and `zh` find `zh-Hans`, `pt` finds `pt-BR`), and then the fallback locales
+(`["en"]` unless `fallbackLocales` says otherwise). A message that no resource has keeps the metadata's English text.
+A later resource of the same locale overrides an earlier one, so an application can replace any text.
+
+**Message IDs.** A control's text is `<function>:<overload>:<path>:<field>`, a choice's adds `=` and the value as
+JSON:
+
+```text
+emmeans:sig-01:options.lmerDf:label
+emmeans:sig-01:options.lmerDf="asymptotic":help
+```
+
+The function is the public name (unique in rStats.js; `anova` and `Anova` differ by case only), so a number value is
+`=1` and the string "1" is `="1"`. `createUiControlMessageId(functionName, overloadId, path, field)` and
+`createUiChoiceMessageId(functionName, overloadId, path, value, field)` build them ("%", ":" and "=" inside a part are
+escaped; no rStats.js name has them). The overload is part of the ID: a text shared by several overloads of a function
+is repeated in each (about 10 % of the messages, which compression removes), so one look-up finds a message and
+replacing it changes one overload only.
+
+**Coverage.** Every message of the English (12,456: labels, help texts, choice help and the renderer's texts) is in
+every language. Help texts: 149 controls of the analysis and support functions have none in any language (no TSDoc in
+rStats.js). The help texts carry rStats.js's TSDoc markup as it is (`{@link lm}`, backticks), as in English.
+
+**Translating again.** `scripts/translate-locales.mjs` translates the English texts that are not yet in the
+translation memories (`translations/<locale>.json`: English → translation; each distinct text once), with mechanical
+checks (the same `{@link ...}` tags, inline code, placeholders and numbers as the English, the language's script, no
+English left); a text that fails twice stays missing. It needs an OpenRouter key and uses only
+`anthropic/claude-haiku-5.5`. After editing a memory by hand, `node scripts/translate-locales.mjs --apply-only`
+rewrites the locale files. `scripts/build-metadata.mjs` applies the memories too, so a new rStats.js release keeps
+every translation whose English is unchanged.
 
 ## 8. Value ranges
 

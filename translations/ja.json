@@ -67,7 +67,7 @@
 "Fraction trimmed from each tail before computing the mean.":"平均を計算する前に、両側の裾からそれぞれ除く割合です。",
 "Function applied to each group's values in each response column.":"各応答の列で、各群の値に適用する関数です。",
 "Future values for each external regressor used when fitting the model.":"モデルの当てはめに用いた各外生回帰変数の将来の値です。",
-"Handling of rows with missing values: omit drops rows, exclude also pads per-row extractor outputs, and fail raises an error.":"欠測値を含む行の扱いです。omit は行を除外し、exclude は行ごとの取り出しの関数の出力も詰め、fail はエラーを発生させます。",
+"Handling of rows with missing values: omit drops rows, exclude also pads per-row extractor outputs, and fail raises an error.":"欠測値を含む行の扱いです。omit は行を除き、exclude は行を除いたうえで行ごとの値を取り出す関数の出力をその行で NaN に埋め、fail はエラーにします。",
 "Hyndman-Fan definition, 1 through 9; default 7.":"Hyndman-Fan の定義の番号で、1 から 9 までです。既定は 7 です。",
 "Hypothesized probability of success; default 0.5.":"仮説上の成功の確率です。既定は 0.5 です。",
 "Include Easter Monday in addition to Good Friday through Easter Sunday. Default false.":"Good Friday から Easter Sunday に加えて Easter Monday を含めるかどうかです。既定は false です。",

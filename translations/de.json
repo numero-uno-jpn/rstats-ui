@@ -5462,7 +5462,7 @@
 "The relative tolerance of the root search of the PM and PMM estimators (default 1e-14).":"Die relative Toleranz der Nullstellensuche der Schätzer PM und PMM (Standard 1e-14).",
 "The relative tolerance on the sum of absolute residuals. Default `0.01`.":"Die relative Toleranz für die Summe der absoluten Residuen. Standard `0.01`.",
 "The relative tolerance. Default `2e-8`.":"Die relative Toleranz. Standard `2e-8`.",
-"The residual degrees of freedom.":"Die Residuen-df.",
+"The residual degrees of freedom.":"Die Freiheitsgrade der Residuen.",
 "The residual standard deviation (lmer) or the square root of the dispersion (glmer Gamma, inverse.gaussian,\ngaussian). A negative value is an error (R simulates with it); given for a binomial or poisson fit, R's error.":"Die Residuenstandardabweichung (lmer) bzw. die Quadratwurzel der Dispersion (glmer Gamma, inverse.gaussian, gaussian). Ein negativer Wert ist ein Fehler (R simuliert damit); bei einem binomialen oder Poisson-Fit gibt R einen Fehler aus.",
 "The response rate of the k − 1 inferior arms.":"Die Ansprechrate der k − 1 unterlegenen Arme.",
 "The response vector, with as many elements as the decomposed matrix has rows.":"Der Antwortvektor mit so vielen Elementen, wie die zerlegte Matrix Zeilen hat.",
