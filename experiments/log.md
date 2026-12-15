@@ -283,3 +283,10 @@
 - CHANGELOG の 0.1.0 の見出しは「Unreleased」のまま (npm では 2026-12-15 19:56 UTC に公開済み。触っていない)。
 - 他の 6 言語のサンプルの画面の文と結果の表の語は英語のまま (依頼どおり)。rStats.js の `/locales` には de などの format の辞書があるので、使えば表の語も訳せる。
 - 例の当てはめは読み込み時に 7 回の当てはめをする (手元では数十 ms)。
+
+## 2026-12-16 — 公開中のサンプルの日本語の残り (ユーザーの依頼)
+
+- モデルの比較の `options.names` を英語の固定から sampleText (言語に合わせる) に。NLS の要約の係数の表の列名 (Estimate・Std. Error・t value・
+  z value) を rStats.js の format の辞書の語 (label estimate・stdError、term "t value"・"z value") に。日本語で「推定値 標準誤差 t 値」。
+- 比較の表の 1 行目の NaN (lmerAnova・glmerAnova) と NA (nlsAnova) は rStats.js の /format の表示 (R の print.anova は空欄) → rStats.js 1.45.1 で直す。
+- 試験: typecheck、ブラウザ 61 件、手元の配信で日本語の全ボタン (ページのエラー 0)。サンプルだけの変更なので npm の版は上げない (Pages だけ)。

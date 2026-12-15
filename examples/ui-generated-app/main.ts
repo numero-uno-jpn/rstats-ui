@@ -8,8 +8,16 @@ import { jsonRecordAdapter, numericRecordAdapter } from "./record-adapters.js";
 import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } from "./model-multi-adapter.js";
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
-import { format, toBlocks, type Block } from "@numero-uno-jpn/rstats/format";
+import { format, toBlocks, type Block, type Text } from "@numero-uno-jpn/rstats/format";
 import { SAMPLE_LOCALE_RESOURCES, sampleText, setSampleTranslator, type SampleTextId } from "./sample-texts.js";
+
+/** The columns of a coefficient matrix (R's names) as words of rStats.js's format dictionaries (labels and terms). */
+const COEFFICIENT_COLUMNS: Readonly<Record<string, Text>> = {
+  Estimate: { label: "estimate" },
+  "Std. Error": { label: "stdError" },
+  "t value": { term: "t value" },
+  "z value": { term: "z value" },
+};
 import { formatLocaleFor, showInputErrors, showResult, showRunError } from "./result-view.js";
 import type {
   InvokeUiFunctionResult,
@@ -577,7 +585,7 @@ async function main(): Promise<void> {
     lmerAnovaForm.values = {
       ...lmerAnovaForm.values,
       fits: [fit, interceptFit],
-      "options.names": ["Treatment model", "Intercept-only model"],
+      "options.names": [sampleText("model.treatment", { n: modelNumber }), sampleText("model.intercept", { n: modelNumber })],
     };
     return treatmentResult;
   }
@@ -609,7 +617,7 @@ async function main(): Promise<void> {
     glmerAnovaForm.values = {
       ...glmerAnovaForm.values,
       fits: [reducedFit, fullFit],
-      "options.names": ["Reduced GLMM", "Full GLMM"],
+      "options.names": [sampleText("model.glmerReduced", { n: modelNumber }), sampleText("model.glmerFull", { n: modelNumber })],
     };
     return fullResult;
   }
@@ -685,7 +693,8 @@ async function main(): Promise<void> {
     const coefficients: Block = {
       type: "table",
       title: { label: "coefficients" },
-      columns: summary.coefficients.cols,
+      // R's column names as words of rStats.js's format dictionaries, so the table follows the chosen language
+      columns: summary.coefficients.cols.map((column) => COEFFICIENT_COLUMNS[column] ?? column),
       rowNames: summary.coefficients.rows,
       cells: summary.coefficients.values.map((row) => row.map((value) => format(value))),
     };
