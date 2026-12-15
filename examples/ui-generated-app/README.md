@@ -7,7 +7,7 @@
 - `lmer` / `lmerAnova`: DataFrame adapter で反復測定データを選び、入れ子の2モデルを推定して multi-fit picker から尤度比比較を実行
 - `glmer` / `glmerAnova`: binomial の grouped data で入れ子の GLMM を推定し、multi-fit picker から尤度比比較を実行
 - `nls` / `nlsAnova`: 同じ DataFrame に対する入れ子の非線形モデルを順に登録し、NLS 専用 multi-fit picker から F 検定を実行
-- `emmeans`: `model-registry.ts` の kind registry を通じ、元の lmer fit object を選び、推定周辺平均を計算
+- `emmeans`: `model-registry.ts` の kind registry を通じ、元の lmer fit object を選び、推定周辺平均を計算。registry の `fitClassOf` が選んだ fit を作った関数 (`fitClass`) を返し、メタデータの条件が lmer に当てはまらない option (順序モデル用の `mode` など) を隠す
 - `princomp` / `varimax`: 同じ `matrix-picker` adapter で観測データ行列と矩形の因子負荷量行列を入力
 - `princompPredict`: `model-result-picker` adapter で直前に作成した PCA fit を選び、別の数値行列を渡す
 - `record-input`: `record-adapters.ts` に汎用 JSON record と、数値 map / 文字列ペア map / callback registry / named matrix / time-operation registry の専用 adapter factory を用意
@@ -19,17 +19,18 @@
 リポジトリのルートで実行します。
 
 ```sh
-npm run example:ui
-python -m http.server 8000
+npm ci
+npm run example:build
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-ブラウザーで <http://localhost:8000/examples/ui-generated-app/> を開きます。
+ブラウザーで <http://127.0.0.1:8000/> を開きます。
 
-`npm run example:ui` は UI metadata の生成、rStats.js の build、サンプル bundle の生成を順に行います。出力 bundle は `dist/ui-generated-app.js` に作られます。大きな manifest JSON は bundle に埋め込まず、package data export と同じ `dist/ui-api-metadata.json` をブラウザーから別途読み込みます。
+`npm run example:build` (`scripts/build-example.mjs`) は `main.ts` を esbuild で `site/app.js` にまとめ、`index.html`・`metadata/*.json`・`locales/*.json` とこのサンプルの `locales/catalog.json` を `site/` に写します。rStats.js は bundle に含めず、`index.html` の import map で jsDelivr (`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@<メタデータの版>/dist/<分野>.js`) から読みます。メタデータは `metadata/index.json` で必要な分野のファイルだけを選んで読みます。GitHub Pages には `.github/workflows/pages.yml` が同じ `site/` を公開します。
 
 ## この例が示すこと
 
-1. TypeScript API inventory から UI metadata を生成する。
+1. 生成済みのメタデータ (`metadata/index.json` と分野ごとのファイル) を読み、`combineUiMetadata` でまとめる。
 2. 関数 ID と overload ID から `ResolvedUiDefinition` を取得する。
 3. `renderUiForm` で control 定義からフォームを描画する。
 4. 入力状態をアプリ側で保持する。
@@ -60,7 +61,7 @@ python -m http.server 8000
 
 ## UI localization (i18n)
 
-The sample includes Japanese and English message resources in `locales/catalog.json`. The language selector switches the generated `mean` form between them without rebuilding its input values.
+The sample joins the package's `locales/en.json` and `locales/ja.json` (every control's label, help and choice texts) with its own messages in `locales/catalog.json` (`createUiLocalizationCatalog`). The language selector switches the generated `mean` form between them without rebuilding its input values.
 
 The public UI API exports `createUiTranslator`, `createUiControlMessageId`, `createUiChoiceMessageId`, `validateUiLocalizationCatalog`, `validateUiLocalizationReferences`, and `getUiLocalizationCoverage`. The message ID helpers derive stable IDs from function ID, overload ID, control path, message field, and (for choices) a type-aware API value identity. Pass the translator as the fourth argument to `resolveUiDefinition(manifest, functionId, overloadId, translator)`; the resolved controls then contain localized labels, help, and choice descriptors. `renderUiForm` also accepts the translator for renderer-owned strings such as the select placeholder.
 

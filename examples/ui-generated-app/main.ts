@@ -8,8 +8,17 @@ import { jsonRecordAdapter, numericRecordAdapter } from "./record-adapters.js";
 import { createModelResultMultiPickerAdapter, createModelResultPickerAdapter } from "./model-multi-adapter.js";
 import { createAnalysisMatrixAdapters, matrixInputAdapter } from "./matrix-adapters.js";
 import { emmeans, emmSummary } from "@numero-uno-jpn/rstats/emmeans";
-import type { UiLocalizationCatalog, UiMetadataManifest, UiWidgetAdapter, UiTranslator } from "@numero-uno-jpn/rstats-ui";
+import type {
+  UiLocaleResource,
+  UiLocalizationCatalog,
+  UiMetadataIndex,
+  UiMetadataManifest,
+  UiWidgetAdapter,
+  UiTranslator,
+} from "@numero-uno-jpn/rstats-ui";
 import {
+  combineUiMetadata,
+  createUiLocalizationCatalog,
   createUiTranslator,
   invokeUiFunction,
   renderUiForm,
@@ -167,13 +176,37 @@ function jsonArrayInputAdapter(): UiWidgetAdapter {
   };
 }
 
+async function fetchJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load " + url + " (" + response.status + ").");
+  return await response.json() as T;
+}
+
+/** The metadata of the named functions: metadata/index.json says which area file describes each; only those are loaded. */
+async function loadMetadata(names: readonly string[]): Promise<UiMetadataManifest> {
+  const index = await fetchJson<UiMetadataIndex>("./metadata/index.json");
+  const files = new Set<string>();
+  for (const name of names) {
+    const entry = index.functions.find((item) => item.name === name);
+    if (!entry) throw new Error("metadata/index.json has no function " + name);
+    files.add(entry.file);
+  }
+  const parts = await Promise.all([...files].map((file) => fetchJson<UiMetadataManifest>("./metadata/" + file)));
+  return combineUiMetadata(...parts);
+}
+
 async function main(): Promise<void> {
-  const response = await fetch("../../dist/ui-api-metadata.json");
-  if (!response.ok) throw new Error("Could not load the generated UI metadata.");
-  const metadata = await response.json() as UiMetadataManifest;
-  const localeResponse = await fetch("./locales/catalog.json");
-  if (!localeResponse.ok) throw new Error("Could not load sample locale catalog.");
-  const localizationCatalog = await localeResponse.json() as UiLocalizationCatalog;
+  const metadata = await loadMetadata([
+    "mean", "tTest", "lmer", "lmerAnova", "glmer", "glmerAnova", "emmeans", "nls", "nlsAnova", "nlsSummary",
+    "princomp", "princompPredict", "varimax",
+  ]);
+  // the package's locale resources (labels, help and choices of every control) and the sample's own messages
+  const [englishMessages, japaneseMessages, sampleCatalog] = await Promise.all([
+    fetchJson<UiLocaleResource>("./locales/en.json"),
+    fetchJson<UiLocaleResource>("./locales/ja.json"),
+    fetchJson<UiLocalizationCatalog>("./locales/catalog.json"),
+  ]);
+  const localizationCatalog = createUiLocalizationCatalog(englishMessages, japaneseMessages, ...sampleCatalog.resources);
   const meanMetadata = metadata.functions.find((item) => item.name === "mean");
   if (!meanMetadata) throw new Error("The generated UI manifest does not contain mean.");
   const firstOverload = meanMetadata.overloads[0];
@@ -455,9 +488,16 @@ async function main(): Promise<void> {
     mixedSettings.replaceChildren(form);
   }
 
+  // The conditions of the metadata hide the options that do not apply to the selected fit (emmeans' ordinal mode for an
+  // lmer fit): the registry knows which rStats.js function produced it.
+  const emmeansContext = (): { fitClass?: string } => {
+    const fitClass = mixedModels.fitClassOf(emmeansValues.object) ?? glmerModels.fitClassOf(emmeansValues.object);
+    return fitClass ? { fitClass } : {};
+  };
   function renderEmmeans(): void {
     const form = renderUiForm(emmeansDefinition, {
       values: emmeansValues,
+      context: emmeansContext(),
       adapters: emmeansAdapters,
       onChange: (path, value) => {
         emmeansValues = { ...emmeansValues, [path]: value };
@@ -721,7 +761,7 @@ async function main(): Promise<void> {
 
   runEmmeansButton.addEventListener("click", () => {
     try {
-      const result = invokeUiFunction(emmeans, emmeansDefinition, emmeansValues);
+      const result = invokeUiFunction(emmeans, emmeansDefinition, emmeansValues, emmeansContext());
       if (!result.ok) {
         emmeansResultOutput.textContent = result.errors
           .map((error) => error.path + ": " + error.message)

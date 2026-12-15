@@ -76,6 +76,11 @@ export interface AppModelResult {
 export interface ModelResultRegistry {
   register(result: AppModelResult): void;
   list(allowedKinds?: readonly AppModelResultKind[]): readonly AppModelResult[];
+  /**
+   * The kind of a registered fitted object: the name of the rStats.js function that produced it, which is the
+   * `fitClass` of the metadata's conditions (undefined for an object the registry does not hold).
+   */
+  fitClassOf(value: unknown): AppModelResultKind | undefined;
 }
 
 /** Map exact public TypeScript result types to app-owned registry kinds. */
@@ -184,6 +189,9 @@ export function createModelResultRegistry(): ModelResultRegistry {
       return allowedKinds
         ? entries.filter((entry) => allowedKinds.includes(entry.kind))
         : entries.slice();
+    },
+    fitClassOf(value) {
+      return entries.find((entry) => entry.value === value)?.kind;
     },
   };
 }

@@ -1,0 +1,16 @@
+{
+  // Type checking of the sample app (npm run typecheck); the app is bundled by scripts/build-example.mjs
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@numero-uno-jpn/rstats-ui": ["../../src/index.ts"]
+    }
+  },
+  "include": ["*.ts"]
+}
