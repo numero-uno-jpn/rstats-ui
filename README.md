@@ -1,0 +1,88 @@
+# rstats-ui
+
+Framework-neutral helpers that generate settings forms for the statistical functions of
+[rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`, a TypeScript statistics library
+whose results match R).
+
+**0.1.0 is experimental.** The API and the metadata format may change between 0.x versions.
+
+[日本語](README.ja.md) · [Guide](docs/guide.md) · [Sample app](https://numero-uno-jpn.github.io/rstats-ui/)
+
+## What it does
+
+- **Metadata for every public function** of rStats.js 1.45.0 (923 functions, 1036 overloads): one entry per argument
+  and option with its widget, label, help, default, choices, value range, and the condition under which it applies
+  (`visibleWhen`, including the class of the fitted model). Generated from rStats.js's TypeScript declarations and its
+  machine-readable specification (rStats-CS); split by area (`metadata/<area>.json`, about 3 MB in all).
+- **English and Japanese texts** (`locales/en.json`, `locales/ja.json`) under stable message IDs.
+- **A small runtime**: resolve a function's form, render it in the DOM (or with your own components), turn the form
+  values into the function's arguments (checking required values, choices, verified ranges and the TypeScript shapes)
+  and back (`argumentsToFormValues`, to edit an existing call). A value equal to a documented default is not passed,
+  so the call is the one a person would write.
+
+The functions are rStats.js's; this package does no statistics.
+
+## Install
+
+```sh
+npm install @numero-uno-jpn/rstats @numero-uno-jpn/rstats-ui
+```
+
+ESM only, Node.js 22 or later, or any current browser. `@numero-uno-jpn/rstats` is a peer dependency: use the version
+the metadata describes (`metadata/index.json`, `rstats.version`: 1.45.0).
+
+## Example
+
+```ts
+import { emmeans } from "@numero-uno-jpn/rstats/emmeans";
+import { lmer } from "@numero-uno-jpn/rstats/mixed";
+import metadata from "@numero-uno-jpn/rstats-ui/metadata/emmeans.json" with { type: "json" };
+import { invokeUiFunction, renderUiForm, resolveUiDefinition } from "@numero-uno-jpn/rstats-ui";
+
+const fit = lmer("y ~ treatment + (1 | subject)", data);
+const definition = resolveUiDefinition(metadata, "emmeans", "sig-01");
+let values = { ...definition.initialValues, object: fit, specs: ["treatment"] };
+const context = { fitClass: "lmer" }; // which function made the fit: hides the options for other models
+
+function render() {
+  host.replaceChildren(renderUiForm(definition, {
+    values,
+    context,
+    onChange: (path, value) => { values = { ...values, [path]: value }; render(); },
+  }));
+}
+render();
+
+const result = invokeUiFunction(emmeans, definition, values, context);
+if (result.ok) console.log(result.value);
+else console.log(result.errors);
+```
+
+Fitted models, data frames, matrices and records need an adapter from the application (a picker of its own objects);
+the [guide](docs/guide.md) shows how, lists the controls that need one, and covers conditions, value ranges and
+language switching.
+
+## Sample app
+
+`examples/ui-generated-app/` builds forms for mean, tTest, lmer, glmer, emmeans, nls, princomp and varimax, with
+adapters for data frames, matrices, records and fitted models. It loads rStats.js from jsDelivr.
+
+```sh
+npm ci
+npm run example:build   # site/
+npx playwright install chromium && npm run test:browser
+```
+
+## Development
+
+```sh
+npm run typecheck
+npm test                # unit tests, metadata checks, and the round trip over every recorded rStats.js call
+npm run test:browser    # the sample app in Chromium
+npm run metadata:gaps   # what the metadata still lacks
+node scripts/build-metadata.mjs --rstats ../rStats.js --ref <ref> --calls   # remake metadata/, locales/ and the fixture
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,35 @@
+# Type checking, the unit tests (Node 24 and 22), the browser test of the sample app (Chromium) and the package's
+# contents. Runs on pushes to main and on pull requests only; a newer push to the same ref cancels the run in progress.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # the oldest supported Node (engines >=22), with the same installed packages
+      - name: Tests on Node 22
+        run: npx --yes node@22 node_modules/vitest/vitest.mjs run
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Package contents
+        run: npm pack --dry-run

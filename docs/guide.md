@@ -1,0 +1,348 @@
+# Generating settings forms for rStats.js
+
+`@numero-uno-jpn/rstats-ui` (0.1.0, experimental) builds the settings form of a statistical function of
+[rStats.js](https://github.com/numero-uno-jpn/rStats.js) from generated metadata, turns the form's values into the
+function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
+drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
+
+The metadata describes one rStats.js release (1.45.0 for this package version); see [Versions](#versions).
+
+## 1. Install and load
+
+```sh
+npm install @numero-uno-jpn/rstats @numero-uno-jpn/rstats-ui
+```
+
+The metadata is split by area: `metadata/index.json` lists every function with the file that describes it
+(`metadata/emmeans.json`, `metadata/mixed.json`, ...; 17 files, about 3 MB in all, `tests` the largest at about 1 MB).
+Load only the areas you need and join them with `combineUiMetadata`.
+
+```ts
+import { emmeans } from "@numero-uno-jpn/rstats/emmeans";
+import { lmer } from "@numero-uno-jpn/rstats/mixed";
+import emmeansMetadata from "@numero-uno-jpn/rstats-ui/metadata/emmeans.json" with { type: "json" };
+import mixedMetadata from "@numero-uno-jpn/rstats-ui/metadata/mixed.json" with { type: "json" };
+import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction } from "@numero-uno-jpn/rstats-ui";
+
+const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
+```
+
+In a browser without a bundler, fetch the same files (for example from
+`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.0/metadata/index.json`); the sample app does this.
+
+## 2. Functions and overloads
+
+```ts
+import { listUiFunctions } from "@numero-uno-jpn/rstats-ui";
+
+const tests = listUiFunctions(metadata, "tests", "analysis");       // by area and role
+const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // a function name (or ID) and an overload ID
+```
+
+- `uiRole` is `analysis`, `support` (data input, plots) or `developer` (linear algebra, numerics, formatting); choose
+  what your users see.
+- A function with several TypeScript overloads has one entry per overload (`sig-01`, `sig-02`, ...), each with its own
+  controls; `signature` shows the declaration. `resolveUiDefinition` needs the overload ID when there are several.
+- A definition has `controls` (one per argument and option field: `path`, `widget`, `label`, `help`, `required`,
+  `defaultValue`, `choices`, `acceptedValues`, `visibleWhen`, `min`/`max`/`integer`, `requiresAdapter`) and
+  `initialValues` (the documented defaults, for the form to show).
+
+## 3. From form values to arguments, and back
+
+```ts
+const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
+if (built.ok) emmeans(...built.args);
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "shape", message }]
+
+const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // build and call
+```
+
+- Values are keyed by control path; options can be a nested object (`{ options: { adjust: "tukey" } }`) or flat keys
+  (`{ "options.adjust": "tukey" }`).
+- **A value equal to the documented default of an optional control is not passed** (the form still shows it). The
+  function then uses its own default, so a default that does not apply to the call (emmeans' ordinal `mode` for a linear
+  mixed model) never reaches the function, and the arguments are as short as a hand-written call. An options object
+  left empty is left out.
+- Hidden controls (see [Conditions](#5-conditions-visiblewhen)) are not passed.
+- `argumentsToFormValues(definition, args)` is the inverse: the form values of an existing call (each argument under its
+  parameter name, over the defaults), for a form that edits a call.
+
+```ts
+const values = argumentsToFormValues(definition, [fit, ["treatment"], { adjust: "tukey" }]);
+```
+
+The round-trip test of this package runs this for every function with a recorded call (815 of the 923, 1230 calls):
+arguments -> form values -> arguments equal the original (without defaults), and the result equals the direct call's.
+
+## 4. The DOM renderer
+
+```ts
+let values = { ...definition.initialValues };
+function render() {
+  host.replaceChildren(renderUiForm(definition, {
+    values,
+    adapters,                 // widget name -> your component (section 6)
+    translator,               // section 7
+    context: { fitClass },    // section 5
+    onChange(path, value) { values = { ...values, [path]: value }; render(); },
+  }));
+}
+```
+
+The renderer keeps no state: the application keeps `values` and renders again on `onChange`. It draws numbers, text,
+check boxes, selects (with each choice's help) and JSON text areas for arrays and objects; a `union-input` takes JSON
+or, when the text is not JSON, a string. Required inputs get `required` / `aria-required`; hidden controls are
+disabled. Number inputs get `min`, `max` and `step` from the value ranges. Always pass the values through
+`buildFunctionArguments` or `invokeUiFunction` before calling.
+
+## 5. Conditions (`visibleWhen`)
+
+About 450 controls carry a condition from the rStats.js contracts: when an option applies. The condition language is a
+small DSL (no JavaScript): comparisons, `and` / `or` / `not`, parentheses, `exists(path)`, `length(path)` and the
+predicates `isFinite`, `allFinite`, `allNonNegativeFinite`, `isInteger`, `allInteger`. Identifiers are control paths and
+`fitClass`. A value that is not given counts as its default, and `undefined` equals `null` (`y != null` asks whether `y`
+is given).
+
+`fitClass` is the name of the rStats.js function that produced the fitted model given to the function (`"lmer"`,
+`"clm"`, `"glm"`, ...). The form cannot know it from the object, so the application supplies it, usually from its
+model-result adapter (section 6). Without a `fitClass`, a condition that uses it does not hide the control.
+
+```ts
+getVisibleUiControls(definition, values, { fitClass: "lmer" }); // emmeans: lmerDf shown, mode and rescale hidden
+```
+
+`visibleWhenSource` says who wrote the condition: `verified` (checked by running the library), `llm` (written by a
+language model and not refuted) or `contract-control`.
+
+## 6. Adapters
+
+Data frames, matrices, fitted models and records belong to the application's data model, so rstats-ui does not choose
+how they are picked. `requiresAdapter: true` marks such controls; pass an adapter for the widget name:
+
+```ts
+const adapters: Record<string, UiWidgetAdapter> = {
+  "data-frame-picker": ({ document, control, value, disabled, onChange }) => {
+    const select = document.createElement("select");
+    select.disabled = disabled;
+    for (const dataset of datasets) {
+      const option = new Option(dataset.label, dataset.id, false, dataset.data === value);
+      select.append(option);
+    }
+    // the value is the data frame itself, not the UI's ID
+    select.addEventListener("change", () => onChange(datasets.find((d) => d.id === select.value)?.data));
+    return select;
+  },
+};
+```
+
+An adapter returns an element and calls `onChange` with the value the function takes (the original object, never a
+JSON copy: a fitted model keeps its state). Without an adapter the renderer shows a disabled placeholder.
+
+**Model-result adapters and `fitClass`.** Keep the fits your application made in a registry that remembers which
+function made each (the sample's `examples/ui-generated-app/model-registry.ts`), list the kinds a consumer accepts, and
+give the selected fit's kind as `fitClass`:
+
+```ts
+models.register({ id: "fit-1", label: "Treatment model", kind: "lmer", value: fit });
+const fitClass = models.fitClassOf(values.object); // "lmer"
+renderUiForm(definition, { values, adapters, context: { fitClass }, onChange });
+invokeUiFunction(emmeans, definition, values, { fitClass });
+```
+
+The controls that need an adapter (analysis and support functions; `npm run metadata:gaps -- --markdown`
+regenerates this list):
+
+<!-- adapter-list:start -->
+| widget | controls | functions |
+|---|---:|---:|
+| `model-result-picker` | 222 | 196 |
+| `data-frame-picker` | 91 | 83 |
+| `record-input` | 59 | 35 |
+| `matrix-picker` | 11 | 10 |
+| `data-vector-or-matrix-input` | 8 | 2 |
+| `vector-or-matrix-picker` | 7 | 7 |
+| `vector-or-column` | 4 | 1 |
+| `data-frame-input` | 3 | 3 |
+| `numeric-vector-or-matrix-input` | 2 | 1 |
+| `select-or-object` | 2 | 1 |
+| `contingency-table-input` | 1 | 1 |
+| `factor-vector-input` | 1 | 1 |
+| `number-or-count-pair-input` | 1 | 1 |
+| `numeric-vector-or-cdf-input` | 1 | 1 |
+| `numeric-vector-or-options-input` | 1 | 1 |
+| `select-or-number-input` | 1 | 1 |
+
+<details><summary><code>model-result-picker</code> (196)</summary>
+
+`Anova`, `acfPlotData`, `alias`, `anova`, `aovSummary`, `arimaorder`, `asFactor`, `auc`, `balTab`, `baujat`, `betaregConfint`, `betaregPredict`, `betaregResiduals`, `betaregSummary`, `biplotData`, `blandAltmanPlotData`, `bootMerGlmer`, `bootMerLmer`, `btAbilities`, `caCoord`, `caSummary`, `ciAuc`, `ciCoords`, `clmAnova`, `clmConfint`, `clmNominalTest`, `clmPredict`, `clmScaleTest`, `clmSummary`, `clmVcov`, `clmmPredict`, `clmmSummary`, `clmmVcov`, `confint`, `confintGlmer`, `confintLmer`, `confintRma`, `confintRmaMv`, `contrast`, `coords`, `covRoc`, `coxZph`, `coxmePredict`, `coxphForestData`, `coxphResiduals`, `cumincPlotData`, `cusumPlotData`, `cutree`, `decompDesign`, `dendrogramData`, `dummyCoef`, `emmConfint`, `emmPlotData`, `emmSummary`, `emmTest`, `emmeans`, `emmipData`, `emtrends`, `ewmaPlotData`, `forecastEts`, `forecastFromArima`, `forecastPlotData`, `forecastStlm`, `free1wayConfint`, `free1waySummary`, `geeAnova`, `geePredict`, `geeQIC`, `geeSummary`, `geeVcov`, `glmConfint`, `glmCooksDistance`, `glmCovratio`, `glmDfbeta`, `glmDfbetas`, `glmDffits`, `glmHatvalues`, `glmInfluence`, `glmInfluenceMeasures`, `glmPredict`, `glmResiduals`, `glmRstandard`, `glmRstudent`, `glmSummary`, `glmerAnova`, `glmerPredict`, `glmerSummary`, `glmnetCoef`, `glmnetPredict`, `hclust`, `jointTests`, `kenwardRoger`, `labbePlotData`, `ldaPredict`, `lmCooksDistance`, `lmCovratio`, `lmDfbeta`, `lmDfbetas`, `lmDffits`, `lmDiagnosticsData`, `lmHatvalues`, `lmInfluence`, `lmInfluenceMeasures`, `lmRstandard`, `lmRstudent`, `lmerAnova`, `lmerContest`, `lmerPredict`, `lmerSummary`, `loglmResiduals`, `manovaSummary`, `matchWeights`, `metaSubgroup`, `metabias`, `metacum`, `metainf`, `metareg`, `mleConfint`, `mleProfile`, `mleSummary`, `multinomConfint`, `multinomPredict`, `multinomSummary`, `multinomVcov`, `naResid`, `naiveBayesPredict`, `netcomb`, `netgraphData`, `netleague`, `netmeasures`, `netrank`, `netsplit`, `nlsConfint`, `nlsPredict`, `nlsSummary`, `nlsVcov`, `ocCurves`, `pairs`, `polrConfint`, `polrPredict`, `polrSummary`, `polrVcov`, `powerRocTest`, `pprPredict`, `predict`, `predictAr`, `predictArima`, `predictBasis`, `predictCrr`, `predictHoltWinters`, `predictLoess`, `predictRma`, `predictRmaMv`, `predictSmoothSpline`, `predictionBandData`, `princompPredict`, `princompSummary`, `processCapability`, `profileRmaMv`, `proj`, `qccPlotData`, `refGrid`, `regrid`, `remainder`, `rlmSummary`, `rlmVcov`, `rocPlotData`, `rocTest`, `rqAnova`, `rqPredict`, `rqPredictInterval`, `rqSummary`, `seasadj`, `seasonalComponent`, `silhouette`, `simulateGlmer`, `simulateLmer`, `smoothRoc`, `survPlotData`, `survTableData`, `survfit`, `survfitCoxph`, `survregPredict`, `survregResiduals`, `thetaMd`, `thetaMl`, `thetaMm`, `timepoints`, `tobitSummary`, `trendcycle`, `trimWeights`, `trimfill`, `tsSmooth`, `varRoc`, `weightSummary`, `worstErrors`
+
+</details>
+
+<details><summary><code>data-frame-picker</code> (83)</summary>
+
+`add1`, `aggregate`, `ansariTest`, `aov`, `aovEz`, `balTab`, `bartlettTest`, `betareg`, `betaregPredict`, `btm`, `clm`, `clmPredict`, `clmm`, `clmmPredict`, `coxme`, `coxph`, `drop1`, `dummyCoef`, `flignerTest`, `friedmanTest`, `geePredict`, `geeglm`, `getInitial`, `glm`, `glmNb`, `glmer`, `glmerPredict`, `johnsonNeyman`, `kruskalTest`, `lda`, `lm`, `lmer`, `lmerPredict`, `loess`, `manova`, `mauchlyTest`, `mediate`, `merge`, `modelMatrix`, `modelTables`, `moderatedMediation`, `moodTest`, `multinom`, `multinomPredict`, `naiveBayes`, `nls`, `nlsPredict`, `onewayTest`, `pageTest`, `pivotLonger`, `pivotWider`, `polr`, `polrPredict`, `ppr`, `quadeTest`, `replications`, `rlm`, `rma`, `rmaGlmm`, `rmaMv`, `roc`, `rq`, `rqPredict`, `rqPredictInterval`, `simSlopes`, `simulateGlmer`, `simulateLmer`, `split`, `step`, `stepAIC`, `subset`, `survSplit`, `survfit`, `survreg`, `survregPredict`, `tTest`, `tmerge`, `tmergeCounts`, `toRows`, `tobit`, `varTest`, `weightit`, `xtabs`
+
+</details>
+
+<details><summary><code>record-input</code> (35)</summary>
+
+`aggregate`, `aov`, `balTab`, `betareg`, `btm`, `clm`, `clmm`, `coxme`, `coxph`, `distSummary`, `dummyCoef`, `emmeans`, `emmipData`, `emtrends`, `glmNb`, `glmer`, `jointTests`, `lm`, `lmer`, `loglm`, `mediate`, `modelMatrix`, `multinom`, `naiveBayes`, `nls`, `ordinalProbData`, `pivotLonger`, `polr`, `refGrid`, `rmaMv`, `rq`, `survreg`, `tmerge`, `tobit`, `xtabs`
+
+</details>
+
+<details><summary><code>matrix-picker</code> (10)</summary>
+
+`cov2cor`, `covWt`, `glm`, `mahalanobis`, `mauchlyTest`, `mvrnorm`, `princomp`, `promax`, `rWishart`, `varimax`
+
+</details>
+
+<details><summary><code>data-vector-or-matrix-input</code> (2)</summary>
+
+`cor`, `cov`
+
+</details>
+
+<details><summary><code>vector-or-matrix-picker</code> (7)</summary>
+
+`glm`, `glmNb`, `lm`, `mahalanobis`, `predictionBandData`, `princompPredict`, `svyglm`
+
+</details>
+
+<details><summary><code>vector-or-column</code> (1)</summary>
+
+`glm`
+
+</details>
+
+<details><summary><code>data-frame-input</code> (3)</summary>
+
+`corTest`, `ksTest`, `wilcoxTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-matrix-input</code> (1)</summary>
+
+`chisqTest`
+
+</details>
+
+<details><summary><code>select-or-object</code> (1)</summary>
+
+`glm`
+
+</details>
+
+<details><summary><code>contingency-table-input</code> (1)</summary>
+
+`fisherTest`
+
+</details>
+
+<details><summary><code>factor-vector-input</code> (1)</summary>
+
+`chisqTest`
+
+</details>
+
+<details><summary><code>number-or-count-pair-input</code> (1)</summary>
+
+`binomTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-cdf-input</code> (1)</summary>
+
+`ksTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-options-input</code> (1)</summary>
+
+`wilcoxTest`
+
+</details>
+
+<details><summary><code>select-or-number-input</code> (1)</summary>
+
+`meanAD`
+
+</details>
+<!-- adapter-list:end -->
+
+## 7. Languages
+
+`locales/en.json` and `locales/ja.json` hold the label, help and choice texts of every control, keyed by stable message
+IDs (`createUiControlMessageId(functionId, overloadId, path, field)`, `createUiChoiceMessageId(...)`). Join them (and
+your own messages) into a catalog, make a translator, and resolve the definition with it; to switch the language,
+resolve again with another translator and render.
+
+```ts
+import en from "@numero-uno-jpn/rstats-ui/locales/en.json" with { type: "json" };
+import ja from "@numero-uno-jpn/rstats-ui/locales/ja.json" with { type: "json" };
+
+const catalog = createUiLocalizationCatalog(en, ja, myMessages);
+let translator = createUiTranslator(catalog, "ja");              // falls back to "en"
+let definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
+
+select.addEventListener("change", () => {
+  translator = createUiTranslator(catalog, select.value);
+  definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
+  render();
+});
+```
+
+Every control of the analysis and support functions has an English and a Japanese label. Help texts: 149 controls have
+none (no TSDoc in rStats.js), and 306 helps have no Japanese yet (they fall back to English). A later resource of the
+same locale overrides an earlier one, so an application can replace any text. The renderer's own texts
+(`UI_RENDERER_MESSAGES`, such as the select placeholder) are in the same files.
+
+## 8. Value ranges
+
+The contracts' constraints become `min`, `max`, `exclusiveMin`, `exclusiveMax` and `integer` (for an array: of each
+element), with `constraintSource`. Ranges that were `verified` (invalid values throw in the library, valid ones do not)
+are checked by `buildFunctionArguments` (error code `range`); ranges written by a language model (`llm`) are only shown
+as hints (input `min`/`max`).
+
+## 9. Other frameworks
+
+Render `definition.controls` yourself: `path` as the state key, `widget` to choose a component, `getVisibleUiControls`
+and `isUiControlEnabled` for conditions, `localizeUiControl` (done by `resolveUiDefinition` with a translator) for
+texts, and `buildFunctionArguments` / `invokeUiFunction` to call.
+
+## 10. The sample's adapters
+
+`examples/ui-generated-app/` (published on GitHub Pages) has adapters an application can start from:
+
+- `matrix-adapters.ts`: a JSON numeric matrix editor (`matrixInputAdapter`) that rejects empty, ragged, non-numeric
+  and non-finite input, and `createAnalysisMatrixAdapters(functionName, matrices)` that binds it to the matrix controls
+  of one function (cov2cor, covWt, glm, mahalanobis, mauchlyTest, mvrnorm, promax, rWishart, princomp, varimax); a
+  vector-or-matrix picker keeps a `number[]` or a `number[][]` as given.
+- `model-registry.ts`: the fitted-model registry (`register`, `list(kinds)`, `fitClassOf`) with the kinds each
+  consumer accepts (emmeans: lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph, coxme, emmprep and grids;
+  emtrends takes fitted models only).
+- `model-multi-adapter.ts`: single and multiple fitted-model pickers (lmerAnova, glmerAnova and nlsAnova need two or
+  more fits).
+- `record-adapters.ts`: record editors for records of a known shape (`numericRecordAdapter` for `nls.options.start`,
+  `distSummary.params`, `mediate.options.covariates`; `namedMatrixRecordAdapter` for `rmaMv.options.R`; registries of
+  callbacks and operations for `pivotLonger` and `tmerge`, whose values cannot be JSON).
+
+These adapters check the form of the input only; the statistical conditions (a covariance matrix being positive
+definite ...) stay with the rStats.js functions.
+
+## Versions
+
+- The metadata of a release of this package describes one rStats.js release; `metadata/index.json` records it
+  (`rstats.version`, the tag, the commit the metadata was made from, and `srcEqualsTag`: the library code of that commit
+  is the tag's). Use the rStats.js version it names.
+- `scripts/build-metadata.mjs --rstats <rStats.js repository> --ref <ref>` remakes the metadata, the locale files and
+  (with `--calls`) the round-trip fixture from a commit of rStats.js whose `src` equals the release tag (it refuses
+  otherwise).
+- 0.x is experimental: fields may change between minor versions.
+
+## Limits
+
+- The metadata describes the TypeScript API and the contracts' labels, conditions and ranges; it does not prove that
+  an input is statistically meaningful. The functions check their inputs themselves.
+- Conditions and ranges marked `llm` were written by a language model and checked where a base call made it possible;
+  treat them as hints.
+- Hiding a control never changes a function: it only leaves the value out of the call.

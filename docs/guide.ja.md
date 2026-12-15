@@ -1,0 +1,288 @@
+# rStats.js の設定画面を生成する
+
+`@numero-uno-jpn/rstats-ui` (0.1.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
+
+メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.45.0)。[版](#版) を見てください。
+
+## 1. 入れ方と読み込み
+
+```sh
+npm install @numero-uno-jpn/rstats @numero-uno-jpn/rstats-ui
+```
+
+メタデータは分野ごとのファイルに分かれています。`metadata/index.json` に全関数と、それを記述するファイルの名前があります (`metadata/emmeans.json`、`metadata/mixed.json` など 17 ファイル、合計約 3 MB、最大は `tests` の約 1 MB)。必要な分野だけを読み、`combineUiMetadata` でまとめます。
+
+```ts
+import { emmeans } from "@numero-uno-jpn/rstats/emmeans";
+import emmeansMetadata from "@numero-uno-jpn/rstats-ui/metadata/emmeans.json" with { type: "json" };
+import mixedMetadata from "@numero-uno-jpn/rstats-ui/metadata/mixed.json" with { type: "json" };
+import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction } from "@numero-uno-jpn/rstats-ui";
+
+const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
+```
+
+bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.0/metadata/index.json`)。サンプルアプリはこの方法です。
+
+## 2. 関数と overload
+
+```ts
+import { listUiFunctions } from "@numero-uno-jpn/rstats-ui";
+
+const tests = listUiFunctions(metadata, "tests", "analysis");          // 分野と役割で絞る
+const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // 関数名 (または ID) と overload ID
+```
+
+- `uiRole` は `analysis` (分析)、`support` (データの読み込み・描画用のデータ)、`developer` (線形代数・数値計算・整形) のどれかです。利用者に見せる関数はアプリが選びます。
+- TypeScript の overload が複数ある関数は、overload ごとに項目があります (`sig-01`、`sig-02` …)。入力欄も overload ごとです。`signature` で宣言を確かめられます。複数あるときは `resolveUiDefinition` に overload ID が要ります。
+- 定義には `controls` (引数と options の欄ごとに `path`・`widget`・`label`・`help`・`required`・`defaultValue`・`choices`・`acceptedValues`・`visibleWhen`・`min`/`max`/`integer`・`requiresAdapter`) と、`initialValues` (文書の既定値。フォームの初期表示用) があります。
+
+## 3. フォームの値から引数へ、引数からフォームの値へ
+
+```ts
+const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
+if (built.ok) emmeans(...built.args);
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "shape", message }]
+
+const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // 組み立てて呼ぶ
+```
+
+- 値の鍵は欄の path です。options は入れ子の object (`{ options: { adjust: "tukey" } }`) でも、ドット区切りの鍵 (`{ "options.adjust": "tukey" }`) でもかまいません。
+- **省略できる欄の値が文書の既定値と同じ (`Object.is`) なら、関数に渡しません** (フォームには表示します)。関数は自分の既定値を使うので、その呼び出しに当てはまらない既定値 (線形混合モデルに対する emmeans の順序モデル用 `mode`) が関数に届くことはありません。引数も手で書いた呼び出しと同じ短さになります。空になった options の object も渡しません。
+- 表示されない欄 ([5 節](#5-出す条件-visiblewhen)) の値も渡しません。
+- `argumentsToFormValues(definition, args)` は逆向きです。既存の呼び出しを編集するフォームのために、引数をフォームの値に直します (各引数を引数名の下に置き、既定値の上に重ねる)。
+
+```ts
+const values = argumentsToFormValues(definition, [fit, ["treatment"], { adjust: "tukey" }]);
+```
+
+このパッケージの往復の試験は、呼び出しの記録がある全関数 (923 のうち 815、1230 の呼び出し) でこれを確かめます。引数 → フォームの値 → 引数が元と同じ (既定値を除く) で、結果も直接の呼び出しと同じです。
+
+## 4. DOM レンダラー
+
+```ts
+let values = { ...definition.initialValues };
+function render() {
+  host.replaceChildren(renderUiForm(definition, {
+    values,
+    adapters,                 // widget の名前 → アプリの部品 (6 節)
+    translator,               // 7 節
+    context: { fitClass },    // 5 節
+    onChange(path, value) { values = { ...values, [path]: value }; render(); },
+  }));
+}
+```
+
+レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
+
+## 5. 出す条件 (`visibleWhen`)
+
+約 450 の欄に、rStats.js の仕様 (契約) から写した「その option が当てはまる条件」があります。条件は小さな DSL で、JavaScript は実行しません。比較、`and` / `or` / `not`、括弧、`exists(path)`、`length(path)`、述語 `isFinite`・`allFinite`・`allNonNegativeFinite`・`isInteger`・`allInteger` が使えます。識別子は欄の path と `fitClass` です。値がない欄は既定値として評価し、`undefined` は `null` と等しいとします (`y != null` は「y が与えられているか」)。
+
+`fitClass` は、関数に渡す当てはめ結果を作った rStats.js の関数の名前です (`"lmer"`、`"clm"`、`"glm"` など)。フォームは object から判断できないので、アプリが渡します。ふつうはアプリのモデル選択の部品 (6 節) が知っています。`fitClass` がないとき、それを使う条件は欄を隠しません。
+
+```ts
+getVisibleUiControls(definition, values, { fitClass: "lmer" }); // emmeans: lmerDf を出し、mode と rescale を隠す
+```
+
+`visibleWhenSource` は条件を書いたものを示します。`verified` (ライブラリを実行して確かめた)、`llm` (言語モデルが書き、反証されていない)、`contract-control` (仕様の入力欄の条件) です。
+
+## 6. アダプター (アプリの部品)
+
+データフレーム、行列、当てはめ結果、record はアプリのデータの持ち方に依存するので、rstats-ui は選び方を決めません。そのような欄には `requiresAdapter: true` があります。widget の名前ごとにアダプターを渡します。
+
+```ts
+const adapters: Record<string, UiWidgetAdapter> = {
+  "data-frame-picker": ({ document, control, value, disabled, onChange }) => {
+    const select = document.createElement("select");
+    select.disabled = disabled;
+    for (const dataset of datasets) {
+      select.append(new Option(dataset.label, dataset.id, false, dataset.data === value));
+    }
+    // 値は UI の ID ではなくデータフレームそのもの
+    select.addEventListener("change", () => onChange(datasets.find((d) => d.id === select.value)?.data));
+    return select;
+  },
+};
+```
+
+アダプターは要素を返し、関数が受け取る値で `onChange` を呼びます (元の object のまま。JSON の写しにしないこと。当てはめ結果は内部の状態を持ちます)。アダプターがない欄は、無効な入力欄と案内を表示します。
+
+**当てはめ結果のアダプターと `fitClass`:** アプリが作った当てはめ結果を、どの関数が作ったかを覚える登録簿に置きます (サンプルの `examples/ui-generated-app/model-registry.ts`)。その関数が受け取る種類だけを候補に出し、選ばれた結果の種類を `fitClass` として渡します。
+
+```ts
+models.register({ id: "fit-1", label: "処置のモデル", kind: "lmer", value: fit });
+const fitClass = models.fitClassOf(values.object); // "lmer"
+renderUiForm(definition, { values, adapters, context: { fitClass }, onChange });
+invokeUiFunction(emmeans, definition, values, { fitClass });
+```
+
+アダプターが要る欄の一覧 (分析と補助の役割の関数。`npm run metadata:gaps -- --markdown` で作り直せます):
+
+<!-- adapter-list:start -->
+| widget | controls | functions |
+|---|---:|---:|
+| `model-result-picker` | 222 | 196 |
+| `data-frame-picker` | 91 | 83 |
+| `record-input` | 59 | 35 |
+| `matrix-picker` | 11 | 10 |
+| `data-vector-or-matrix-input` | 8 | 2 |
+| `vector-or-matrix-picker` | 7 | 7 |
+| `vector-or-column` | 4 | 1 |
+| `data-frame-input` | 3 | 3 |
+| `numeric-vector-or-matrix-input` | 2 | 1 |
+| `select-or-object` | 2 | 1 |
+| `contingency-table-input` | 1 | 1 |
+| `factor-vector-input` | 1 | 1 |
+| `number-or-count-pair-input` | 1 | 1 |
+| `numeric-vector-or-cdf-input` | 1 | 1 |
+| `numeric-vector-or-options-input` | 1 | 1 |
+| `select-or-number-input` | 1 | 1 |
+
+<details><summary><code>model-result-picker</code> (196)</summary>
+
+`Anova`, `acfPlotData`, `alias`, `anova`, `aovSummary`, `arimaorder`, `asFactor`, `auc`, `balTab`, `baujat`, `betaregConfint`, `betaregPredict`, `betaregResiduals`, `betaregSummary`, `biplotData`, `blandAltmanPlotData`, `bootMerGlmer`, `bootMerLmer`, `btAbilities`, `caCoord`, `caSummary`, `ciAuc`, `ciCoords`, `clmAnova`, `clmConfint`, `clmNominalTest`, `clmPredict`, `clmScaleTest`, `clmSummary`, `clmVcov`, `clmmPredict`, `clmmSummary`, `clmmVcov`, `confint`, `confintGlmer`, `confintLmer`, `confintRma`, `confintRmaMv`, `contrast`, `coords`, `covRoc`, `coxZph`, `coxmePredict`, `coxphForestData`, `coxphResiduals`, `cumincPlotData`, `cusumPlotData`, `cutree`, `decompDesign`, `dendrogramData`, `dummyCoef`, `emmConfint`, `emmPlotData`, `emmSummary`, `emmTest`, `emmeans`, `emmipData`, `emtrends`, `ewmaPlotData`, `forecastEts`, `forecastFromArima`, `forecastPlotData`, `forecastStlm`, `free1wayConfint`, `free1waySummary`, `geeAnova`, `geePredict`, `geeQIC`, `geeSummary`, `geeVcov`, `glmConfint`, `glmCooksDistance`, `glmCovratio`, `glmDfbeta`, `glmDfbetas`, `glmDffits`, `glmHatvalues`, `glmInfluence`, `glmInfluenceMeasures`, `glmPredict`, `glmResiduals`, `glmRstandard`, `glmRstudent`, `glmSummary`, `glmerAnova`, `glmerPredict`, `glmerSummary`, `glmnetCoef`, `glmnetPredict`, `hclust`, `jointTests`, `kenwardRoger`, `labbePlotData`, `ldaPredict`, `lmCooksDistance`, `lmCovratio`, `lmDfbeta`, `lmDfbetas`, `lmDffits`, `lmDiagnosticsData`, `lmHatvalues`, `lmInfluence`, `lmInfluenceMeasures`, `lmRstandard`, `lmRstudent`, `lmerAnova`, `lmerContest`, `lmerPredict`, `lmerSummary`, `loglmResiduals`, `manovaSummary`, `matchWeights`, `metaSubgroup`, `metabias`, `metacum`, `metainf`, `metareg`, `mleConfint`, `mleProfile`, `mleSummary`, `multinomConfint`, `multinomPredict`, `multinomSummary`, `multinomVcov`, `naResid`, `naiveBayesPredict`, `netcomb`, `netgraphData`, `netleague`, `netmeasures`, `netrank`, `netsplit`, `nlsConfint`, `nlsPredict`, `nlsSummary`, `nlsVcov`, `ocCurves`, `pairs`, `polrConfint`, `polrPredict`, `polrSummary`, `polrVcov`, `powerRocTest`, `pprPredict`, `predict`, `predictAr`, `predictArima`, `predictBasis`, `predictCrr`, `predictHoltWinters`, `predictLoess`, `predictRma`, `predictRmaMv`, `predictSmoothSpline`, `predictionBandData`, `princompPredict`, `princompSummary`, `processCapability`, `profileRmaMv`, `proj`, `qccPlotData`, `refGrid`, `regrid`, `remainder`, `rlmSummary`, `rlmVcov`, `rocPlotData`, `rocTest`, `rqAnova`, `rqPredict`, `rqPredictInterval`, `rqSummary`, `seasadj`, `seasonalComponent`, `silhouette`, `simulateGlmer`, `simulateLmer`, `smoothRoc`, `survPlotData`, `survTableData`, `survfit`, `survfitCoxph`, `survregPredict`, `survregResiduals`, `thetaMd`, `thetaMl`, `thetaMm`, `timepoints`, `tobitSummary`, `trendcycle`, `trimWeights`, `trimfill`, `tsSmooth`, `varRoc`, `weightSummary`, `worstErrors`
+
+</details>
+
+<details><summary><code>data-frame-picker</code> (83)</summary>
+
+`add1`, `aggregate`, `ansariTest`, `aov`, `aovEz`, `balTab`, `bartlettTest`, `betareg`, `betaregPredict`, `btm`, `clm`, `clmPredict`, `clmm`, `clmmPredict`, `coxme`, `coxph`, `drop1`, `dummyCoef`, `flignerTest`, `friedmanTest`, `geePredict`, `geeglm`, `getInitial`, `glm`, `glmNb`, `glmer`, `glmerPredict`, `johnsonNeyman`, `kruskalTest`, `lda`, `lm`, `lmer`, `lmerPredict`, `loess`, `manova`, `mauchlyTest`, `mediate`, `merge`, `modelMatrix`, `modelTables`, `moderatedMediation`, `moodTest`, `multinom`, `multinomPredict`, `naiveBayes`, `nls`, `nlsPredict`, `onewayTest`, `pageTest`, `pivotLonger`, `pivotWider`, `polr`, `polrPredict`, `ppr`, `quadeTest`, `replications`, `rlm`, `rma`, `rmaGlmm`, `rmaMv`, `roc`, `rq`, `rqPredict`, `rqPredictInterval`, `simSlopes`, `simulateGlmer`, `simulateLmer`, `split`, `step`, `stepAIC`, `subset`, `survSplit`, `survfit`, `survreg`, `survregPredict`, `tTest`, `tmerge`, `tmergeCounts`, `toRows`, `tobit`, `varTest`, `weightit`, `xtabs`
+
+</details>
+
+<details><summary><code>record-input</code> (35)</summary>
+
+`aggregate`, `aov`, `balTab`, `betareg`, `btm`, `clm`, `clmm`, `coxme`, `coxph`, `distSummary`, `dummyCoef`, `emmeans`, `emmipData`, `emtrends`, `glmNb`, `glmer`, `jointTests`, `lm`, `lmer`, `loglm`, `mediate`, `modelMatrix`, `multinom`, `naiveBayes`, `nls`, `ordinalProbData`, `pivotLonger`, `polr`, `refGrid`, `rmaMv`, `rq`, `survreg`, `tmerge`, `tobit`, `xtabs`
+
+</details>
+
+<details><summary><code>matrix-picker</code> (10)</summary>
+
+`cov2cor`, `covWt`, `glm`, `mahalanobis`, `mauchlyTest`, `mvrnorm`, `princomp`, `promax`, `rWishart`, `varimax`
+
+</details>
+
+<details><summary><code>data-vector-or-matrix-input</code> (2)</summary>
+
+`cor`, `cov`
+
+</details>
+
+<details><summary><code>vector-or-matrix-picker</code> (7)</summary>
+
+`glm`, `glmNb`, `lm`, `mahalanobis`, `predictionBandData`, `princompPredict`, `svyglm`
+
+</details>
+
+<details><summary><code>vector-or-column</code> (1)</summary>
+
+`glm`
+
+</details>
+
+<details><summary><code>data-frame-input</code> (3)</summary>
+
+`corTest`, `ksTest`, `wilcoxTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-matrix-input</code> (1)</summary>
+
+`chisqTest`
+
+</details>
+
+<details><summary><code>select-or-object</code> (1)</summary>
+
+`glm`
+
+</details>
+
+<details><summary><code>contingency-table-input</code> (1)</summary>
+
+`fisherTest`
+
+</details>
+
+<details><summary><code>factor-vector-input</code> (1)</summary>
+
+`chisqTest`
+
+</details>
+
+<details><summary><code>number-or-count-pair-input</code> (1)</summary>
+
+`binomTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-cdf-input</code> (1)</summary>
+
+`ksTest`
+
+</details>
+
+<details><summary><code>numeric-vector-or-options-input</code> (1)</summary>
+
+`wilcoxTest`
+
+</details>
+
+<details><summary><code>select-or-number-input</code> (1)</summary>
+
+`meanAD`
+
+</details>
+<!-- adapter-list:end -->
+
+## 7. 言語の切り替え
+
+`locales/en.json` と `locales/ja.json` に、全部の欄の表示名・説明・選択肢の説明があります。鍵は安定したメッセージ ID です (`createUiControlMessageId(functionId, overloadId, path, field)`、`createUiChoiceMessageId(...)`)。アプリのメッセージと合わせて catalog を作り、translator で定義を解決します。言語を切り替えるときは、別の translator で解決し直して描き直します。
+
+```ts
+import en from "@numero-uno-jpn/rstats-ui/locales/en.json" with { type: "json" };
+import ja from "@numero-uno-jpn/rstats-ui/locales/ja.json" with { type: "json" };
+
+const catalog = createUiLocalizationCatalog(en, ja, myMessages);
+let translator = createUiTranslator(catalog, "ja");              // ないものは "en" に戻る
+let definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
+
+select.addEventListener("change", () => {
+  translator = createUiTranslator(catalog, select.value);
+  definition = resolveUiDefinition(metadata, "emmeans", "sig-01", translator);
+  render();
+});
+```
+
+分析と補助の役割の関数では、全部の欄に英語と日本語の表示名があります。説明は、149 の欄にありません (rStats.js に TSDoc がない)。306 の説明は日本語がまだなく、英語を出します。同じ言語の後の資源が前の資源を上書きするので、アプリはどの文も差し替えられます。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) も同じファイルにあります。
+
+## 8. 値の範囲
+
+仕様の制約を、`min`・`max`・`exclusiveMin`・`exclusiveMax`・`integer` (配列ではその要素の範囲) と `constraintSource` に写しています。`verified` の範囲 (範囲外の値はライブラリが例外を投げ、範囲内は投げないと確かめたもの) は `buildFunctionArguments` が検査します (エラーの code は `range`)。言語モデルが書いた範囲 (`llm`) は、入力欄の `min`/`max` として示すだけです。
+
+## 9. 他のフレームワーク
+
+`definition.controls` を自分で描きます。`path` を状態の鍵に、`widget` で部品を選び、条件は `getVisibleUiControls` と `isUiControlEnabled`、文は `localizeUiControl` (translator つきの `resolveUiDefinition` が行う)、呼び出しは `buildFunctionArguments` / `invokeUiFunction` を使います。
+
+## 10. サンプルのアダプター
+
+`examples/ui-generated-app/` (GitHub Pages で公開) に、アプリが元にできるアダプターがあります。
+
+- `matrix-adapters.ts`: JSON の数値行列の入力 (`matrixInputAdapter`)。空・行の長さの不揃い・数値以外・有限でない値を拒みます。`createAnalysisMatrixAdapters(関数名, 行列)` は、1 つの関数の行列の欄 (cov2cor、covWt、glm、mahalanobis、mauchlyTest、mvrnorm、promax、rWishart、princomp、varimax) に結び付けます。ベクトルか行列の欄は、`number[]` と `number[][]` を与えたまま渡します。
+- `model-registry.ts`: 当てはめ結果の登録簿 (`register`、`list(種類)`、`fitClassOf`) と、関数ごとに受け取れる種類 (emmeans: lm、aov、glm、manova、lmer、glmer、clm、clmm、polr、coxph、coxme、emmprep とグリッド。emtrends は当てはめ結果だけ)。
+- `model-multi-adapter.ts`: 当てはめ結果を 1 つ、または複数選ぶ部品 (lmerAnova・glmerAnova・nlsAnova は 2 つ以上)。
+- `record-adapters.ts`: 形が決まった record の入力 (`nls.options.start`・`distSummary.params`・`mediate.options.covariates` に `numericRecordAdapter`、`rmaMv.options.R` に `namedMatrixRecordAdapter`、JSON にできない `pivotLonger` と `tmerge` の関数や操作は登録簿の ID で選ぶ)。
+
+これらのアダプターが確かめるのは入力の形だけです。統計的な条件 (共分散行列が正定値であることなど) は rStats.js の関数に任せます。
+
+## 版
+
+- このパッケージの版のメタデータは、rStats.js の 1 つの版を表します。`metadata/index.json` に記録があります (`rstats.version`、タグ、メタデータを作ったコミット、`srcEqualsTag`: そのコミットのライブラリのコードがタグと同じであること)。その版の rStats.js を使ってください。
+- `scripts/build-metadata.mjs --rstats <rStats.js の repo> --ref <ref>` で、メタデータ・言語のファイル・(`--calls` で) 往復の試験のデータを作り直せます。`src` が版のタグと違うコミットからは作りません。
+- 0.x は試験的です。minor の版の間でも欄が変わることがあります。
+
+## 限界
+
+- メタデータは TypeScript の API と、仕様の表示名・条件・範囲を表すものです。入力が統計的に妥当であることは保証しません。入力の検査は関数自身が行います。
+- `llm` の印がある条件と範囲は言語モデルが書いたもので、基本の呼び出しで確かめられた所だけ確かめています。目安として扱ってください。
+- 欄を隠しても関数は変わりません。値を呼び出しから外すだけです。
