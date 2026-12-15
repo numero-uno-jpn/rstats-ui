@@ -175,12 +175,21 @@ export interface ResolvedUiDefinition {
  * An error of the form values: `required` (a required value is not given; a cleared control counts as not given),
  * `type` (the value does not match the TypeScript input shape), `choice` (a value that is not one of the accepted
  * values), `range` (outside a verified range), `unknown-control` (a key of the values that matches no control of the
- * overload; the names `__proto__`, `constructor` and `prototype` are always rejected).
+ * overload; the names `__proto__`, `constructor` and `prototype` are always rejected). `shape` is reserved (not
+ * emitted). Show it to a person with formatUiInputError (the text in the translator's language, with the control's
+ * label).
  */
 export interface UiInputError {
   readonly path: string;
   readonly code: "required" | "type" | "choice" | "shape" | "range" | "unknown-control";
+  /** The English text, with the control's path and details such as the TypeScript type (for logs and developers). */
   readonly message: string;
+  /** The message ID of the text for a person (UI_INPUT_ERROR_MESSAGES; locales/<locale>/renderer.json). */
+  readonly messageId?: string;
+  /** The values of the message's placeholders: `label` (the control's label, or the path), `path`, `interval`. */
+  readonly params?: Readonly<Record<string, string | number | boolean>>;
+  /** The message ID of the control's label, for its translation (absent when the path is no control). */
+  readonly labelMessageId?: string;
 }
 
 export type BuildArgumentsResult =

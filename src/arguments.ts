@@ -1,3 +1,4 @@
+import { createUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import { getVisibleUiControls } from "./resolve.js";
 import type {
   BuildArgumentsResult,
@@ -205,6 +206,7 @@ function shapeMismatchPath(
 }
 
 function validateParameter(
+  definition: ResolvedUiDefinition,
   parameter: UiParameterMetadata,
   value: unknown,
   present: boolean,
@@ -216,22 +218,17 @@ function validateParameter(
   if (!present) {
     if (parameter.required && !parameter.rest && !parameter.shape.allowsUndefined &&
         !Object.hasOwn(parameter, "defaultValue")) {
-      errors.push({
-        path: parameter.name,
-        code: "required",
-        message: "A value is required for " + parameter.name + ".",
-      });
+      errors.push(createUiInputError(definition, "required", parameter.name,
+        "A value is required for " + parameter.name + ".", UI_INPUT_ERROR_MESSAGES.required));
     }
     return;
   }
   if (!matchesShape(parameter.shape, value, parameter.name, hiddenPaths)) {
     const mismatch = shapeMismatchPath(parameter.shape, value, parameter.name, hiddenPaths);
-    errors.push({
-      path: parameter.name,
-      code: "type",
-      message: "The value does not match the TypeScript input shape " + parameter.typeText +
+    errors.push(createUiInputError(definition, "type", parameter.name,
+      "The value does not match the TypeScript input shape " + parameter.typeText +
         (mismatch && mismatch !== parameter.name ? " at " + mismatch : "") + ".",
-    });
+      UI_INPUT_ERROR_MESSAGES.type));
   }
 }
 
@@ -313,13 +310,10 @@ function prepareFormValues(
     return false;
   };
   const unknown = (path: string, reserved: boolean): void => {
-    errors.push({
-      path,
-      code: "unknown-control",
-      message: reserved
-        ? "The name " + path + " is not accepted in form values."
-        : path + " is not a control of " + definition.name + "/" + definition.overloadId + ".",
-    });
+    errors.push(createUiInputError(definition, "unknown-control", path, reserved
+      ? "The name " + path + " is not accepted in form values."
+      : path + " is not a control of " + definition.name + "/" + definition.overloadId + ".",
+    reserved ? UI_INPUT_ERROR_MESSAGES.reservedName : UI_INPUT_ERROR_MESSAGES.unknownControl));
   };
   const read = (source: Readonly<Record<string, unknown>>, prefix: string): Record<string, unknown> => {
     const result: Record<string, unknown> = {};
@@ -376,7 +370,19 @@ function omitDefaultValues(definition: ResolvedUiDefinition, values: Record<stri
   }
 }
 
-function checkRange(control: UiControlMetadata, value: unknown, errors: UiInputError[]): void {
+/** A value range in interval notation: "[0, 1]", "(0, ∞)", "(−∞, 10]". */
+function intervalText(control: UiControlMetadata): string {
+  const lower = control.min === undefined ? "(−∞" : (control.exclusiveMin ? "(" : "[") + control.min;
+  const upper = control.max === undefined ? "∞)" : control.max + (control.exclusiveMax ? ")" : "]");
+  return lower + ", " + upper;
+}
+
+function checkRange(
+  definition: ResolvedUiDefinition,
+  control: UiControlMetadata,
+  value: unknown,
+  errors: UiInputError[],
+): void {
   // only ranges checked by running the library are enforced; those written by an LLM are display hints
   if (control.constraintSource !== "verified") return;
   if (control.min === undefined && control.max === undefined && !control.integer) return;
@@ -395,7 +401,12 @@ function checkRange(control: UiControlMetadata, value: unknown, errors: UiInputE
     control.max !== undefined ? (control.exclusiveMax ? "< " : "<= ") + control.max : null,
     control.integer ? "an integer" : null,
   ].filter(Boolean).join(", ");
-  errors.push({ path: control.path, code: "range", message: "The value of " + control.path + " must be " + bounds + "." });
+  const bounded = control.min !== undefined || control.max !== undefined;
+  const messageId = !bounded ? UI_INPUT_ERROR_MESSAGES.integer
+    : control.integer ? UI_INPUT_ERROR_MESSAGES.integerRange : UI_INPUT_ERROR_MESSAGES.range;
+  errors.push(createUiInputError(definition, "range", control.path,
+    "The value of " + control.path + " must be " + bounds + ".", messageId,
+    bounded ? { interval: intervalText(control) } : {}));
 }
 
 /**
@@ -417,7 +428,7 @@ export function buildFunctionArguments(
   omitDefaultValues(definition, effectiveValues);
   for (const control of definition.controls) {
     if (filtered.hiddenPaths.has(control.path) || !hasPath(effectiveValues, control.path)) continue;
-    checkRange(control, getPath(effectiveValues, control.path), errors);
+    checkRange(definition, control, getPath(effectiveValues, control.path), errors);
   }
   const ordered: Array<{ position: number; present: boolean; value: unknown; rest: boolean }> = [];
   for (const control of definition.controls) {
@@ -429,11 +440,8 @@ export function buildFunctionArguments(
         control.path.startsWith(group.path + ".") && !hasPath(effectiveValues, group.path) &&
         !Object.keys(effectiveValues).some((key) => key.startsWith(group.path + ".")))) continue;
     if (control.path.includes(".")) {
-      errors.push({
-        path: control.path,
-        code: "required",
-        message: "A value is required for " + control.path + ".",
-      });
+      errors.push(createUiInputError(definition, "required", control.path,
+        "A value is required for " + control.path + ".", UI_INPUT_ERROR_MESSAGES.required));
     }
   }
 
@@ -445,11 +453,8 @@ export function buildFunctionArguments(
     const controlValue = getPath(effectiveValues, control.path);
     if (controlValue !== null && typeof controlValue === "object") continue;
     if (!control.acceptedValues.some((item) => Object.is(item, controlValue))) {
-      errors.push({
-        path: control.path,
-        code: "choice",
-        message: "Choose one of the supported values for " + control.path + ".",
-      });
+      errors.push(createUiInputError(definition, "choice", control.path,
+        "Choose one of the supported values for " + control.path + ".", UI_INPUT_ERROR_MESSAGES.choice));
     }
   }
 
@@ -466,11 +471,8 @@ export function buildFunctionArguments(
       present = directPresent || Object.keys(effectiveValues).some((key) => key.startsWith(parameter.name + "."));
     }
     if (parameter.rest && present && !Array.isArray(value)) {
-      errors.push({
-        path: parameter.name,
-        code: "type",
-        message: "A rest parameter must be supplied as an array.",
-      });
+      errors.push(createUiInputError(definition, "type", parameter.name,
+        "A rest parameter must be supplied as an array.", UI_INPUT_ERROR_MESSAGES.restType));
       continue;
     }
     // a required options object whose fields are all left out (at their defaults, or cleared) is passed as {}
@@ -480,7 +482,7 @@ export function buildFunctionArguments(
     }
     // a required field that is not given is reported once, as required (above), not again as a type error of its object
     if (!errors.some((error) => error.code === "required" && error.path.startsWith(parameter.name + "."))) {
-      validateParameter(parameter, value, present, parameterVisible, filtered.hiddenPaths, errors);
+      validateParameter(definition, parameter, value, present, parameterVisible, filtered.hiddenPaths, errors);
     }
     ordered.push({ position: parameter.position, present, value, rest: parameter.rest });
   }

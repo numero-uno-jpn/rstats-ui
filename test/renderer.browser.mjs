@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The reference DOM renderer in Chromium, on a blank page: src/index.ts bundled with esbuild (or the entry given as the
-// first argument), with the metadata files of this package. Findings R1, R2 and R14 of experiments/review-0.1.0.md.
+// first argument), with the metadata files of this package. Findings R1, R2 and R14 of experiments/review-0.1.0.md, and
+// the input errors shown at their controls in the translator's language (0.1.1).
 const entry = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../src/index.ts", import.meta.url));
 const bundle = await build({ entryPoints: [entry], bundle: true, format: "esm", platform: "browser", target: "es2022", write: false });
 const origin = "http://rstats-ui.test";
@@ -13,11 +14,9 @@ const files = {
   "/": { type: "text/html; charset=utf-8", body: "<!doctype html><html lang=\"en\"><body></body></html>" },
   "/ui.js": { type: "text/javascript; charset=utf-8", body: bundle.outputFiles[0].text },
 };
-for (const area of ["distributions", "linalg"]) {
-  files[`/metadata/${area}.json`] = {
-    type: "application/json; charset=utf-8",
-    body: readFileSync(new URL(`../metadata/${area}.json`, import.meta.url), "utf8"),
-  };
+for (const path of ["metadata/distributions.json", "metadata/linalg.json", "locales/ja/distributions.json",
+  "locales/ja/renderer.json"]) {
+  files["/" + path] = { type: "application/json; charset=utf-8", body: readFileSync(new URL("../" + path, import.meta.url), "utf8") };
 }
 
 const browser = await chromium.launch();
@@ -111,6 +110,24 @@ try {
     out.empty = enter("");
     const shown = ui.renderUiForm(crossprod, { values: { x: [[1, 2], [3, 4]] }, onChange: () => {} });
     out.shownMatrix = shown.querySelector('[data-path="x"] textarea').value;
+
+    // 0.1.1: the errors of buildFunctionArguments at their controls, in the translator's language
+    const japanese = ui.createUiTranslator(ui.createUiLocalizationCatalog(
+      ...await Promise.all(["distributions", "renderer"].map(async (area) => (await fetch(`/locales/ja/${area}.json`)).json())),
+    ), "ja");
+    const built = ui.buildFunctionArguments(pbirthday, { bogus: 1 });
+    const withErrors = ui.renderUiForm(pbirthday, { values: {}, errors: built.ok ? [] : built.errors, translator: japanese,
+      onChange: () => {} });
+    const nInput = withErrors.querySelector('[data-path="n"] input');
+    const nError = withErrors.querySelector('[data-path="n"] .rstats-ui-error');
+    out.errors = {
+      codes: built.ok ? [] : built.errors.map((error) => error.code),
+      field: nError?.textContent,
+      invalid: nInput?.getAttribute("aria-invalid"),
+      describedBy: (nInput?.getAttribute("aria-describedby") ?? "").split(" ").includes(nError?.id),
+      top: withErrors.firstElementChild?.className === "rstats-ui-errors" ? withErrors.firstElementChild.textContent : null,
+      others: withErrors.querySelectorAll(".rstats-ui-error").length,
+    };
     return out;
   });
 
@@ -138,6 +155,11 @@ try {
   check("R2: empty text clears the control (required)", result.empty.value === undefined &&
     result.empty.build?.ok === false && result.empty.build.errors[0]?.code === "required", JSON.stringify(result.empty));
   check("R2: a matrix value is shown one row per line", result.shownMatrix === "1, 2\n3, 4", JSON.stringify(result.shownMatrix));
+  check("0.1.1: an input error is shown at its control in the translator's language",
+    result.errors.field === "「人数」を指定してください。" && result.errors.invalid === "true" && result.errors.describedBy &&
+      result.errors.others === 1, JSON.stringify(result.errors));
+  check("0.1.1: an error of no control is listed at the top of the form",
+    result.errors.top === "「bogus」はこのフォームの設定項目ではありません。", JSON.stringify(result.errors));
   check("no uncaught browser errors", pageErrors.length === 0, pageErrors.join(" | "));
 } finally {
   await browser.close();

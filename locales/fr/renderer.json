@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"renderer","messages":{
 "ui.adapter.required":"Cette entrée nécessite un adaptateur d'application pour le widget {widget}.",
+"ui.error.choice":"Choisissez l'une des valeurs proposées pour « {label} ».",
+"ui.error.integer":"La valeur de « {label} » doit être un entier.",
+"ui.error.range":"La valeur de « {label} » doit appartenir à {interval}.",
+"ui.error.range.integer":"La valeur de « {label} » doit être un entier dans {interval}.",
+"ui.error.required":"Le champ « {label} » est obligatoire.",
+"ui.error.type":"La valeur de « {label} » n'est pas du type attendu.",
+"ui.error.type.rest":"Le champ « {label} » doit être une liste de valeurs.",
+"ui.error.unknown-control":"« {path} » n'est pas un paramètre de ce formulaire.",
+"ui.error.unknown-control.reserved":"Le nom « {path} » n'est pas accepté.",
 "ui.input.invalid":"Vérifiez le format de l'entrée.",
 "ui.select.placeholder":"Choisir...",
 "ui.widget.unsupported":"Widget non pris en charge : {widget}"

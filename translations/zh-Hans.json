@@ -710,6 +710,7 @@
 "Choose lag from 0..maxlag by BIC":"按 BIC 从 0..maxlag 中选择滞后阶数",
 "Choose lag from 0..maxlag by corrected AIC":"按校正 AIC 从 0..maxlag 中选择滞后阶数",
 "Choose mean, median, or enter a numeric value.":"选择均值、中位数，或输入一个数值。",
+"Choose one of the listed values for {label}.":"请为“{label}”选择列表中的一个值。",
 "Choose the direction of the alternative hypothesis.":"选择备择假设的方向。",
 "Choose the direction that fits the data":"选择与数据相符的方向",
 "Choose...":"请选择...",
@@ -5313,6 +5314,7 @@
 "The name of the start variable: created for `Surv(time, status)` data (default `\"tstart\"`); for\n`Surv(start, stop, status)` data, when given, a new variable with the split start times (the response's start\nkeeps its values), else the response's start variable.":"起始时间变量的名称：对于 `Surv(time, status)` 数据将创建该变量（默认 `\"tstart\"`）；对于 `Surv(start, stop, status)` 数据，指定时为一个保存切分后起始时间的新变量（响应变量的起始时间保持其取值），未指定时使用响应变量的起始时间变量。",
 "The name of the stop variable. When given, it holds the split stop times and the response's time variable keeps\nits values (as R's survSplit with `end`, also for a plain variable; a name of another variable of the data replaces\nit). Not given: the response's time variable when it is a plain variable, else `\"tstop\"`.":"指定时，该变量保存切分后的终止时间，而响应变量的时间变量保持其取值（与 R 中 survSplit 的 `end` 参数一致，对普通变量同样适用；若为数据中另一变量的名称，则替换该变量）。未指定时：若响应变量的时间变量为普通变量，则使用它，否则使用 `\"tstop\"`。",
 "The name of the value column (without `\".value\"` in `namesTo`). Default `\"value\"`.":"数值列的名称（不含 `namesTo` 中的 `\".value\"`）。默认为 `\"value\"`。",
+"The name {path} is not accepted.":"不接受名称“{path}”。",
 "The names of the models, in the order given (default `\"MODEL1\"`, `\"MODEL2\"`, ...).":"按给定顺序的模型名称（默认 `\"MODEL1\"`、`\"MODEL2\"`，……）。",
 "The names of the regressors.":"回归变量的名称。",
 "The names of the regressors. Default \"xreg\" or \"xreg1\", \"xreg2\", ...":"回归变量的名称。默认 \"xreg\" 或 \"xreg1\"、\"xreg2\"、……",
@@ -5634,6 +5636,7 @@
 "The value of a cell that no row fills, or such values by value column. Default: missing. As in tidyr, it is cast\nto the type of the value column: a boolean becomes 0 or 1 in a numeric column, 0 and 1 become false and true in a\nboolean column (NaN missing); any other mix (a string with a number or a boolean) is an error.":"未被任何行填充的单元格的值，或按值列指定的此类值。默认值: 缺失值。与 tidyr 一致，该值会被转换为值列的类型: 在数值列中，布尔值变为 0 或 1；在布尔列中，0 和 1 变为 false 和 true（NaN 表示缺失）；其他任何混合类型（字符串与数字或布尔值混合）都会报错。",
 "The value of tdc and cumtdc before the first time (default NaN); a cumtdc's sum starts from it (0 when NaN).":"第一个时间点之前 tdc 与 cumtdc 的取值（默认 NaN）；cumtdc 的求和从该值开始（为 NaN 时从 0 开始）。",
 "The value of the coefficient under the null hypothesis. Default `0`.":"零假设下系数的值。默认 `0`。",
+"The value of {label} is not of the expected type.":"“{label}”的值类型不正确。",
 "The value tested under the null hypothesis.":"原假设下检验的值。",
 "The value that replaces probabilities (and standard deviations) at most `eps`. Default 0.001":"用于替换不超过 `eps` 的概率（及标准差）的值。默认 0.001。",
 "The values.":"取值。",
@@ -6383,5 +6386,11 @@
 "y values":"y 值",
 "z-tests and intervals for coefficients (default)":"系数的 z 检验与区间（默认）",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2)。默认为 `0.01`。",
-"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"仅适用于 {@link cohensD}：应用 Hedges 小样本校正（结果为 Hedges' g）。默认值为 `false`。"
+"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"仅适用于 {@link cohensD}：应用 Hedges 小样本校正（结果为 Hedges' g）。默认值为 `false`。",
+"{label} is required.":"“{label}”为必填项。",
+"{label} must be a list of values.":"“{label}”必须是一组值（数组）。",
+"{label} must be an integer in {interval}.":"“{label}”必须是 {interval} 范围内的整数。",
+"{label} must be an integer.":"“{label}”必须是整数。",
+"{label} must be in {interval}.":"“{label}”必须在 {interval} 范围内。",
+"{path} is not a setting of this form.":"“{path}”不是此表单的设置项。"
 }}

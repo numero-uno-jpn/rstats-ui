@@ -710,6 +710,7 @@
 "Choose lag from 0..maxlag by BIC":"Escolhe a defasagem entre 0..maxlag pelo BIC",
 "Choose lag from 0..maxlag by corrected AIC":"Escolhe a defasagem entre 0..maxlag pelo AIC corrigido",
 "Choose mean, median, or enter a numeric value.":"Escolha média, mediana ou informe um valor numérico.",
+"Choose one of the listed values for {label}.":"Escolha um dos valores listados para “{label}”.",
 "Choose the direction of the alternative hypothesis.":"Escolha a direção da hipótese alternativa.",
 "Choose the direction that fits the data":"Escolher a direção que se ajusta aos dados",
 "Choose...":"Escolha...",
@@ -5313,6 +5314,7 @@
 "The name of the start variable: created for `Surv(time, status)` data (default `\"tstart\"`); for\n`Surv(start, stop, status)` data, when given, a new variable with the split start times (the response's start\nkeeps its values), else the response's start variable.":"O nome da variável de início: criada para dados `Surv(time, status)` (padrão `\"tstart\"`); para\ndados `Surv(start, stop, status)`, quando informado, uma nova variável com os tempos de início resultantes da divisão (o início da\nresposta mantém seus valores), caso contrário a variável de início da resposta.",
 "The name of the stop variable. When given, it holds the split stop times and the response's time variable keeps\nits values (as R's survSplit with `end`, also for a plain variable; a name of another variable of the data replaces\nit). Not given: the response's time variable when it is a plain variable, else `\"tstop\"`.":"O nome da variável de parada. Quando informado, ela contém os tempos de parada resultantes da divisão, e a variável de tempo da resposta mantém\nseus valores (como em survSplit do R com `end`, também para uma variável simples; o nome de outra variável dos dados substitui\nela). Não informado: a variável de tempo da resposta, quando for uma variável simples; caso contrário, `\"tstop\"`.",
 "The name of the value column (without `\".value\"` in `namesTo`). Default `\"value\"`.":"O nome da coluna de valores (sem `\".value\"` em `namesTo`). Padrão `\"value\"`.",
+"The name {path} is not accepted.":"O nome “{path}” não é aceito.",
 "The names of the models, in the order given (default `\"MODEL1\"`, `\"MODEL2\"`, ...).":"Os nomes dos modelos, na ordem fornecida (padrão `\"MODEL1\"`, `\"MODEL2\"`, ...).",
 "The names of the regressors.":"Os nomes dos regressores.",
 "The names of the regressors. Default \"xreg\" or \"xreg1\", \"xreg2\", ...":"Os nomes dos regressores. Padrão \"xreg\" ou \"xreg1\", \"xreg2\", ...",
@@ -5634,6 +5636,7 @@
 "The value of a cell that no row fills, or such values by value column. Default: missing. As in tidyr, it is cast\nto the type of the value column: a boolean becomes 0 or 1 in a numeric column, 0 and 1 become false and true in a\nboolean column (NaN missing); any other mix (a string with a number or a boolean) is an error.":"O valor de uma célula que nenhuma linha preenche, ou esses valores por coluna de valores. Padrão: ausente. Como no tidyr, é convertido para o tipo da coluna de valores: um booleano torna-se 0 ou 1 em uma coluna numérica, 0 e 1 tornam-se falso e verdadeiro em uma coluna booleana (NaN ausente); qualquer outra mistura (uma string com um número ou um booleano) é um erro.",
 "The value of tdc and cumtdc before the first time (default NaN); a cumtdc's sum starts from it (0 when NaN).":"O valor de tdc e cumtdc antes do primeiro tempo (padrão NaN); a soma de um cumtdc começa a partir dele (0 quando NaN).",
 "The value of the coefficient under the null hypothesis. Default `0`.":"O valor do coeficiente sob a hipótese nula. Padrão `0`.",
+"The value of {label} is not of the expected type.":"O valor de “{label}” não é do tipo esperado.",
 "The value tested under the null hypothesis.":"O valor testado sob a hipótese nula.",
 "The value that replaces probabilities (and standard deviations) at most `eps`. Default 0.001":"O valor que substitui as probabilidades (e os desvios padrão) menores ou iguais a `eps`. Padrão 0.001.",
 "The values.":"Os valores.",
@@ -6383,5 +6386,11 @@
 "y values":"Valores de y",
 "z-tests and intervals for coefficients (default)":"Testes z e intervalos para os coeficientes (padrão)",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2). Padrão `0.01`.",
-"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"Apenas para {@link cohensD}: aplica a correção de Hedges para pequenas amostras (o resultado é o g de Hedges). Padrão `false`."
+"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"Apenas para {@link cohensD}: aplica a correção de Hedges para pequenas amostras (o resultado é o g de Hedges). Padrão `false`.",
+"{label} is required.":"O campo “{label}” é obrigatório.",
+"{label} must be a list of values.":"O campo “{label}” deve ser uma lista de valores.",
+"{label} must be an integer in {interval}.":"O valor de “{label}” deve ser um número inteiro em {interval}.",
+"{label} must be an integer.":"O valor de “{label}” deve ser um número inteiro.",
+"{label} must be in {interval}.":"O valor de “{label}” deve estar em {interval}.",
+"{path} is not a setting of this form.":"“{path}” não é uma configuração deste formulário."
 }}

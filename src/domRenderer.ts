@@ -1,5 +1,6 @@
+import { formatUiInputError } from "./errors.js";
 import { getVisibleUiControls, isUiControlEnabled } from "./resolve.js";
-import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext } from "./types.js";
+import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext, UiInputError } from "./types.js";
 import type { UiTranslator } from "./i18n.js";
 import { splitUiInlineCode, uiPlainText } from "./text.js";
 
@@ -27,6 +28,12 @@ export interface UiDomRendererOptions {
    * gets a prefix of its own (rstats-ui-<n>-), so two forms on one page never share an ID.
    */
   readonly idPrefix?: string;
+  /**
+   * Input errors to show (those of buildFunctionArguments or invokeUiFunction), each as formatUiInputError gives it in
+   * the translator's language: under its control (`small.rstats-ui-error`, the input `aria-invalid` and described by
+   * it), or, when its path is no visible control, in a list at the top of the form (`div.rstats-ui-errors`).
+   */
+  readonly errors?: readonly UiInputError[];
 }
 
 /** The number of forms rendered (the default ID prefix of each). */
@@ -282,6 +289,8 @@ export function renderUiForm(
   form.className = options.className ?? "rstats-ui-form";
   form.addEventListener("submit", (event) => event.preventDefault());
   const groups = new Map<string, HTMLFieldSetElement>();
+  const errors = options.errors ?? [];
+  const shownErrors = new Set<UiInputError>();
   const groupPaths = new Set(definition.controls
     .filter((control) => control.widget === "group")
     .map((control) => control.path));
@@ -367,9 +376,31 @@ export function renderUiForm(
       describedBy.push(choiceHelp.id);
       field.append(choiceHelp);
     }
+    const fieldErrors = isVisible ? errors.filter((error) => error.path === control.path) : [];
+    for (const [index, error] of fieldErrors.entries()) {
+      const message = document.createElement("small");
+      message.id = id + "-error-" + index;
+      message.className = "rstats-ui-error";
+      appendInlineText(document, message, formatUiInputError(error, options.translator));
+      describedBy.push(message.id);
+      field.append(message);
+      shownErrors.add(error);
+    }
+    if (fieldErrors.length > 0) widget.setAttribute("aria-invalid", "true");
     if (describedBy.length > 0) widget.setAttribute("aria-describedby", describedBy.join(" "));
     const parent = parentGroup(control.path, groups);
     (parent ?? form).append(field);
+  }
+  const otherErrors = errors.filter((error) => !shownErrors.has(error));
+  if (otherErrors.length > 0) {
+    const list = document.createElement("div");
+    list.className = "rstats-ui-errors";
+    for (const error of otherErrors) {
+      const item = document.createElement("p");
+      appendInlineText(document, item, formatUiInputError(error, options.translator));
+      list.append(item);
+    }
+    form.prepend(list);
   }
   return form;
 }

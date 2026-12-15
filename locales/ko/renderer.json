@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"renderer","messages":{
 "ui.adapter.required":"이 입력에는 {widget} 위젯용 애플리케이션 어댑터가 필요합니다.",
+"ui.error.choice":"'{label}' 항목의 값을 목록에서 선택하십시오.",
+"ui.error.integer":"'{label}' 항목은 정수여야 합니다.",
+"ui.error.range":"'{label}' 항목은 {interval} 범위여야 합니다.",
+"ui.error.range.integer":"'{label}' 항목은 {interval} 범위의 정수여야 합니다.",
+"ui.error.required":"'{label}' 항목은 필수입니다.",
+"ui.error.type":"'{label}' 항목의 값 형식이 올바르지 않습니다.",
+"ui.error.type.rest":"'{label}' 항목은 값의 목록(배열)이어야 합니다.",
+"ui.error.unknown-control":"'{path}'은(는) 이 양식의 설정 항목이 아닙니다.",
+"ui.error.unknown-control.reserved":"'{path}' 이름은 사용할 수 없습니다.",
 "ui.input.invalid":"입력 형식을 확인하십시오.",
 "ui.select.placeholder":"선택...",
 "ui.widget.unsupported":"지원되지 않는 위젯: {widget}"

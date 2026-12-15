@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"renderer","messages":{
 "ui.adapter.required":"Esta entrada precisa de um adaptador de aplicação para o widget {widget}.",
+"ui.error.choice":"Escolha um dos valores listados para “{label}”.",
+"ui.error.integer":"O valor de “{label}” deve ser um número inteiro.",
+"ui.error.range":"O valor de “{label}” deve estar em {interval}.",
+"ui.error.range.integer":"O valor de “{label}” deve ser um número inteiro em {interval}.",
+"ui.error.required":"O campo “{label}” é obrigatório.",
+"ui.error.type":"O valor de “{label}” não é do tipo esperado.",
+"ui.error.type.rest":"O campo “{label}” deve ser uma lista de valores.",
+"ui.error.unknown-control":"“{path}” não é uma configuração deste formulário.",
+"ui.error.unknown-control.reserved":"O nome “{path}” não é aceito.",
 "ui.input.invalid":"Verifique o formato da entrada.",
 "ui.select.placeholder":"Escolha...",
 "ui.widget.unsupported":"Widget não suportado: {widget}"

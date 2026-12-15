@@ -240,12 +240,22 @@ const indexText = JSON.stringify({
 }) + "\n";
 writeFileSync(join(metadataDir, "index.json"), indexText);
 
-// the renderer's own texts (src/domRenderer.ts UI_RENDERER_MESSAGES)
+// the renderer's own texts (src/domRenderer.ts UI_RENDERER_MESSAGES) and the input errors' (src/errors.ts)
 const RENDERER_MESSAGES = {
   "ui.select.placeholder": ["Choose...", "選択してください"],
   "ui.adapter.required": ["This input needs an application adapter for the {widget} widget.", "この入力にはアプリ側の {widget} アダプターが必要です。"],
   "ui.input.invalid": ["Check the format of the input.", "入力の形式を確かめてください。"],
   "ui.widget.unsupported": ["Unsupported widget: {widget}", "未対応の部品: {widget}"],
+  // the texts of the input errors (src/errors.ts UI_INPUT_ERROR_MESSAGES; the other languages in translations/)
+  "ui.error.required": ["{label} is required.", "「{label}」を指定してください。"],
+  "ui.error.type": ["The value of {label} is not of the expected type.", "「{label}」の値の形式が正しくありません。"],
+  "ui.error.type.rest": ["{label} must be a list of values.", "「{label}」は値の配列で指定してください。"],
+  "ui.error.choice": ["Choose one of the listed values for {label}.", "「{label}」は一覧の値から選んでください。"],
+  "ui.error.range": ["{label} must be in {interval}.", "「{label}」は {interval} の範囲で指定してください。"],
+  "ui.error.range.integer": ["{label} must be an integer in {interval}.", "「{label}」は {interval} の範囲の整数で指定してください。"],
+  "ui.error.integer": ["{label} must be an integer.", "「{label}」は整数で指定してください。"],
+  "ui.error.unknown-control": ["{path} is not a setting of this form.", "「{path}」はこのフォームの設定項目ではありません。"],
+  "ui.error.unknown-control.reserved": ["The name {path} is not accepted.", "「{path}」という名前は使えません。"],
 };
 area = RENDERER_AREA;
 for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { put("en", id, en); put("ja", id, ja); }

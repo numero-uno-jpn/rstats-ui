@@ -1,4 +1,5 @@
 export { renderUiForm, UI_RENDERER_MESSAGES } from "./domRenderer.js";
+export { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 export { splitUiInlineCode } from "./text.js";
 export type { UiTextSegment } from "./text.js";
 export {

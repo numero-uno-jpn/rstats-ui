@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"renderer","messages":{
 "ui.adapter.required":"此输入需要 {widget} 控件的应用适配器。",
+"ui.error.choice":"请为“{label}”选择列表中的一个值。",
+"ui.error.integer":"“{label}”必须是整数。",
+"ui.error.range":"“{label}”必须在 {interval} 范围内。",
+"ui.error.range.integer":"“{label}”必须是 {interval} 范围内的整数。",
+"ui.error.required":"“{label}”为必填项。",
+"ui.error.type":"“{label}”的值类型不正确。",
+"ui.error.type.rest":"“{label}”必须是一组值（数组）。",
+"ui.error.unknown-control":"“{path}”不是此表单的设置项。",
+"ui.error.unknown-control.reserved":"不接受名称“{path}”。",
 "ui.input.invalid":"请检查输入的格式。",
 "ui.select.placeholder":"请选择...",
 "ui.widget.unsupported":"不支持的控件: {widget}"

@@ -710,6 +710,7 @@
 "Choose lag from 0..maxlag by BIC":"BIC 기준으로 0..maxlag 중에서 시차를 선택합니다",
 "Choose lag from 0..maxlag by corrected AIC":"수정된 AIC 기준으로 0..maxlag 중에서 시차를 선택합니다",
 "Choose mean, median, or enter a numeric value.":"평균, 중앙값을 선택하거나 수치값을 입력하십시오.",
+"Choose one of the listed values for {label}.":"'{label}' 항목의 값을 목록에서 선택하십시오.",
 "Choose the direction of the alternative hypothesis.":"대립가설의 방향을 선택하십시오.",
 "Choose the direction that fits the data":"데이터에 맞는 방향을 선택함",
 "Choose...":"선택...",
@@ -5313,6 +5314,7 @@
 "The name of the start variable: created for `Surv(time, status)` data (default `\"tstart\"`); for\n`Surv(start, stop, status)` data, when given, a new variable with the split start times (the response's start\nkeeps its values), else the response's start variable.":"시작 변수의 이름: `Surv(time, status)` 데이터에서는 생성됩니다(기본값 `\"tstart\"`). `Surv(start, stop, status)` 데이터에서 지정하면 분할된 시작 시각을 담는 새 변수가 되고(반응변수의 시작 변수는 자신의 값을 유지), 지정하지 않으면 반응변수의 시작 변수를 사용합니다.",
 "The name of the stop variable. When given, it holds the split stop times and the response's time variable keeps\nits values (as R's survSplit with `end`, also for a plain variable; a name of another variable of the data replaces\nit). Not given: the response's time variable when it is a plain variable, else `\"tstop\"`.":"중단 변수의 이름. 지정하면 분할된 종료 시각을 담고, 반응변수의 시간 변수는 자신의 값을 유지합니다(R의 survSplit에서 `end`를 쓰는 것과 같으며, 일반 변수인 경우에도 해당합니다. 데이터의 다른 변수 이름을 주면 그 변수를 대체합니다). 지정하지 않으면 반응변수의 시간 변수가 일반 변수일 때 그것을 사용하고, 아니면 `\"tstop\"`을 사용합니다.",
 "The name of the value column (without `\".value\"` in `namesTo`). Default `\"value\"`.":"값 열의 이름입니다(`namesTo`에 `\".value\"`가 있는 경우 제외). 기본값 `\"value\"`.",
+"The name {path} is not accepted.":"'{path}' 이름은 사용할 수 없습니다.",
 "The names of the models, in the order given (default `\"MODEL1\"`, `\"MODEL2\"`, ...).":"주어진 순서대로의 모형 이름 (기본값 `\"MODEL1\"`, `\"MODEL2\"`, ...).",
 "The names of the regressors.":"회귀변수의 이름입니다.",
 "The names of the regressors. Default \"xreg\" or \"xreg1\", \"xreg2\", ...":"회귀변수의 이름입니다. 기본값은 \"xreg\" 또는 \"xreg1\", \"xreg2\", ...입니다.",
@@ -5634,6 +5636,7 @@
 "The value of a cell that no row fills, or such values by value column. Default: missing. As in tidyr, it is cast\nto the type of the value column: a boolean becomes 0 or 1 in a numeric column, 0 and 1 become false and true in a\nboolean column (NaN missing); any other mix (a string with a number or a boolean) is an error.":"어떤 행도 채우지 않는 셀의 값, 또는 값 열별로 지정한 값입니다. 기본값: 결측. tidyr와 같이 값 열의 자료형으로 변환됩니다. 불리언은 수치 열에서 0 또는 1이 되고, 0과 1은 불리언 열에서 false와 true가 됩니다(NaN은 결측). 그 밖의 혼합(문자열과 수치 또는 불리언)은 오류입니다.",
 "The value of tdc and cumtdc before the first time (default NaN); a cumtdc's sum starts from it (0 when NaN).":"첫 시점 이전의 tdc 및 cumtdc 값(기본값 NaN); cumtdc의 합은 이 값에서 시작합니다(NaN이면 0).",
 "The value of the coefficient under the null hypothesis. Default `0`.":"귀무가설 하에서의 계수 값입니다. 기본값 `0`.",
+"The value of {label} is not of the expected type.":"'{label}' 항목의 값 형식이 올바르지 않습니다.",
 "The value tested under the null hypothesis.":"귀무가설하에서 검정하는 값.",
 "The value that replaces probabilities (and standard deviations) at most `eps`. Default 0.001":"`eps` 이하인 확률(및 표준편차)을 대체하는 값입니다. 기본값은 0.001입니다.",
 "The values.":"값들입니다.",
@@ -6383,5 +6386,11 @@
 "y values":"y 값",
 "z-tests and intervals for coefficients (default)":"계수에 대한 z 검정 및 구간 (기본값)",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2)입니다. 기본값은 `0.01`입니다.",
-"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"{@link cohensD}에만 해당: Hedges의 소표본 보정을 적용합니다(결과는 Hedges' g). 기본값은 `false`입니다."
+"{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"{@link cohensD}에만 해당: Hedges의 소표본 보정을 적용합니다(결과는 Hedges' g). 기본값은 `false`입니다.",
+"{label} is required.":"'{label}' 항목은 필수입니다.",
+"{label} must be a list of values.":"'{label}' 항목은 값의 목록(배열)이어야 합니다.",
+"{label} must be an integer in {interval}.":"'{label}' 항목은 {interval} 범위의 정수여야 합니다.",
+"{label} must be an integer.":"'{label}' 항목은 정수여야 합니다.",
+"{label} must be in {interval}.":"'{label}' 항목은 {interval} 범위여야 합니다.",
+"{path} is not a setting of this form.":"'{path}'은(는) 이 양식의 설정 항목이 아닙니다."
 }}

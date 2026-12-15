@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
 "ui.adapter.required":"Esta entrada necesita un adaptador de aplicación para el control {widget}.",
+"ui.error.choice":"Elija uno de los valores de la lista para «{label}».",
+"ui.error.integer":"El valor de «{label}» debe ser un número entero.",
+"ui.error.range":"El valor de «{label}» debe estar en {interval}.",
+"ui.error.range.integer":"El valor de «{label}» debe ser un número entero en {interval}.",
+"ui.error.required":"El campo «{label}» es obligatorio.",
+"ui.error.type":"El valor de «{label}» no es del tipo esperado.",
+"ui.error.type.rest":"El campo «{label}» debe ser una lista de valores.",
+"ui.error.unknown-control":"«{path}» no es un ajuste de este formulario.",
+"ui.error.unknown-control.reserved":"No se acepta el nombre «{path}».",
 "ui.input.invalid":"Compruebe el formato de la entrada.",
 "ui.select.placeholder":"Elija...",
 "ui.widget.unsupported":"Control no compatible: {widget}"

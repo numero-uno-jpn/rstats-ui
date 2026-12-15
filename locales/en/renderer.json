@@ -1,5 +1,14 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
 "ui.adapter.required":"This input needs an application adapter for the {widget} widget.",
+"ui.error.choice":"Choose one of the listed values for {label}.",
+"ui.error.integer":"{label} must be an integer.",
+"ui.error.range":"{label} must be in {interval}.",
+"ui.error.range.integer":"{label} must be an integer in {interval}.",
+"ui.error.required":"{label} is required.",
+"ui.error.type":"The value of {label} is not of the expected type.",
+"ui.error.type.rest":"{label} must be a list of values.",
+"ui.error.unknown-control":"{path} is not a setting of this form.",
+"ui.error.unknown-control.reserved":"The name {path} is not accepted.",
 "ui.input.invalid":"Check the format of the input.",
 "ui.select.placeholder":"Choose...",
 "ui.widget.unsupported":"Unsupported widget: {widget}"
