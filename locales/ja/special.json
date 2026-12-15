@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"special","messages":{
 "besselI:sig-01:nu:help":"次数で、任意の実数です。`nu < 0` の場合、`I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)` となります\n  (A&S 9.6.2、R と同じく)。",
 "besselI:sig-01:nu:label":"次数 nu",
 "besselI:sig-01:options.exponScaled:help":"`true` の場合は、`exp(-x) I(x, nu)` (`besselI` の場合) または `exp(x) K(x, nu)` (`besselK` の場合) を返します。既定は `false`。",

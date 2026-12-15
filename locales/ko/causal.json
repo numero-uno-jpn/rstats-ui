@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"causal","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"causal","messages":{
 "balTab:sig-01:covariates:help":"- 검사할 이름이 붙은 수치형 또는 범주형 공변량 열.",
 "balTab:sig-01:covariates:label":"공변량",
 "balTab:sig-01:options.binary:help":"이진 공변량: `\"raw\"`는 비율의 차이(기본값, cobalt와 동일), `\"std\"`는 표준화된 차이.",

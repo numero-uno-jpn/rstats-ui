@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"d4f2c20e1","commit":"d4f2c20e1484c4426e1f7e571a059bb2b9226adf","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"io","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"io","messages":{
 "asFactor:sig-01:file:help":"- um resultado de `readSav`, `readPor`, `readSas`, `readXpt` ou `readDta`",
 "asFactor:sig-01:file:label":"Arquivo de dados",
 "asFactor:sig-01:options.columns:help":"As colunas a transformar em fatores; por padrão, toda coluna com rótulos de valor (como o as_factor do haven em um data frame)",

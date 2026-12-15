@@ -246,3 +246,9 @@
 - vm.mjs の `buildFunctionArguments(d, { x: "1, 2, 3" })` は `type` のまま (決定 R2 でレンダラーが読む。アプリの部品は配列を渡す)。
 - prop.mjs の往復の違い 1 件 (cohenES sig-02: `test` を省いて組み立てた `[undefined, {}]` が、フォームの値に戻すと既定値 `"p"` を持ち `["p", {}]`)。R4 で `{}` が通るようになって見えたもの。`test` は必須だが既定値 `"p"` があり、`undefined` と `"p"` は同じ呼び出し。直していない。
 - quantile sig-01 の `probs` の説明は契約のヒントのまま ("defaults to minimum, quartiles, median, and maximum")。スカラーの overload には合わない文だが、ヒントの文は関数全体に 1 つで、今回は部品と既定値だけ直した。
+
+## 2026-12-16 — main のセッション: 公開の準備
+
+- release.yml (0.1.1 から、npm の trusted publishing で stage → 承認) と CHANGELOG 0.1.0 を足した (d620be0)。0.1.0 は手で公開する。
+- rStats.js の dev/ui-meta に scaffold の作り直し (既定値の読み違いの修正が仕様 34 件に反映) と README の行を足し 100fc15e3 に。
+  そのコミットからメタデータと言語ファイルを作り直した: 中身の差 0 (ヘッダーの ref・commit だけ)。
