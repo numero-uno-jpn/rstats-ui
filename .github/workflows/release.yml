@@ -1,0 +1,33 @@
+# Pushing a tag v* (from 0.1.1 on; 0.1.0 is published by hand, as npm's trusted publishing needs the package to exist)
+# checks the tag against package.json, runs the typecheck and the tests, builds and stages the version on npm through
+# npm's trusted publishing (OIDC, no token): the package's settings on npmjs.com name this repository and this workflow
+# file as its trusted publisher, allowed only to stage. The version goes public when a maintainer approves it (with
+# two-factor authentication): `npm stage approve <id>` with the id printed by the last step.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # for npm trusted publishing and provenance
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Check that the tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Stage on npm (a maintainer approves it to publish)
+        run: npm stage publish
