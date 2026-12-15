@@ -296,6 +296,15 @@ function omitDefaultValues(definition: ResolvedUiDefinition, values: Record<stri
     if (!hasPath(values, control.path)) continue;
     if (Object.is(getPath(values, control.path), control.defaultValue)) omitPath(values, control.path);
   }
+  // a group of optional settings (options.control ...) left empty is left out, the deepest first
+  const groups = definition.controls
+    .filter((control) => control.widget === "group" && !control.required && control.path.includes("."))
+    .sort((a, b) => b.path.split(".").length - a.path.split(".").length);
+  for (const group of groups) {
+    const value = getPath(values, group.path);
+    if (isPlainObject(value) && Object.keys(value).length === 0 &&
+        !Object.keys(values).some((key) => key.startsWith(group.path + "."))) omitPath(values, group.path);
+  }
   for (const parameter of definition.parameters) {
     if (parameter.required || parameter.rest || !Object.hasOwn(values, parameter.name)) continue;
     const value = values[parameter.name];
@@ -349,6 +358,10 @@ export function buildFunctionArguments(
     if (control.widget === "group" || !control.required ||
         filtered.hiddenPaths.has(control.path) ||
         Object.hasOwn(control, "defaultValue") || hasPath(effectiveValues, control.path)) continue;
+    // a required field of an optional group (options.locale.tag) is required only when the group is given
+    if (definition.controls.some((group) => group.widget === "group" && !group.required &&
+        control.path.startsWith(group.path + ".") && !hasPath(effectiveValues, group.path) &&
+        !Object.keys(effectiveValues).some((key) => key.startsWith(group.path + ".")))) continue;
     if (control.path.includes(".")) {
       errors.push({
         path: control.path,

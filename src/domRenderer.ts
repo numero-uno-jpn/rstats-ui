@@ -52,9 +52,16 @@ function getPath(values: Readonly<Record<string, unknown>>, path: string): unkno
   return current;
 }
 
-function displayValue(value: unknown): string {
+// widgets whose text is read back as JSON (parseTextareaValue): an array or object is shown as JSON, so that it reads back
+const JSON_WIDGETS = new Set(["array-input", "tuple-input", "object-editor", "advanced-object", "union-input",
+  "composite-input", "unknown"]);
+
+function displayValue(value: unknown, widget?: string): string {
   if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.join(", ");
+  if (widget && JSON_WIDGETS.has(widget) && typeof value === "object") {
+    return JSON.stringify(ArrayBuffer.isView(value) ? Array.from(value as unknown as ArrayLike<unknown>) : value);
+  }
+  if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(value as unknown as ArrayLike<unknown>).join(", ");
   if (typeof value === "object") return JSON.stringify(value, null, 2);
   return String(value);
 }
@@ -69,7 +76,18 @@ function parseTextareaValue(widget: string, source: string): unknown {
   if (widget === "array-input" || widget === "tuple-input") {
     return JSON.parse(source) as unknown;
   }
-  if (widget === "object-editor" || widget === "advanced-object" || widget === "union-input" ||
+  if (widget === "union-input") {
+    // JSON for a number, an array or an object; text that is not JSON is a string (a union such as
+    // `string | readonly string[]` takes "g" as typed)
+    const trimmed = source.trim();
+    if (trimmed === "") return undefined;
+    try {
+      return JSON.parse(trimmed) as unknown;
+    } catch {
+      return trimmed;
+    }
+  }
+  if (widget === "object-editor" || widget === "advanced-object" ||
       widget === "composite-input" || widget === "unknown") {
     return JSON.parse(source) as unknown;
   }
@@ -171,7 +189,7 @@ function createWidget(
       control.widget === "advanced-object" || control.widget === "union-input" ||
       control.widget === "composite-input" || control.widget === "unknown") {
     const textarea = document.createElement("textarea");
-    textarea.value = displayValue(value);
+    textarea.value = displayValue(value, control.widget);
     textarea.disabled = disabled;
     textarea.rows = control.widget.includes("object") ? 5 : 3;
     textarea.addEventListener("change", () => {
