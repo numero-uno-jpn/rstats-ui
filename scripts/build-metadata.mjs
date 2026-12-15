@@ -14,6 +14,8 @@
  * v<version of package.json at the ref>); the header of every file records the version, the ref, the commit and the tag.
  * With --calls, scripts/rstats-cs/export-base-calls.mjs of that commit writes test/fixtures/calls.json (--calls-fuzz:
  * with the fuzz1351 recordings, slow).
+ * --save-manifest <file> keeps the manifest of step 2; --manifest <file> uses such a file instead of steps 1's worktree
+ * and 2 (the ref is still resolved and checked; the file must come from that ref).
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -52,9 +54,9 @@ console.log(`rStats.js ${version}: ref ${ref} = ${commit}; src equals ${tag} (${
 // --- 2. a temporary worktree, npm ci, spec:ui-metadata -------------------------------------------------------------
 const work = mkdtempSync(join(tmpdir(), "rstats-ui-metadata-"));
 const tree = join(work, "rStats.js");
-let manifest;
+let manifest = flag("manifest") ? JSON.parse(readFileSync(resolve(flag("manifest")), "utf8")) : undefined;
 let callsFile = null;
-try {
+if (!manifest) try {
   git("worktree", "add", "--detach", tree, commit);
   const npm = (args) => run("npm", args, { cwd: tree, stdio: ["ignore", "ignore", "inherit"] });
   console.log("npm ci in " + tree);
@@ -62,6 +64,7 @@ try {
   console.log("npm run spec:ui-metadata");
   npm(["run", "spec:ui-metadata"]);
   manifest = JSON.parse(readFileSync(join(tree, "spec/rstats-cs/generated/ui-api-metadata.json"), "utf8"));
+  if (flag("save-manifest")) writeFileSync(resolve(flag("save-manifest")), JSON.stringify(manifest));
   if (has("calls") || has("calls-fuzz")) {
     const script = join(tree, "scripts/rstats-cs/export-base-calls.mjs");
     if (!existsSync(script)) throw new Error("this commit has no scripts/rstats-cs/export-base-calls.mjs");
