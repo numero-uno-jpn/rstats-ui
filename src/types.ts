@@ -11,7 +11,8 @@ export interface UiTypeProperty {
 
 export interface UiTypeShape {
   readonly kind: string;
-  readonly text: string;
+  /** The TypeScript type text (kept at the top level and for object types in the generated metadata). */
+  readonly text?: string;
   readonly alias?: string;
   readonly allowsUndefined?: boolean;
   readonly typedArray?: boolean;
@@ -71,15 +72,25 @@ export interface UiControlMetadata {
   readonly group?: string;
   readonly order: number;
   readonly visibleWhen?: string;
+  /** Who wrote the condition: "verified" (checked by running the library), "llm", "contract-control" ... */
+  readonly visibleWhenSource?: string;
   readonly enabledWhen?: string;
   readonly advanced?: boolean;
   readonly options?: readonly unknown[];
+  /** Value range from the contract constraints (for an array: of each element). */
+  readonly min?: number;
+  readonly max?: number;
+  readonly exclusiveMin?: boolean;
+  readonly exclusiveMax?: boolean;
+  readonly integer?: boolean;
+  /** Who wrote the range: "verified" (checked by running the library, enforced) or "llm" (a hint only). */
+  readonly constraintSource?: string;
 }
 
 export interface UiOverloadMetadata {
   readonly id: string;
   readonly parameters: readonly UiParameterMetadata[];
-  readonly returnType: string;
+  readonly returnType?: string;
   readonly signature: string;
   readonly controls: readonly UiControlMetadata[];
   readonly controlExclusions?: readonly string[];
@@ -92,6 +103,9 @@ export interface UiFunctionMetadata {
   readonly name: string;
   readonly description: string;
   readonly areas: readonly string[];
+  /** The package subpaths that export the function ("." and "./emmeans" ...). */
+  readonly subpaths?: readonly string[];
+  readonly contractId?: string;
   readonly uiRole: UiFunctionRole;
   readonly overloads: readonly UiOverloadMetadata[];
 }
@@ -102,7 +116,43 @@ export interface UiMetadataManifest {
     readonly version: string;
   };
   readonly formatVersion?: string;
+  /** The rStats.js release and commit the metadata was generated from (metadata/*.json). */
+  readonly rstats?: UiMetadataSource;
   readonly functions: readonly UiFunctionMetadata[];
+}
+
+export interface UiMetadataSource {
+  readonly name: string;
+  readonly version: string;
+  readonly ref?: string;
+  readonly commit?: string;
+  readonly tag?: string;
+  readonly srcEqualsTag?: boolean;
+}
+
+/** metadata/index.json: every function with the area file that describes it. */
+export interface UiMetadataIndex {
+  readonly formatVersion: string;
+  readonly rstats?: UiMetadataSource;
+  readonly areas: Readonly<Record<string, { readonly file: string; readonly functions: number; readonly bytes: number }>>;
+  readonly functions: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly file: string;
+    readonly areas: readonly string[];
+    readonly uiRole: UiFunctionRole;
+    readonly overloads: readonly string[];
+  }[];
+}
+
+/**
+ * Facts the form cannot know from its own values, used by the conditions (visibleWhen) of the generated metadata.
+ * fitClass: the name of the rStats.js function that produced the fitted model given to the function ("lmer", "clm" ...),
+ * supplied by the application's model-result adapter. When it is not given, a condition that uses it does not hide
+ * the control.
+ */
+export interface UiEvaluationContext {
+  readonly fitClass?: string;
 }
 
 export interface ResolvedUiDefinition {
@@ -114,7 +164,7 @@ export interface ResolvedUiDefinition {
   readonly overloadId: string;
   readonly overloadIds: readonly string[];
   readonly signature: string;
-  readonly returnType: string;
+  readonly returnType?: string;
   readonly parameters: readonly UiParameterMetadata[];
   readonly controls: readonly UiControlMetadata[];
   readonly initialValues: Readonly<Record<string, unknown>>;
@@ -123,7 +173,7 @@ export interface ResolvedUiDefinition {
 
 export interface UiInputError {
   readonly path: string;
-  readonly code: "required" | "type" | "choice" | "shape";
+  readonly code: "required" | "type" | "choice" | "shape" | "range";
   readonly message: string;
 }
 

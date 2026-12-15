@@ -1,7 +1,8 @@
-export { renderUiForm } from "./domRenderer.js";
+export { renderUiForm, UI_RENDERER_MESSAGES } from "./domRenderer.js";
 export {
   createUiChoiceMessageId,
   createUiControlMessageId,
+  createUiLocalizationCatalog,
   createUiTranslator,
   getUiLocalizationCoverage,
   localizeUiControl,
@@ -16,28 +17,33 @@ export type {
   UiMessageField,
   UiMessageFormatter,
   UiMessageParams,
+  UiMessageScope,
   UiTranslator,
 } from "./i18n.js";
 export type { UiDomRendererOptions, UiWidgetAdapter, UiWidgetAdapterContext } from "./domRenderer.js";
-export { evaluateUiCondition } from "./conditions.js";
+export { evaluateUiCondition, usesFitClass } from "./conditions.js";
 export type { UiConditionContext } from "./conditions.js";
 export {
+  combineUiMetadata,
   getVisibleUiControls,
   isUiControlEnabled,
   listUiFunctions,
   resolveUiDefinition,
 } from "./resolve.js";
-export { buildFunctionArguments, invokeUiFunction } from "./arguments.js";
+export { argumentsToFormValues, buildFunctionArguments, invokeUiFunction } from "./arguments.js";
 export type { InvokeUiFunctionResult } from "./arguments.js";
 export type {
   BuildArgumentsResult,
   ResolvedUiDefinition,
   UiChoiceMetadata,
   UiControlMetadata,
+  UiEvaluationContext,
   UiFunctionMetadata,
   UiFunctionRole,
   UiInputError,
+  UiMetadataIndex,
   UiMetadataManifest,
+  UiMetadataSource,
   UiOverloadMetadata,
   UiParameterMetadata,
   UiTypeShape,

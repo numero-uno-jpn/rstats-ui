@@ -104,6 +104,25 @@ function localeChain(locale: string, fallbackLocales: readonly string[]): string
   return result;
 }
 
+/**
+ * A catalog of locale resources: locales/en.json and locales/ja.json of this package (and resources of the
+ * application, such as its own texts or another language). A later resource of the same locale adds to and overrides
+ * an earlier one.
+ */
+export function createUiLocalizationCatalog(
+  ...resources: readonly UiLocaleResource[]
+): UiLocalizationCatalog {
+  const merged = new Map<string, Record<string, string>>();
+  for (const resource of resources) {
+    const locale = canonicalLocale(resource.locale);
+    merged.set(locale, { ...(merged.get(locale) ?? {}), ...resource.messages });
+  }
+  return {
+    formatVersion: "1.0.0",
+    resources: [...merged].map(([locale, messages]) => ({ locale, messages })),
+  };
+}
+
 export function createUiTranslator(
   catalog: UiLocalizationCatalog,
   locale: string,
@@ -143,24 +162,38 @@ export function createUiTranslator(
   };
 }
 
+/** The function and overload of a control, for the message IDs of the generated locale resources (locales/*.json). */
+export interface UiMessageScope {
+  readonly functionId: string;
+  readonly overloadId: string;
+}
+
+/**
+ * The control with its label, help and choice texts in the translator's language. The message IDs are the control's
+ * own (labelMessageId ...) or, with `scope`, the stable IDs of createUiControlMessageId / createUiChoiceMessageId (the
+ * keys of locales/en.json and locales/ja.json). A message the translator does not have keeps the metadata's text.
+ */
 export function localizeUiControl(
   control: UiControlMetadata,
   translator: UiTranslator,
+  scope?: UiMessageScope,
 ): UiControlMetadata {
-  const label = control.labelMessageId
-    ? translator.translate(control.labelMessageId) ?? control.label
-    : control.label;
-  const help = control.helpMessageId
-    ? translator.translate(control.helpMessageId) ?? control.help
-    : control.help;
+  const controlId = (field: "label" | "help"): string | undefined =>
+    (field === "label" ? control.labelMessageId : control.helpMessageId) ??
+    (scope ? createUiControlMessageId(scope.functionId, scope.overloadId, control.path, field) : undefined);
+  const choiceId = (choice: UiChoiceMetadata, field: "label" | "help"): string | undefined => {
+    const own = field === "label" ? choice.labelMessageId : choice.helpMessageId;
+    if (own) return own;
+    if (!scope || (typeof choice.value === "number" && !Number.isFinite(choice.value))) return undefined;
+    return createUiChoiceMessageId(scope.functionId, scope.overloadId, control.path, choice.value, field);
+  };
+  const translated = (id: string | undefined): string | undefined => (id ? translator.translate(id) : undefined);
+  const label = translated(controlId("label")) ?? control.label;
+  const help = translated(controlId("help")) ?? control.help;
   const choices: readonly UiChoiceMetadata[] | undefined = control.choices?.map((choice) => ({
     ...choice,
-    label: choice.labelMessageId
-      ? translator.translate(choice.labelMessageId) ?? choice.label ?? String(choice.value)
-      : choice.label ?? String(choice.value),
-    help: choice.helpMessageId
-      ? translator.translate(choice.helpMessageId) ?? choice.help ?? ""
-      : choice.help ?? "",
+    label: translated(choiceId(choice, "label")) ?? choice.label ?? String(choice.value),
+    help: translated(choiceId(choice, "help")) ?? choice.help ?? "",
   }));
   return {
     ...control,

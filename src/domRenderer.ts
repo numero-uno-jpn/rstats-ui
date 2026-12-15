@@ -1,5 +1,5 @@
 import { getVisibleUiControls, isUiControlEnabled } from "./resolve.js";
-import type { ResolvedUiDefinition, UiControlMetadata } from "./types.js";
+import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext } from "./types.js";
 import type { UiTranslator } from "./i18n.js";
 
 export interface UiWidgetAdapterContext {
@@ -19,6 +19,27 @@ export interface UiDomRendererOptions {
   readonly document?: Document;
   readonly className?: string;
   readonly translator?: UiTranslator;
+  /** Facts for the conditions of the metadata, such as the fitClass of the selected fitted model. */
+  readonly context?: UiEvaluationContext;
+}
+
+/** Message IDs of the renderer's own texts (in locales/en.json and locales/ja.json); {widget} is the widget name. */
+export const UI_RENDERER_MESSAGES = {
+  selectPlaceholder: "ui.select.placeholder",
+  adapterRequired: "ui.adapter.required",
+  invalidInput: "ui.input.invalid",
+  unsupportedWidget: "ui.widget.unsupported",
+} as const;
+const RENDERER_DEFAULTS: Readonly<Record<string, string>> = {
+  [UI_RENDERER_MESSAGES.selectPlaceholder]: "Choose...",
+  [UI_RENDERER_MESSAGES.adapterRequired]: "This input needs an application adapter for the {widget} widget.",
+  [UI_RENDERER_MESSAGES.invalidInput]: "Check the format of the input.",
+  [UI_RENDERER_MESSAGES.unsupportedWidget]: "Unsupported widget: {widget}",
+};
+function rendererText(translator: UiTranslator | undefined, id: string, params?: Readonly<Record<string, string>>): string {
+  const text = translator?.translate(id, params);
+  if (text !== undefined) return text;
+  return (RENDERER_DEFAULTS[id] ?? id).replace(/\{([A-Za-z_]+)\}/g, (token, key: string) => params?.[key] ?? token);
 }
 
 function getPath(values: Readonly<Record<string, unknown>>, path: string): unknown {
@@ -82,7 +103,7 @@ function createWidget(
     placeholder.value = displayValue(value);
     placeholder.disabled = true;
     placeholder.rows = 3;
-    placeholder.placeholder = "この入力にはアプリ側の " + control.widget + " adapter が必要です。";
+    placeholder.placeholder = rendererText(translator, UI_RENDERER_MESSAGES.adapterRequired, { widget: control.widget });
     return placeholder;
   }
 
@@ -98,7 +119,10 @@ function createWidget(
   if (control.widget === "number-input" || control.widget === "integer-input") {
     const input = document.createElement("input");
     input.type = "number";
-    input.step = control.widget === "integer-input" ? "1" : "any";
+    input.step = control.widget === "integer-input" || control.integer ? "1" : "any";
+    // the contract's range as a hint of the browser (enforced by buildFunctionArguments when verified)
+    if (control.min !== undefined && !control.exclusiveMin) input.min = String(control.min);
+    if (control.max !== undefined && !control.exclusiveMax) input.max = String(control.max);
     input.value = value === undefined || value === null ? "" : String(value);
     input.disabled = disabled;
     input.addEventListener("input", () => onChange(input.value === "" ? undefined : input.valueAsNumber));
@@ -121,7 +145,7 @@ function createWidget(
     const choiceByValue = new Map((control.choices ?? []).map((choice) => [JSON.stringify(choice.value), choice]));
     const empty = document.createElement("option");
     empty.value = "";
-    empty.textContent = translator?.translate("ui.select.placeholder") ?? "選択してください";
+    empty.textContent = rendererText(translator, UI_RENDERER_MESSAGES.selectPlaceholder);
     select.append(empty);
     for (const choice of choices) {
       const option = document.createElement("option");
@@ -155,7 +179,7 @@ function createWidget(
         onChange(parseTextareaValue(control.widget, textarea.value));
         textarea.setCustomValidity("");
       } catch {
-        textarea.setCustomValidity("入力形式を確認してください。");
+        textarea.setCustomValidity(rendererText(translator, UI_RENDERER_MESSAGES.invalidInput));
         textarea.reportValidity();
       }
     });
@@ -166,7 +190,7 @@ function createWidget(
   fallback.type = "text";
   fallback.value = displayValue(value);
   fallback.disabled = true;
-  fallback.placeholder = "未対応 widget: " + control.widget;
+  fallback.placeholder = rendererText(translator, UI_RENDERER_MESSAGES.unsupportedWidget, { widget: control.widget });
   return fallback;
 }
 
@@ -177,7 +201,8 @@ export function renderUiForm(
   const document = options.document ?? globalThis.document;
   if (!document) throw new Error("renderUiForm requires a browser Document.");
   const values = options.values ?? definition.initialValues;
-  const visible = new Set(getVisibleUiControls(definition, values).map((control) => control.path));
+  const context = options.context ?? {};
+  const visible = new Set(getVisibleUiControls(definition, values, context).map((control) => control.path));
   const form = document.createElement("form");
   form.className = options.className ?? "rstats-ui-form";
   form.addEventListener("submit", (event) => event.preventDefault());
@@ -200,7 +225,7 @@ export function renderUiForm(
     }
     const fieldset = document.createElement("fieldset");
     fieldset.hidden = !isVisible;
-    fieldset.disabled = !isVisible || !isUiControlEnabled(definition, control, values);
+    fieldset.disabled = !isVisible || !isUiControlEnabled(definition, control, values, context);
     const legend = document.createElement("legend");
     legend.textContent = control.label;
     fieldset.append(legend);
@@ -215,7 +240,7 @@ export function renderUiForm(
       const parentPath = pathParts.join(".");
       if (groupPaths.has(parentPath) && !visible.has(parentPath)) isVisible = false;
     }
-    const disabled = !isVisible || !isUiControlEnabled(definition, control, values);
+    const disabled = !isVisible || !isUiControlEnabled(definition, control, values, context);
     if (control.widget === "group") {
       const fieldset = groups.get(control.path)!;
       const parent = parentGroup(control.path, groups);

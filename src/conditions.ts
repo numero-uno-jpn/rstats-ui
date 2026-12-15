@@ -1,8 +1,37 @@
+/**
+ * The values a UI condition can name: `overload` (the overload ID), `fitClass` (the rStats.js function that produced
+ * the fitted model, from the application), control paths (from `values`; a dotted path is looked up in nested objects
+ * too), declared `identifiers` (known paths without a value) and `literals` (bare names that stand for themselves).
+ */
 export interface UiConditionContext {
   readonly overload?: string;
+  readonly fitClass?: string;
   readonly values?: Readonly<Record<string, unknown>>;
   readonly literals?: readonly string[];
   readonly identifiers?: readonly string[];
+}
+
+/** The functions a condition may call: exists(path), length(path) and the value predicates of rStats-CS. */
+const CONDITION_FUNCTIONS = new Set(["exists", "length", "isFinite", "allFinite", "allNonNegativeFinite", "isInteger", "allInteger"]);
+
+function valuePredicate(name: string, value: unknown): boolean {
+  const items = Array.isArray(value) || ArrayBuffer.isView(value)
+    ? Array.from(value as ArrayLike<unknown>)
+    : [value];
+  const each = (test: (item: unknown) => boolean): boolean => items.every(test);
+  switch (name) {
+    case "isFinite": return typeof value === "number" && Number.isFinite(value);
+    case "allFinite": return each((item) => typeof item === "number" && Number.isFinite(item));
+    case "allNonNegativeFinite": return each((item) => typeof item === "number" && Number.isFinite(item) && item >= 0);
+    case "isInteger": return Number.isInteger(value);
+    case "allInteger": return each((item) => Number.isInteger(item));
+    default: throw new SyntaxError("Unknown UI condition function: " + name);
+  }
+}
+
+/** Whether a condition names fitClass (a fact the application supplies). */
+export function usesFitClass(source: string): boolean {
+  return /(^|[^A-Za-z0-9_."'])fitClass(?![A-Za-z0-9_.])/.test(source.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""'));
 }
 
 type Token =
@@ -71,6 +100,9 @@ function lookupContextValue(
 ): { readonly found: boolean; readonly value: unknown } {
   if (name === "overload") {
     return { found: context.overload !== undefined, value: context.overload };
+  }
+  if (name === "fitClass") {
+    return { found: context.fitClass !== undefined, value: context.fitClass };
   }
   if (context.values) {
     if (Object.hasOwn(context.values, name)) {
@@ -162,7 +194,7 @@ export function evaluateUiCondition(
     }
     if (token.kind !== "identifier") throw new SyntaxError("Expected a value in UI condition.");
     if (peek()?.kind === "punctuation" && peek()?.value === "(") {
-      if (token.value !== "exists" && token.value !== "length") {
+      if (!CONDITION_FUNCTIONS.has(token.value)) {
         throw new SyntaxError("Unknown UI condition function: " + token.value);
       }
       expectPunctuation("(");
@@ -176,6 +208,7 @@ export function evaluateUiCondition(
         return result.found && result.value !== undefined;
       }
       const value = readContextValue(argument.value, context);
+      if (token.value !== "length") return valuePredicate(token.value, value);
       if (typeof value === "string" || Array.isArray(value)) return value.length;
       throw new TypeError("length() requires a string or array value.");
     }
@@ -193,8 +226,9 @@ export function evaluateUiCondition(
     take();
     const right = primary();
     switch (token.value) {
-      case "==": return Object.is(left, right);
-      case "!=": return !Object.is(left, right);
+      // a value that is not given (undefined) equals null: "x != null" asks whether x is given
+      case "==": return Object.is(left ?? null, right ?? null);
+      case "!=": return !Object.is(left ?? null, right ?? null);
       case ">":
       case ">=":
       case "<":

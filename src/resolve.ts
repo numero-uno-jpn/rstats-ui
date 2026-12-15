@@ -1,9 +1,10 @@
-import { evaluateUiCondition } from "./conditions.js";
+import { evaluateUiCondition, usesFitClass } from "./conditions.js";
 import { localizeUiControl } from "./i18n.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
   ResolvedUiDefinition,
   UiControlMetadata,
+  UiEvaluationContext,
   UiFunctionMetadata,
   UiMetadataManifest,
 } from "./types.js";
@@ -92,7 +93,7 @@ export function resolveUiDefinition(
   const rawControls = [...overload.controls].sort(compareControls);
   for (const control of rawControls) validateControlChoices(control);
   const controls = translator
-    ? rawControls.map((control) => localizeUiControl(control, translator))
+    ? rawControls.map((control) => localizeUiControl(control, translator, { functionId: fn.id, overloadId: overload.id }))
     : rawControls;
   const initialValues: Record<string, unknown> = {};
   for (const control of controls) {
@@ -110,7 +111,7 @@ export function resolveUiDefinition(
     overloadId: overload.id,
     overloadIds: fn.overloads.map((item) => item.id),
     signature: overload.signature,
-    returnType: overload.returnType,
+    ...(overload.returnType !== undefined ? { returnType: overload.returnType } : {}),
     parameters: overload.parameters,
     controls,
     initialValues,
@@ -118,28 +119,87 @@ export function resolveUiDefinition(
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) && !ArrayBuffer.isView(value);
+}
+
+/** The form values over the documented defaults: what the function sees for each control (a value not given = its default). */
+function withDefaults(
+  defaults: Readonly<Record<string, unknown>>,
+  values: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(defaults)) setOwnProperty(result, key, value);
+  for (const [key, value] of Object.entries(values)) {
+    const base = result[key];
+    setOwnProperty(result, key, isPlainObject(base) && isPlainObject(value) ? withDefaults(base, value) : value);
+  }
+  return result;
+}
+
+function evaluateControlCondition(
+  definition: ResolvedUiDefinition,
+  source: string,
+  values: Readonly<Record<string, unknown>>,
+  context: UiEvaluationContext,
+): boolean {
+  // a condition on the fitted model's class cannot be decided without the application's answer: keep the control
+  if (context.fitClass === undefined && usesFitClass(source)) return true;
+  return evaluateUiCondition(source, {
+    overload: definition.overloadId,
+    ...(context.fitClass !== undefined ? { fitClass: context.fitClass } : {}),
+    values: withDefaults(definition.initialValues, values),
+    literals: definition.overloadIds,
+    identifiers: definition.controls.map((item) => item.path),
+  });
+}
+
+/**
+ * The controls that apply with these values: a control whose visibleWhen is false is hidden (and its value is not passed
+ * to the function). A control's value that is not given counts as its default; `context.fitClass` names the function
+ * that produced the fitted model (from the application's model-result adapter).
+ */
 export function getVisibleUiControls(
   definition: ResolvedUiDefinition,
   values: Readonly<Record<string, unknown>> = {},
+  context: UiEvaluationContext = {},
 ): readonly UiControlMetadata[] {
   return definition.controls.filter((control) =>
-    !control.visibleWhen || evaluateUiCondition(control.visibleWhen, {
-      overload: definition.overloadId,
-      values,
-      literals: definition.overloadIds,
-      identifiers: definition.controls.map((item) => item.path),
-    }));
+    !control.visibleWhen || evaluateControlCondition(definition, control.visibleWhen, values, context));
 }
 
 export function isUiControlEnabled(
   definition: ResolvedUiDefinition,
   control: UiControlMetadata,
   values: Readonly<Record<string, unknown>> = {},
+  context: UiEvaluationContext = {},
 ): boolean {
-  return !control.enabledWhen || evaluateUiCondition(control.enabledWhen, {
-    overload: definition.overloadId,
-    values,
-    literals: definition.overloadIds,
-    identifiers: definition.controls.map((item) => item.path),
-  });
+  return !control.enabledWhen || evaluateControlCondition(definition, control.enabledWhen, values, context);
+}
+
+/**
+ * Joins metadata files (metadata/index.json is not needed): the functions of several area files
+ * (metadata/emmeans.json, metadata/mixed.json ...) as one manifest for resolveUiDefinition. A function in two files is
+ * kept once.
+ */
+export function combineUiMetadata(...parts: readonly UiMetadataManifest[]): UiMetadataManifest {
+  if (parts.length === 0) throw new TypeError("combineUiMetadata needs at least one metadata file.");
+  const versions = new Set(parts.map((part) => part.rstats?.version ?? part.package?.version).filter(Boolean));
+  if (versions.size > 1) throw new RangeError("Metadata files of different rStats.js versions: " + [...versions].join(", "));
+  const seen = new Set<string>();
+  const functions: UiFunctionMetadata[] = [];
+  for (const part of parts) {
+    for (const fn of part.functions) {
+      if (seen.has(fn.id)) continue;
+      seen.add(fn.id);
+      functions.push(fn);
+    }
+  }
+  const first = parts[0]!;
+  return {
+    ...(first.package ? { package: first.package } : {}),
+    ...(first.formatVersion ? { formatVersion: first.formatVersion } : {}),
+    ...(first.rstats ? { rstats: first.rstats } : {}),
+    functions,
+  };
 }

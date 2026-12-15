@@ -2,6 +2,8 @@ import { getVisibleUiControls } from "./resolve.js";
 import type {
   BuildArgumentsResult,
   ResolvedUiDefinition,
+  UiControlMetadata,
+  UiEvaluationContext,
   UiInputError,
   UiParameterMetadata,
   UiTypeShape,
@@ -72,7 +74,7 @@ function isTypedArray(value: unknown): value is ArrayBufferView {
 }
 
 function isModelResultShape(shape: UiTypeShape): boolean {
-  if (shape.kind === "object") return /(?:Result|Fit|Grid)$/.test(shape.text.trim());
+  if (shape.kind === "object") return /(?:Result|Fit|Grid)$/.test((shape.text ?? "").trim());
   if (shape.kind === "union") {
     const variants = shape.variants ?? [];
     return variants.length > 0 && variants.every(isModelResultShape);
@@ -255,8 +257,9 @@ function omitPath(target: Record<string, unknown>, path: string): void {
 function valuesWithoutHiddenControls(
   definition: ResolvedUiDefinition,
   values: Readonly<Record<string, unknown>>,
+  context: UiEvaluationContext,
 ): { values: Record<string, unknown>; hiddenPaths: Set<string>; visiblePaths: Set<string> } {
-  const visibleControls = getVisibleUiControls(definition, values);
+  const visibleControls = getVisibleUiControls(definition, values, context);
   const visiblePaths = new Set(visibleControls.map((control) => control.path));
   const groups = new Set(definition.controls.filter((control) => control.widget === "group").map((control) => control.path));
   const hiddenPaths = new Set<string>();
@@ -275,13 +278,72 @@ function valuesWithoutHiddenControls(
   return { values: result, hiddenPaths, visiblePaths };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value) || ArrayBuffer.isView(value)) return false;
+  const prototype = Object.getPrototypeOf(value) as unknown;
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
+ * Values equal to the documented default of an optional control are left out (the function then uses its own default):
+ * a default that does not apply to this call (emmeans' ordinal `mode` on a linear mixed model) never reaches the
+ * function, and the arguments stay as short as a hand-written call. A plain object of options left empty by this is
+ * left out as a whole when its parameter is optional.
+ */
+function omitDefaultValues(definition: ResolvedUiDefinition, values: Record<string, unknown>): void {
+  for (const control of definition.controls) {
+    if (control.required || control.widget === "group" || !Object.hasOwn(control, "defaultValue")) continue;
+    if (!hasPath(values, control.path)) continue;
+    if (Object.is(getPath(values, control.path), control.defaultValue)) omitPath(values, control.path);
+  }
+  for (const parameter of definition.parameters) {
+    if (parameter.required || parameter.rest || !Object.hasOwn(values, parameter.name)) continue;
+    const value = values[parameter.name];
+    const nested = Object.keys(values).some((key) => key.startsWith(parameter.name + "."));
+    if (!nested && isPlainObject(value) && Object.keys(value).length === 0) delete values[parameter.name];
+  }
+}
+
+function checkRange(control: UiControlMetadata, value: unknown, errors: UiInputError[]): void {
+  // only ranges checked by running the library are enforced; those written by an LLM are display hints
+  if (control.constraintSource !== "verified") return;
+  if (control.min === undefined && control.max === undefined && !control.integer) return;
+  const items = typeof value === "number" ? [value]
+    : Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value as ArrayLike<unknown>) : [];
+  const bad = items.some((item) => {
+    if (typeof item !== "number" || Number.isNaN(item)) return false;
+    if (control.integer && Number.isFinite(item) && !Number.isInteger(item)) return true;
+    if (control.min !== undefined && (control.exclusiveMin ? item <= control.min : item < control.min)) return true;
+    if (control.max !== undefined && (control.exclusiveMax ? item >= control.max : item > control.max)) return true;
+    return false;
+  });
+  if (!bad) return;
+  const bounds = [
+    control.min !== undefined ? (control.exclusiveMin ? "> " : ">= ") + control.min : null,
+    control.max !== undefined ? (control.exclusiveMax ? "< " : "<= ") + control.max : null,
+    control.integer ? "an integer" : null,
+  ].filter(Boolean).join(", ");
+  errors.push({ path: control.path, code: "range", message: "The value of " + control.path + " must be " + bounds + "." });
+}
+
+/**
+ * The arguments of the function from the form values: hidden controls (visibleWhen false) and values equal to an optional
+ * control's documented default are left out; required values, choices, verified ranges and the TypeScript input shapes
+ * are checked. `context.fitClass` is the producer of the fitted model (for the conditions of the metadata).
+ */
 export function buildFunctionArguments(
   definition: ResolvedUiDefinition,
   values: Readonly<Record<string, unknown>>,
+  context: UiEvaluationContext = {},
 ): BuildArgumentsResult {
   const errors: UiInputError[] = [];
-  const filtered = valuesWithoutHiddenControls(definition, values);
+  const filtered = valuesWithoutHiddenControls(definition, values, context);
   const effectiveValues = filtered.values;
+  omitDefaultValues(definition, effectiveValues);
+  for (const control of definition.controls) {
+    if (filtered.hiddenPaths.has(control.path) || !hasPath(effectiveValues, control.path)) continue;
+    checkRange(control, getPath(effectiveValues, control.path), errors);
+  }
   const ordered: Array<{ position: number; present: boolean; value: unknown; rest: boolean }> = [];
   for (const control of definition.controls) {
     if (control.widget === "group" || !control.required ||
@@ -359,9 +421,52 @@ export function invokeUiFunction<Args extends unknown[], Result>(
   fn: (...args: Args) => Result,
   definition: ResolvedUiDefinition,
   values: Readonly<Record<string, unknown>>,
+  context: UiEvaluationContext = {},
 ): InvokeUiFunctionResult<Result> {
-  const built = buildFunctionArguments(definition, values);
+  const built = buildFunctionArguments(definition, values, context);
   if (!built.ok) return built;
   const value = Reflect.apply(fn, undefined, [...built.args]) as Result;
   return { ok: true, value, args: built.args };
+}
+
+function mergeOverDefaults(
+  defaults: Readonly<Record<string, unknown>>,
+  values: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(defaults)) setOwnProperty(result, key, value);
+  for (const [key, value] of Object.entries(values)) {
+    const base = result[key];
+    setOwnProperty(result, key, isPlainObject(base) && isPlainObject(value) ? mergeOverDefaults(base, value) : value);
+  }
+  return result;
+}
+
+/**
+ * The form values of an existing call (the inverse of buildFunctionArguments): each argument under its parameter's name
+ * (an options object as a nested object, so each option fills its control), over the definition's initial values (the
+ * documented defaults), so that a form opened on the call shows every control. A rest parameter gets the remaining
+ * arguments as an array. Arguments beyond the parameters are an error.
+ */
+export function argumentsToFormValues(
+  definition: ResolvedUiDefinition,
+  args: readonly unknown[],
+): Record<string, unknown> {
+  const parameters = [...definition.parameters].sort((a, b) => a.position - b.position);
+  const rest = parameters.find((parameter) => parameter.rest);
+  if (!rest && args.length > parameters.length) {
+    throw new RangeError(definition.name + "/" + definition.overloadId + " takes at most " + parameters.length +
+      " arguments; got " + args.length + ".");
+  }
+  const fromArgs: Record<string, unknown> = {};
+  for (const parameter of parameters) {
+    const index = parameter.position - 1;
+    if (parameter.rest) {
+      if (args.length > index) setOwnProperty(fromArgs, parameter.name, args.slice(index));
+      continue;
+    }
+    if (index >= args.length || args[index] === undefined) continue;
+    setOwnProperty(fromArgs, parameter.name, args[index]);
+  }
+  return mergeOverDefaults(definition.initialValues, fromArgs);
 }
