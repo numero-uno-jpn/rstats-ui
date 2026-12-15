@@ -4,7 +4,7 @@ Framework-neutral helpers that generate settings forms for the statistical funct
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`, a TypeScript statistics library
 whose results match R).
 
-**0.1.0 is experimental.** The API and the metadata format may change between 0.x versions.
+**0.1.1 is experimental.** The API and the metadata format may change between 0.x versions.
 
 [日本語](README.ja.md) · [Guide](docs/guide.md) · [Sample app](https://numero-uno-jpn.github.io/rstats-ui/)
 
@@ -27,6 +27,10 @@ whose results match R).
   call). A value equal to a documented default, or cleared to `undefined`, is not passed, so the call is the one a
   person would write. The DOM renderer reads vectors and matrices typed as text (one row per line) and gives each
   rendered form element IDs of its own (`idPrefix`).
+- **Input errors in every language**: each error keeps its `code`, `path` and an English `message`, and carries a
+  message ID and parameters, so `formatUiInputError(error, translator)` gives its text in the form's language with
+  the control's translated label (English when the translator has none); the DOM renderer shows them at their
+  controls (`errors`).
 
 The functions are rStats.js's; this package does no statistics.
 
@@ -45,7 +49,7 @@ the metadata describes (`metadata/index.json`, `rstats.version`: 1.45.0).
 import { emmeans } from "@numero-uno-jpn/rstats/emmeans";
 import { lmer } from "@numero-uno-jpn/rstats/mixed";
 import metadata from "@numero-uno-jpn/rstats-ui/metadata/emmeans.json" with { type: "json" };
-import { invokeUiFunction, renderUiForm, resolveUiDefinition } from "@numero-uno-jpn/rstats-ui";
+import { formatUiInputError, invokeUiFunction, renderUiForm, resolveUiDefinition } from "@numero-uno-jpn/rstats-ui";
 
 const fit = lmer("y ~ treatment + (1 | subject)", data);
 const definition = resolveUiDefinition(metadata, "emmeans", "sig-01");
@@ -63,7 +67,7 @@ render();
 
 const result = invokeUiFunction(emmeans, definition, values, context);
 if (result.ok) console.log(result.value);
-else console.log(result.errors);
+else console.log(result.errors.map((error) => formatUiInputError(error))); // "Means variables is required." ...
 ```
 
 Fitted models, data frames, matrices and records need an adapter from the application (a picker of its own objects);

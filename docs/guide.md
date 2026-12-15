@@ -1,6 +1,6 @@
 # Generating settings forms for rStats.js
 
-`@numero-uno-jpn/rstats-ui` (0.1.0, experimental) builds the settings form of a statistical function of
+`@numero-uno-jpn/rstats-ui` (0.1.1, experimental) builds the settings form of a statistical function of
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) from generated metadata, turns the form's values into the
 function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
 drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
@@ -28,7 +28,7 @@ const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
 In a browser without a bundler, fetch the same files (for example from
-`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.0/metadata/index.json`); the sample app does this.
+`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.1/metadata/index.json`); the sample app does this.
 
 ## 2. Functions and overloads
 
@@ -52,10 +52,38 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // a func
 ```ts
 const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
 if (built.ok) emmeans(...built.args);
-else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message }]
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message, ... }]
 
 const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // build and call
 ```
+
+**Errors for a person, in any language.** Each error keeps its `code`, `path` and an English `message` (with the path
+and details such as the TypeScript type, for logs) and carries what its text needs in every language: `messageId`
+(`UI_INPUT_ERROR_MESSAGES`), `params` (`label`: the control's label, `path`, and `interval` for a range such as
+`[0, 1]` or `(0, ∞)`) and `labelMessageId` (the control's label in the locale files). `formatUiInputError(error,
+translator)` gives the text in the translator's language with the control's translated label:
+
+```ts
+if (!result.ok) messages = result.errors.map((error) => formatUiInputError(error, translator));
+// ja: "「平均の変数」を指定してください。"  de: "Das Feld „Variablen der Mittelwerte“ ist erforderlich."  no translator: "Means variables is required."
+```
+
+| code | message ID | English |
+| --- | --- | --- |
+| `required` | `ui.error.required` | {label} is required. |
+| `type` | `ui.error.type` | The value of {label} is not of the expected type. |
+| `type` (a rest parameter that is not an array) | `ui.error.type.rest` | {label} must be a list of values. |
+| `choice` | `ui.error.choice` | Choose one of the listed values for {label}. |
+| `range` | `ui.error.range` | {label} must be in {interval}. |
+| `range` (an integer with a range) | `ui.error.range.integer` | {label} must be an integer in {interval}. |
+| `range` (an integer) | `ui.error.integer` | {label} must be an integer. |
+| `unknown-control` | `ui.error.unknown-control` | {path} is not a setting of this form. |
+| `unknown-control` (`__proto__` ...) | `ui.error.unknown-control.reserved` | The name {path} is not accepted. |
+
+The texts are in `locales/<locale>/renderer.json` of every language (section 7). The label is looked up with the
+translator (`labelMessageId`), else the label of the definition the error was built from, else the path; the text in
+the translator's locale, its fallbacks, then this package's English. An error without a `messageId` (made by an
+application) gives its `message`. The `shape` code of the type is reserved and never emitted.
 
 - Values are keyed by control path; options can be a nested object (`{ options: { adjust: "tukey" } }`) or flat keys
   (`{ "options.adjust": "tukey" }`).
@@ -88,16 +116,23 @@ arguments -> form values -> arguments equal the original (without defaults), and
 
 ```ts
 let values = { ...definition.initialValues };
+let errors = [];               // the errors of a failed run (section 3)
 function render() {
   host.replaceChildren(renderUiForm(definition, {
     values,
     adapters,                 // widget name -> your component (section 6)
     translator,               // section 7
     context: { fitClass },    // section 5
-    onChange(path, value) { values = { ...values, [path]: value }; render(); },
+    errors,                   // the input errors of the last run (section 3), shown at their controls
+    onChange(path, value) { values = { ...values, [path]: value }; errors = []; render(); },
   }));
 }
 ```
+
+`errors` (an option) shows input errors in the form, each as `formatUiInputError` gives it in the translator's
+language: under its control as `small.rstats-ui-error` (the input gets `aria-invalid="true"` and is described by it),
+or, when its path is no visible control, in `div.rstats-ui-errors` at the top of the form. Announcing them (an
+`aria-live` region) is the application's.
 
 The renderer keeps no state: the application keeps `values` and renders again on `onChange`. It draws numbers, text,
 check boxes, selects (with each choice's help) and JSON text areas for arrays and objects; a `union-input` takes JSON
@@ -306,7 +341,7 @@ machine-translated and missing) and the areas.
 **Files.** One file per language and area, like the metadata: `locales/<locale>/<area>.json`, where the area is the
 name of the function's metadata file (`metadata/index.json` gives `file: "emmeans.json"`), and
 `locales/<locale>/renderer.json` for the renderer's own texts (`UI_RENDERER_MESSAGES`, such as the select
-placeholder). Each file is a locale resource (`{ locale, messages }`). Load the areas your forms show, renderer.json,
+placeholder) and the texts of the input errors (`UI_INPUT_ERROR_MESSAGES`, section 3). Each file is a locale resource (`{ locale, messages }`). Load the areas your forms show, renderer.json,
 and English as the fallback; join them (and your own messages, last) with `createUiLocalizationCatalog`.
 
 ```ts
@@ -346,7 +381,7 @@ escaped; no rStats.js name has them). The overload is part of the ID: a text sha
 is repeated in each (about 10 % of the messages, which compression removes), so one look-up finds a message and
 replacing it changes one overload only.
 
-**Coverage.** Every message of the English (12,456: labels, help texts, choice help and the renderer's texts) is in
+**Coverage.** Every message of the English (12,465: labels, help texts, choice help, the renderer's texts and the input errors') is in
 every language. Help texts: 149 controls of the analysis and support functions have none in any language (no TSDoc in
 rStats.js).
 

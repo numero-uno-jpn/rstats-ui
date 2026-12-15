@@ -1,6 +1,6 @@
 # rStats.js の設定画面を生成する
 
-`@numero-uno-jpn/rstats-ui` (0.1.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
+`@numero-uno-jpn/rstats-ui` (0.1.1、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
 
 メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.45.0)。[版](#版) を見てください。
 
@@ -21,7 +21,7 @@ import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction 
 const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
-bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.0/metadata/index.json`)。サンプルアプリはこの方法です。
+bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.1/metadata/index.json`)。サンプルアプリはこの方法です。
 
 ## 2. 関数と overload
 
@@ -41,10 +41,31 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // 関数
 ```ts
 const built = buildFunctionArguments(definition, values, { fitClass: "lmer" });
 if (built.ok) emmeans(...built.args);
-else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message }]
+else console.log(built.errors); // [{ path, code: "required" | "type" | "choice" | "range" | "unknown-control", message, ... }]
 
 const result = invokeUiFunction(emmeans, definition, values, { fitClass: "lmer" }); // 組み立てて呼ぶ
 ```
+
+**人に見せるエラーを、どの言語でも**: エラーは `code`・`path`・英語の `message` (path や TypeScript の型などの詳しいことを含む、記録用の文) を保ち、どの言語の文にも要るものを持ちます。`messageId` (`UI_INPUT_ERROR_MESSAGES`)、`params` (`label`: 欄の表示名、`path`、範囲の `interval`: `[0, 1]` や `(0, ∞)`)、`labelMessageId` (言語ファイルでの欄の表示名の ID) です。`formatUiInputError(error, translator)` が、translator の言語で、欄の名前を訳した表示名にした文を返します。
+
+```ts
+if (!result.ok) messages = result.errors.map((error) => formatUiInputError(error, translator));
+// ja: "「平均の変数」を指定してください。"  de: "Das Feld „Variablen der Mittelwerte“ ist erforderlich."  translator なし: "Means variables is required."
+```
+
+| code | メッセージ ID | 日本語 |
+| --- | --- | --- |
+| `required` | `ui.error.required` | 「{label}」を指定してください。 |
+| `type` | `ui.error.type` | 「{label}」の値の形式が正しくありません。 |
+| `type` (rest 引数が配列でない) | `ui.error.type.rest` | 「{label}」は値の配列で指定してください。 |
+| `choice` | `ui.error.choice` | 「{label}」は一覧の値から選んでください。 |
+| `range` | `ui.error.range` | 「{label}」は {interval} の範囲で指定してください。 |
+| `range` (範囲のある整数) | `ui.error.range.integer` | 「{label}」は {interval} の範囲の整数で指定してください。 |
+| `range` (整数) | `ui.error.integer` | 「{label}」は整数で指定してください。 |
+| `unknown-control` | `ui.error.unknown-control` | 「{path}」はこのフォームの設定項目ではありません。 |
+| `unknown-control` (`__proto__` など) | `ui.error.unknown-control.reserved` | 「{path}」という名前は使えません。 |
+
+文はどの言語にも `locales/<言語>/renderer.json` にあります (7 節)。欄の名前は translator で引き (`labelMessageId`)、なければエラーを作った定義の表示名、それもなければ path です。文は translator の言語、その戻り先、最後にこのパッケージの英語の順に探します。`messageId` のないエラー (アプリが作ったもの) は `message` をそのまま返します。型の `shape` という code は予約で、出しません。
 
 - 値の鍵は欄の path です。options は入れ子の object (`{ options: { adjust: "tukey" } }`) でも、ドット区切りの鍵 (`{ "options.adjust": "tukey" }`) でもかまいません。
 - **どの欄にも当たらない鍵はエラーです** (`unknown-control`、path つき: `bogus`、`options.bogus`)。`__proto__`・`constructor`・`prototype` は鍵のどの区切りにあっても受けません。グループでない欄の値 (データフレーム、glm の `link: { power: 0.5 }`) はその欄の値そのもので、中の鍵は調べません。
@@ -65,16 +86,20 @@ const values = argumentsToFormValues(definition, [fit, ["treatment"], { adjust: 
 
 ```ts
 let values = { ...definition.initialValues };
+let errors = [];               // 失敗した実行のエラー (3 節)
 function render() {
   host.replaceChildren(renderUiForm(definition, {
     values,
     adapters,                 // widget の名前 → アプリの部品 (6 節)
     translator,               // 7 節
     context: { fitClass },    // 5 節
-    onChange(path, value) { values = { ...values, [path]: value }; render(); },
+    errors,                   // 直前の実行の入力エラー (3 節)。欄の下に出す
+    onChange(path, value) { values = { ...values, [path]: value }; errors = []; render(); },
   }));
 }
 ```
+
+`errors` (設定) は入力エラーをフォームに出します。どれも `formatUiInputError` が translator の言語にした文です。欄の下に `small.rstats-ui-error` として出し (入力に `aria-invalid="true"` を付け、その文で説明します)、path が表示中のどの欄でもないものは、フォームの先頭の `div.rstats-ui-errors` に並べます。読み上げ (`aria-live` の領域) はアプリが受け持ちます。
 
 レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。`vector-or-matrix-input` (crossprod の `x`、qrSolve の `b`) は、カンマか空白で区切った数 (ベクトル)、行列なら 1 行ずつ改行で (`1 2` / `3 4`)、または JSON の配列 (`[1, 2]`、`[[1, 2], [3, 4]]`。1 行だけの行列はこの書き方で) を受けます。それ以外の文字や、長さの違う行は、その欄の入力エラー (`setCustomValidity`) になり、値を渡しません。空にした欄 (中身を消した数値の欄やこの入力) は `undefined` を返します。要素の ID は `idPrefix` (renderUiForm の設定) で始まり、既定では描いたフォームごとに番号の違う `rstats-ui-<n>-` なので、1 つのページに 2 つのフォームがあっても ID は重なりません (描き直すたびに ID は変わるので、欄はフィールドの `data-path` で探してください)。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
 
@@ -243,7 +268,7 @@ invokeUiFunction(emmeans, definition, values, { fitClass });
 
 全部の欄の文 (表示名・説明・選択肢の説明) とレンダラー自身の文は、8 つの言語にあります。タグは rStats.js の `/locales` と同じで、英語 (`en`)、日本語 (`ja`)、簡体字中国語 (`zh-Hans`)、韓国語 (`ko`)、スペイン語 (`es`)、ドイツ語 (`de`)、フランス語 (`fr`)、ブラジルのポルトガル語 (`pt-BR`) です。英語は rStats.js の TSDoc と仕様から、日本語は rStats.js の API の日本語訳からとっています。残りの 6 言語と、rStats.js に日本語のない 322 の文は、英語からの機械翻訳です (Claude Haiku 5.5。用語は rStats.js の出力用の辞書に合わせ、一部を読んで確かめた)。アプリが差し替えてよい下訳として扱ってください。`locales/index.json` に、言語 (名前・出どころ・メッセージの数・機械翻訳の数・ない数) と分野の一覧があります。
 
-**ファイル**: メタデータと同じく、言語と分野ごとに 1 つです。`locales/<言語>/<分野>.json` の分野は、関数のメタデータのファイルの名前です (`metadata/index.json` の `file: "emmeans.json"`)。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) は `locales/<言語>/renderer.json` にあります。どのファイルも言語の資源 (`{ locale, messages }`) です。表示するフォームの分野、renderer.json、戻り先の英語を読み、`createUiLocalizationCatalog` でまとめます (アプリのメッセージは最後に)。
+**ファイル**: メタデータと同じく、言語と分野ごとに 1 つです。`locales/<言語>/<分野>.json` の分野は、関数のメタデータのファイルの名前です (`metadata/index.json` の `file: "emmeans.json"`)。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) と入力エラーの文 (`UI_INPUT_ERROR_MESSAGES`、3 節) は `locales/<言語>/renderer.json` にあります。どのファイルも言語の資源 (`{ locale, messages }`) です。表示するフォームの分野、renderer.json、戻り先の英語を読み、`createUiLocalizationCatalog` でまとめます (アプリのメッセージは最後に)。
 
 ```ts
 // ブラウザーで: 表示する関数の分野を、英語 (戻り先) と選んだ言語で
@@ -272,7 +297,7 @@ emmeans:sig-01:options.lmerDf="asymptotic":help
 
 関数は公開の名前です (rStats.js で一意。`anova` と `Anova` は大文字小文字だけが違う)。数の値は `=1`、文字列の "1" は `="1"` になります。`createUiControlMessageId(functionName, overloadId, path, field)` と `createUiChoiceMessageId(functionName, overloadId, path, value, field)` で作れます (部分の中の "%"・":"・"=" は符号化します。rStats.js の名前にはありません)。ID は overload を含みます。関数の複数の overload に同じ文があれば、それぞれに繰り返します (メッセージの約 10 %。圧縮でほぼ消えます)。そのため、1 回の検索でメッセージが見つかり、差し替えは 1 つの overload だけを変えます。
 
-**揃っている度合い**: 英語の全部のメッセージ (12,456。表示名・説明・選択肢の説明・レンダラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。
+**揃っている度合い**: 英語の全部のメッセージ (12,465。表示名・説明・選択肢の説明・レンダラーの文・入力エラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。
 
 **表示の整え**: 文は、フォームに出す形で書き出します。rStats.js の TSDoc のリンクはインラインコードにします。`{@link lm}` は `` `lm` ``、`{@link lm | the fit}` は "the fit" です。メタデータ (表示名・説明・関数の説明) とすべての言語に当て、`{widget}` などのプレースホルダーは残します。言語ごとに小さな用語の表 (`scripts/lib/locales.mjs` の `TERM_REPLACEMENTS`) を持てて、1 つの概念に 1 つの語を当てます。日本語は欠測 (rStats.js の用語集と同じ) とパラメータ、韓国語は 형상 모수 (shape parameter) と 척도 모수 (scale parameter) です。どちらもファイルを書くたびに当てる (`scripts/build-metadata.mjs`、`--apply-only`) ので、翻訳メモリーは訳したときの文のままです。インラインコードは `splitUiInlineCode` (9 節) か DOM レンダラーで表示します。
 

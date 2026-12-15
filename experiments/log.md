@@ -252,3 +252,34 @@
 - release.yml (0.1.1 から、npm の trusted publishing で stage → 承認) と CHANGELOG 0.1.0 を足した (d620be0)。0.1.0 は手で公開する。
 - rStats.js の dev/ui-meta に scaffold の作り直し (既定値の読み違いの修正が仕様 34 件に反映) と README の行を足し 100fc15e3 に。
   そのコミットからメタデータと言語ファイルを作り直した: 中身の差 0 (ヘッダーの ref・commit だけ)。
+
+## 2026-12-16 — 0.1.1 の準備 (公開中のサンプルの確認で見つかった 4 件)
+
+公開中のサンプル (en・ja・de、13 個のボタン全部) の確認で見つかった 4 件を直した。
+
+1. 最初のクリックで失敗する 3 つのフォーム (平均値・2 群比較・NLS の要約。どれも空で始まっていた)。→ どのフォームも例の値で始め、最初のクリックで動くようにした。平均値は 6 個の数、2 群比較は `outcome ~ group` と例のデータセット (ピッカーの選択肢と同じ object なので選ばれて見える)。当てはめ結果を受けるフォーム (emmeans・lmerAnova・glmerAnova・nlsAnova・nlsSummary・princompPredict) のために、読み込み時に lmer 2 つ・glmer 2 つ・nls 2 つ (簡単なモデルと入れ子のモデル)・princomp 1 つを当てはめて登録し、選んでおく (当てはめのボタンはさらに登録する)。出力の最初の文は「例の当てはめを選んであります」の形に直した (en・ja)。
+2. 入力エラーがどの言語でも英語 (`x: A value is required for x.`)。→ ライブラリで訳せるようにした。`UiInputError` は `code`・`path`・英語の `message` をそのまま持ち、`messageId`・`params` (`label`・`path`・`interval`)・`labelMessageId` (欄の labelMessageId か createUiControlMessageId) を足した (互換のため省略可能)。`formatUiInputError(error, translator?)` は、表示名を translator で訳し (なければ定義の表示名、それもなければ path)、文を translator → パッケージの英語 → `message` の順に探す。DOM レンダラーに `errors` を足した (欄の下に `small.rstats-ui-error`、入力に `aria-invalid`。どの欄でもないものはフォームの先頭の `div.rstats-ui-errors`)。
+   - src/ を全部見て、出るエラーは 9 種: required、type (型の不一致、rest 引数が配列でない)、choice、range (範囲、範囲のある整数、整数だけ)、unknown-control (欄にない鍵、`__proto__` などの予約名)。型にある `shape` はどこからも出ない (予約と文書に書いた)。条件式は例外で、UiInputError にはならない。レンダラー自身の入力の文 (`ui.input.invalid` など) は前から 8 言語にある。
+   - 範囲は区間の記法 (`[0, 1]`・`(0, ∞)`・`(−∞, 1)`) で、言語によらない。
+   - 文は `locales/<言語>/renderer.json` (ID `ui.error.*`)。en・ja は `scripts/build-metadata.mjs` の RENDERER_MESSAGES と en・ja のファイルに、他の 6 言語は私が訳して `translations/<言語>.json` に入れ、`translate-locales.mjs --apply-only` で作り直した (API は呼んでいない)。各言語 12,456 → 12,465 件。index.json ではこの 6 言語の 54 件も「memory から」(機械翻訳) に数えられる。ja は欄の名前を「」で囲む (語の後の助詞が自然になる)。ko は助詞を避けて「'{label}' 항목」の形。
+3. チェックボックス (「欠測値を除く」など) が行の中央に置かれていた (サンプルの CSS の `width: 100%` が当たっていた)。→ サンプルの CSS で `:has(> input[type="checkbox"])` の欄を 2 列にし、チェックボックスを左端、表示名をその右、説明を下に。レンダラーは変えていない。1280 px と 360 px で、チェックボックスの左端が他の欄の入力と揃い、表示名が同じ行にあることを試験で確かめた (CSS を外すと落ちることも確かめた)。
+4. 結果が JSON のまま。→ rStats.js の `toBlocks` と `resolveText` (`@numero-uno-jpn/rstats/format`、jsDelivr から) で表にした。ja は `localeJa()`、他の言語は英語 (サンプルの他の文と同じ)。見出しと行は段落、fields と table は `<table>` (幅が足りなければ横に動く枠の中)、list は `<ul>`、プログラマー向けの注は出さない。平均値は 1 行の表 (format で数を整える)。nlsSummary は係数の行列を toBlocks が名前だけ並べるので、行列から表を組んだ。emmeans は emmSummary (信頼区間つき)。全体の JSON は `<details>` に (型付き配列は配列に)。出力の要素は `<output>` から `div.result` に (表と details を入れるため)。
+   - 1 回の実行の入力エラーは、欄の下 (レンダラーの `errors`) と出力に、ページの言語と欄の表示名で出す。
+
+試験
+
+- `test/errors.test.ts` (18 件): 9 個の ID と code・path・params・labelMessageId、ドイツ語の translator で訳した表示名、英語への戻り (translator なし・文のない言語・ko の表示名だけ)、messageId のないエラー、本物のメタデータ (mean) の日本語、全 8 言語に文があり placeholder が英語と同じ、src の英語と en の renderer.json と build-metadata.mjs が同じ。
+- `test/renderer.browser.mjs` に 2 件 (欄の下の日本語の文と aria-invalid、欄でないエラーは先頭)。
+- `test/sample-first-click.browser.mjs` (新規、test:browser に入れた): en・ja・de で、新しいページで 13 個のボタンを 1 回ずつ、ページの順と逆の順 (当てはめを受けるフォームが先) で押し、どの結果にも表があり、エラーの文もページのエラーもないこと。en・ja では 2 群比較のデータを外して実行し、欄と出力に「「<表示名>」を指定してください。」(en は「<label> is required.」) が出ること。`BASE_URL` で手元のサーバー (jsDelivr から rStats.js)、`SCREENSHOTS` で画面写真。
+- サンプルの経路づけ (site/ と node_modules の rStats.js) を `test/helpers/sample-routes.mjs` に出し、`ui-generated-app.browser.mjs` もそれを使う。その試験は結果の JSON を `<pre>` から読むように、最初の文の変更に合わせて直した。
+- 確かめ: 型検査、vitest 14 ファイル 157 件 (Node 24.19.0 と Node 22.24.0)、ブラウザー 61 件 (サンプル 32 + レンダラー 15 + 最初のクリック 14)、`npm pack --dry-run` (185 ファイル、2.0 MB)。127.0.0.1:8767 で site/ を出し (`/usr/bin/python3 -m http.server`)、rStats.js は jsDelivr から、en・ja・de で最初のクリックの試験 14 件すべて通過。画面写真は `/Users/umetaninaoyuki/.claude/jobs/e76da9c2/tmp/b/011/` (en・ja の 1280 px と 360 px のページ全体、平均値のフォーム)。
+
+版と文書
+
+- package.json (と package-lock.json の自分の版) を 0.1.1 に。CHANGELOG 0.1.1 (Fixed・Changed)。README (en, ja) に入力エラーの項と例、手引き (en, ja) の 3 節 (エラーの文と表)・4 節 (`errors`)・7 節 (renderer.json にエラーの文、件数 12,465)、版の表記を 0.1.1 に。サンプルの README に例の値・表・エラーの段落。
+
+残したこと
+
+- CHANGELOG の 0.1.0 の見出しは「Unreleased」のまま (npm では 2026-12-15 19:56 UTC に公開済み。触っていない)。
+- 他の 6 言語のサンプルの画面の文と結果の表の語は英語のまま (依頼どおり)。rStats.js の `/locales` には de などの format の辞書があるので、使えば表の語も訳せる。
+- 例の当てはめは読み込み時に 7 回の当てはめをする (手元では数十 ms)。

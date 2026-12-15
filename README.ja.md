@@ -2,7 +2,7 @@
 
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`。結果が R と一致する TypeScript の統計ライブラリ) の統計関数の設定画面を生成する、特定の UI フレームワークに依存しない部品です。
 
-**0.1.0 は試験的な版です。** 0.x の間は API とメタデータの形式が変わることがあります。
+**0.1.1 は試験的な版です。** 0.x の間は API とメタデータの形式が変わることがあります。
 
 [English](README.md) · [案内](docs/guide.ja.md) · [サンプルアプリ](https://numero-uno-jpn.github.io/rstats-ui/)
 
@@ -11,6 +11,7 @@
 - **rStats.js 1.45.0 の全公開関数のメタデータ** (923 関数、1036 overload): 引数と option の欄ごとに、部品の種類・表示名・説明・既定値・選択肢・値の範囲・当てはまる条件 (`visibleWhen`。当てはめ結果の種類による条件を含む)。rStats.js の TypeScript の宣言と機械可読な仕様 (rStats-CS) から生成し、分野ごとのファイル (`metadata/<分野>.json`、合計約 3 MB) に分けています。
 - **8 言語の文**。鍵は短く安定したメッセージ ID です (`emmeans:sig-01:options.lmerDf:label`)。英語と日本語は rStats.js から、簡体字中国語・韓国語・スペイン語・ドイツ語・フランス語・ブラジルのポルトガル語 (rStats.js の `/locales` と同じ言語とタグ) は機械翻訳です。言語と分野ごとのファイル (`locales/<言語>/<分野>.json`) なので、アプリは表示するフォームの文だけを読みます。文はフォームに出す形で書き出します。rStats.js の TSDoc のリンクはインラインコードにし (`{@link lm}` は `` `lm` ``)、DOM レンダラーは `<code>` で描き、他のフレームワークには `splitUiInlineCode` で分けて渡せます。言語ごとに 1 つの概念に 1 つの語を当てます (docs/guide.ja.md の 7 節)。
 - **小さな実行部分**: 関数のフォームを解決し、DOM に描き (自前の部品でも描けます)、フォームの値を関数の引数に直します (必須・選択肢・確かめ済みの範囲・TypeScript の型を検査。どの欄にも当たらない鍵は `unknown-control` のエラー)。逆向き (`argumentsToFormValues`、既存の呼び出しの編集用) もあります。文書の既定値と同じ値や、空にした (`undefined` の) 値は渡さないので、人が書くのと同じ呼び出しになります。DOM レンダラーは文字で打ったベクトルと行列 (1 行ずつ改行) を読み、描いたフォームごとに別の要素 ID を付けます (`idPrefix`)。
+- **入力エラーもどの言語でも**: エラーは `code`・`path`・英語の `message` に加えてメッセージ ID と引数を持ち、`formatUiInputError(error, translator)` がフォームの言語の文にします (欄の名前は訳した表示名。訳がなければ英語)。DOM レンダラーは欄の下に出します (`errors`)。
 
 計算は rStats.js の関数が行います。このパッケージは統計の計算をしません。
 
@@ -28,7 +29,7 @@ ESM のみ。Node.js 22 以上、または現行のブラウザー。`@numero-un
 import { emmeans } from "@numero-uno-jpn/rstats/emmeans";
 import { lmer } from "@numero-uno-jpn/rstats/mixed";
 import metadata from "@numero-uno-jpn/rstats-ui/metadata/emmeans.json" with { type: "json" };
-import { invokeUiFunction, renderUiForm, resolveUiDefinition } from "@numero-uno-jpn/rstats-ui";
+import { formatUiInputError, invokeUiFunction, renderUiForm, resolveUiDefinition } from "@numero-uno-jpn/rstats-ui";
 
 const fit = lmer("y ~ treatment + (1 | subject)", data);
 const definition = resolveUiDefinition(metadata, "emmeans", "sig-01");
@@ -46,7 +47,7 @@ render();
 
 const result = invokeUiFunction(emmeans, definition, values, context);
 if (result.ok) console.log(result.value);
-else console.log(result.errors);
+else console.log(result.errors.map((error) => formatUiInputError(error))); // 第 2 引数に translator を渡すとその言語 (案内の 7 節)
 ```
 
 当てはめ結果・データフレーム・行列・record の欄には、アプリのアダプター (アプリが持つ object を選ぶ部品) が要ります。書き方、アダプターが要る欄の一覧、条件、値の範囲、言語の切り替えは [案内](docs/guide.ja.md) にあります。

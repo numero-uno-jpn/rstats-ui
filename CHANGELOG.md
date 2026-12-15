@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
 breaking changes.
 
+## 0.1.1 - Unreleased
+
+### Fixed
+
+- The sample: three forms failed on a first click because they started empty ("Compute a mean", "Two-group
+  comparison", "Summarize the chosen NLS model"). Every form now starts with example values and runs on a first click:
+  the mean's numbers, the comparison's formula (`outcome ~ group`) with the sample data set chosen, and a fitted model
+  in each form that takes one (two lmer, two glmer and two nls fits and a PCA, fitted and registered when the page
+  loads). The values stay editable.
+- The input errors were English in every language (`x: A value is required for x.`). They can now be shown in the
+  form's language with the control's translated label (`formatUiInputError`, below); the sample does so.
+- The sample's check boxes ("Remove missing values") were stretched across their row and centred; they now sit at the
+  start of the row, beside their label, at any width.
+
+### Changed
+
+- `UiInputError` keeps `code`, `path` and the English `message`, and gains `messageId`, `params` (`label`, `path`,
+  `interval`) and `labelMessageId`. `formatUiInputError(error, translator?)` gives its text in the translator's
+  language with the control's translated label, and English when the translator has none; `UI_INPUT_ERROR_MESSAGES`
+  lists the 9 message IDs (`required`, `type` and a rest parameter's, `choice`, three of `range`, two of
+  `unknown-control`). Their texts are in `locales/<locale>/renderer.json` in all eight languages (12,465 messages per
+  language).
+- `renderUiForm` takes `errors`: each shown under its control (`small.rstats-ui-error`, the input `aria-invalid`), or
+  at the top of the form when its path is no visible control (`div.rstats-ui-errors`).
+- The sample shows a result's main numbers as tables (rStats.js's `toBlocks` and `resolveText`: Japanese for `ja`,
+  English for the other languages), with the whole result as JSON in a collapsed `<details>`; its outputs are
+  `div.result` elements. Input errors are shown at the controls and in the output.
+- `npm run test:browser` also runs `test/sample-first-click.browser.mjs`: every button of the sample clicked once on a
+  fresh page, in English, Japanese and German, in the page's order and in reverse.
+
 ## 0.1.0 - Unreleased
 
 The first, experimental release: settings forms for the functions of
