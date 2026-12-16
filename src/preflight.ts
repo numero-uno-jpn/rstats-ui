@@ -263,7 +263,43 @@ export function preflightUiFunction(
     limitations.push({ code: "preflight.formula-column-resolution", messageId: "ui.preflight.unknown", params: { path: "formula" } });
   }
   if (definition.preflightConditions?.length) {
-    limitations.push({ code: "preflight.conditions-not-evaluated", messageId: "ui.preflight.unknown", params: { path: "conditions" } });
+    const conditionData: Record<string, unknown> = {
+      ...values,
+      values,
+      ...(options.context?.fitClass ? { fitClass: options.context.fitClass } : {}),
+    };
+    if (adapter) {
+      const data: Record<string, unknown> = {};
+      for (const name of adapter.columnNames()) {
+        const column = adapter.readColumn(name);
+        if (column !== undefined) data[name] = Array.from(column);
+      }
+      conditionData.data = data;
+    }
+    for (const condition of definition.preflightConditions) {
+      if (condition.overloads.length && !condition.overloads.includes(definition.overloadId)) continue;
+      let result: unknown;
+      try {
+        result = condition.expression
+          ? evaluatePreflightExpression(condition.expression, conditionData, { requires: condition.requires })
+          : undefined;
+      } catch {
+        result = undefined;
+      }
+      if (result === false) continue;
+      const severity: PreflightFinding["severity"] = result === true
+        ? condition.status === "verified" ? "error" : "warning"
+        : "unknown";
+      findings.push({
+        code: "preflight.condition." + (condition.when || "unspecified"),
+        severity,
+        path: condition.requires?.[0] ?? "conditions",
+        messageId: "ui.preflight.condition",
+        params: { condition: condition.when || "unspecified", expression: condition.expression ?? "" },
+        source: "error-condition",
+        provenance: condition.status === "verified" ? "verified" : condition.status === "reviewed" ? "human" : "llm",
+      });
+    }
   }
 
   let dataUsageEstimate: DataUsageEstimate | undefined;
