@@ -122,6 +122,26 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
     "pt-BR": "A escala inferida da coluna {column} não é aceita para {role}.",
   },
+  "preflight.scale.mismatch.remedy": {
+    en: "Choose a column with an accepted scale, or confirm and set an explicit scale override.",
+    ja: "受け入れられる尺度の列を選ぶか、内容を確認して尺度を明示的に上書きしてください。",
+    "zh-Hans": "请选择符合尺度要求的列，或确认含义后显式设置尺度覆盖。",
+    ko: "허용되는 척도의 열을 선택하거나 의미를 확인한 뒤 척도 재정의를 지정하세요.",
+    es: "Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
+    de: "Wählen Sie eine Spalte mit zulässiger Skala oder bestätigen Sie sie und legen Sie eine explizite Überschreibung fest.",
+    fr: "Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
+    "pt-BR": "Escolha uma coluna com escala aceita ou confirme e defina uma substituição explícita.",
+  },
+  "preflight.scale.unknown.remedy": {
+    en: "Check the column's meaning manually; if known, provide a scale override.",
+    ja: "列の意味を確認し、分かっている場合は尺度の上書きを指定してください。",
+    "zh-Hans": "请手动确认列的含义；如果已知，请提供尺度覆盖。",
+    ko: "열의 의미를 직접 확인하고, 알고 있다면 척도 재정의를 제공하세요.",
+    es: "Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
+    de: "Prüfen Sie die Bedeutung der Spalte manuell und geben Sie bei Bedarf eine Skalenüberschreibung an.",
+    fr: "Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
+    "pt-BR": "Verifique manualmente o significado da coluna; se souber, informe uma substituição de escala.",
+  },
   "preflight.unknown": {
     en: "This condition cannot be checked with the available input data.",
     ja: "利用できる入力データでは、この条件を確認できません。",
@@ -158,9 +178,14 @@ export function formatPreflightFinding(
     : locale === "pt" || locale.startsWith("pt-") ? "pt-BR" : locale.split("-")[0]!;
   const localizedFallback = DEFAULT_MESSAGES[finding.messageId]?.[locale] ?? DEFAULT_MESSAGES[finding.messageId]?.[language] ?? fallback;
   const message = translated ?? (localizedFallback ? fill(localizedFallback, finding.params) : finding.messageId);
-  const remedy = finding.remedyMessageId
+  const remedyFallback = finding.remedyMessageId
+    ? DEFAULT_MESSAGES[finding.remedyMessageId]?.[locale] ?? DEFAULT_MESSAGES[finding.remedyMessageId]?.[language]
+      ?? DEFAULT_MESSAGES[finding.remedyMessageId]?.en
+    : undefined;
+  const translatedRemedy = finding.remedyMessageId
     ? translator?.translate(finding.remedyMessageId, finding.params)
     : undefined;
+  const remedy = translatedRemedy ?? (remedyFallback ? fill(remedyFallback, finding.params) : undefined);
   return { message, ...(remedy ? { remedy } : {}) };
 }
 
@@ -204,10 +229,11 @@ export function preflightUiFunction(
         const compatible = inferred.scales.some((scale) => control.acceptedScales!.includes(scale));
         if (inferred.status === "unknown" || inferred.certainty !== "high") {
           findings.push({ code: "preflight.scale.unknown", severity: "unknown", path: control.path,
-            messageId: "preflight.unknown", params: { path: control.path }, source: "scale", provenance: "human" });
+            messageId: "preflight.unknown", remedyMessageId: "preflight.scale.unknown.remedy",
+          params: { path: control.path }, source: "scale", provenance: "human" });
         } else if (!compatible) {
           findings.push({ code: "preflight.scale.mismatch", severity: "warning", path: control.path,
-            messageId: "preflight.scale.mismatch",
+            messageId: "preflight.scale.mismatch", remedyMessageId: "preflight.scale.mismatch.remedy",
             params: { column: selected, role: control.semanticRole ?? "input" },
             observed: inferred.scales.join(", "), expected: control.acceptedScales.join(", "),
             source: "scale", provenance: "human" });

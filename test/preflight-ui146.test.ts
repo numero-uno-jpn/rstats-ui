@@ -39,6 +39,8 @@ describe("preflight UI-146", () => {
     const inferred = preflightUiFunction(def, { x: "x" }, { adapter });
     expect(inferred.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
     expect(inferred.findings.some((finding) => finding.code === "preflight.scale.unknown")).toBe(true);
+    const unknownFinding = inferred.findings.find((finding) => finding.code === "preflight.scale.unknown");
+    expect(unknownFinding?.remedyMessageId).toBe("preflight.scale.unknown.remedy");
     const overridden = preflightUiFunction(def, { x: "x" }, { adapter, scaleOverrides: { x: "survival-time" } });
     expect(overridden.findings.some((finding) => finding.source === "scale")).toBe(false);
   });
@@ -67,6 +69,9 @@ describe("preflight UI-146", () => {
         id === "ui.error.required" ? String(params?.label) + " は必須です。" : undefined,
     });
     expect(message.message).toContain("値 は必須です。");
+    const withRemedy = formatPreflightFinding({ ...finding, remedyMessageId: "preflight.scale.unknown.remedy" },
+      { locale: "ja-JP", translate: () => undefined });
+    expect(withRemedy.remedy).toContain("列の意味を確認");
   });
   it("reports unknown formula rules as limitations without evaluating expressions", () => {
     const result = preflightUiFunction(definition({ columnRoles: [{

@@ -31,9 +31,9 @@
 
 ## 独立再点検: 区切り 1〜3 の修正
 - 再点検で見つけた問題と修正: map 型の levels が argument 直下にある場合の keys 解決漏れ、formula の keysFrom を未対応のまま complete と誤認し得る点、columnRole selector の cbind 欠落、option の dataRole / acceptedScales 型欠落を修正。
-- UI: 複数の levels key を同じ control で編集すると古い値で上書きする問題を修正。pair/order picker の文言を 8 言語 fallback にし、アプリ adapter が標準 picker を上書きできる順に変更。
+- UI: 複数の levels key を同じ control で編集すると古い値で上書きする問題を修正。pair/order picker の文言を 8 言語 fallback にし、アプリ adapter が標準 picker を上書きできる順に変更。複合 picker のラベル・エラー説明を内部の操作要素にも関連付けた。
 - 尺度: 大規模列の異なる値の集計を二次時間から Set の線形走査に変更。低確度の尺度推定で候補を incompatible として除外しない。override の prototype 継承値を誤読しない。
-- preflight: input finding に labelMessageId を保持し、欄名も翻訳できるようにした。locale の地域タグを含む場合の言語 fallback を補強。scaleOverrides を追加。
+- preflight: input finding に labelMessageId を保持し、欄名も翻訳できるようにした。locale の地域タグを含む場合の言語 fallback を補強。scaleOverrides と、尺度 mismatch / unknown の 8 言語 remedy を追加。
 - dataUsage: NaN/null と Infinity を missing / nonFinite に分離。空文字は levels 専用の欠測扱いとし、一般の missing にはしない。除外方針が関数ごとに異なるため、観測パターンは estimated とし nExpectedUsed を断定しない。未読列・行数不明・関数側の除外規則未確定は limitation として返す。reason 型に rStats.js 側の unmatched を追加。
 - 残る制限: formula の列抽出、keysFrom の候補値取得、preflightConditions の評価、missingWeight / zeroWeight / notInLevels 等の関数固有の理由の見積もりは未実装。stage 4 の評価器移植は開始していない。
 - 手順上の注意: check-1.md が無いまま区切り 2、check-2.md が無いまま区切り 3 に進んでいた。これは指示書の往復手順に反するため、区切り 1〜3 はユーザー検査・受入れ前の未確定状態とする。check-1〜3 の結果を受け取るまで追加の区切りへ進まない。
