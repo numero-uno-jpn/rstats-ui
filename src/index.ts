@@ -36,6 +36,7 @@ export {
 export { argumentsToFormValues, buildFunctionArguments, invokeUiFunction } from "./arguments.js";
 export { columnCandidates, inferColumnScales } from "./columnScales.js";
 export { formatPreflightFinding, preflightUiFunction } from "./preflight.js";
+export { evaluatePreflightExpression, parsePreflightExpression, PREFLIGHT_UNKNOWN } from "./preflightExpr.js";
 export { defaultBinaryLevels, distinctLevelValues, expectedLevelCount, levelValueKey, validateLevelListValue } from "./levels.js";
 export type { InvokeUiFunctionResult } from "./arguments.js";
 export type {
