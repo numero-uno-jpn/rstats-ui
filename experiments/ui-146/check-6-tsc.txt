@@ -1,0 +1,4 @@
+src/preflight.ts(284,78): error TS2379: Argument of type '{ requires: readonly string[] | undefined; }' is not assignable to parameter of type '{ readonly requires?: readonly string[]; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+src/preflightExpr.ts(67,184): error TS2532: Object is possibly 'undefined'.
+src/preflightExpr.ts(68,187): error TS2532: Object is possibly 'undefined'.
+src/preflightExpr.ts(69,201): error TS2532: Object is possibly 'undefined'.
