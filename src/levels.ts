@@ -39,6 +39,7 @@ export function validateLevelListValue(config: UiLevelListMetadata, value: unkno
   if (candidates) {
     const candidateKeys = new Set(candidates.map(levelValueKey));
     if (keys.some((key) => !candidateKeys.has(key!))) return "unlisted";
+    if (config.meaning === "binary" && keys.length !== candidateKeys.size) return "unlisted";
     if (config.meaning !== "binary" && keys.length !== candidateKeys.size) return "incomplete";
   }
   return undefined;
