@@ -1,6 +1,6 @@
 import { buildFunctionArguments } from "./arguments.js";
 import { inferColumnScales } from "./columnScales.js";
-import { evaluatePreflightExpression, PREFLIGHT_UNKNOWN } from "./preflightExpr.js";
+import { evaluatePreflightExpression } from "./preflightExpr.js";
 import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
@@ -142,6 +142,16 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     de: "Prüfen Sie die Bedeutung der Spalte manuell und geben Sie bei Bedarf eine Skalenüberschreibung an.",
     fr: "Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
     "pt-BR": "Verifique manualmente o significado da coluna; se souber, informe uma substituição de escala.",
+  },
+  "ui.preflight.condition": {
+    en: "A metadata-defined condition may indicate an invalid input: {condition}.",
+    ja: "メタデータで定義された条件が入力の不正を示している可能性があります：{condition}。",
+    "zh-Hans": "元数据定义的条件可能表明输入无效：{condition}。",
+    ko: "메타데이터에 정의된 조건이 입력 오류를 나타낼 수 있습니다: {condition}.",
+    es: "Una condición definida en los metadatos puede indicar una entrada no válida: {condition}.",
+    de: "Eine in den Metadaten definierte Bedingung kann auf eine ungültige Eingabe hinweisen: {condition}.",
+    fr: "Une condition définie dans les métadonnées peut indiquer une entrée invalide : {condition}.",
+    "pt-BR": "Uma condição definida nos metadados pode indicar uma entrada inválida: {condition}.",
   },
   "ui.preflight.unknown": {
     en: "This condition cannot be checked with the available input data.",
