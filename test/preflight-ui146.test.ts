@@ -27,7 +27,7 @@ describe("preflight UI-146", () => {
     expect(result.dataUsageEstimate?.dropped[0]?.rows).toEqual([2]);
     expect(result.dataUsageEstimate?.dropped[0]?.certainty).toBe("estimated");
     expect(result.limitations.some((item) => item.code === "preflight.data.usage-policy-unknown")).toBe(true);
-    expect(result.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
+    expect(result.findings.some((finding) => finding.code === "ui.preflight.scale.mismatch")).toBe(false);
   });
   it("uses scale overrides and keeps unconfirmed scales non-blocking", () => {
     const def = definition({
@@ -37,10 +37,10 @@ describe("preflight UI-146", () => {
     });
     const adapter = { rowCount: () => 3, columnNames: () => ["x"], readColumn: () => [1, 2, 3] };
     const inferred = preflightUiFunction(def, { x: "x" }, { adapter });
-    expect(inferred.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
+    expect(inferred.findings.some((finding) => finding.code === "ui.preflight.scale.mismatch")).toBe(false);
     expect(inferred.findings.some((finding) => finding.code === "preflight.scale.unknown")).toBe(true);
     const unknownFinding = inferred.findings.find((finding) => finding.code === "preflight.scale.unknown");
-    expect(unknownFinding?.remedyMessageId).toBe("preflight.scale.unknown.remedy");
+    expect(unknownFinding?.remedyMessageId).toBe("ui.preflight.scale.unknown.remedy");
     const overridden = preflightUiFunction(def, { x: "x" }, { adapter, scaleOverrides: { x: "survival-time" } });
     expect(overridden.findings.some((finding) => finding.source === "scale")).toBe(false);
   });
@@ -70,7 +70,7 @@ describe("preflight UI-146", () => {
     });
     expect(message.message).toContain("値 は必須です。");
     const finding: PreflightFinding = { code: "preflight.scale.unknown", severity: "unknown", path: "x",
-      messageId: "preflight.unknown", remedyMessageId: "preflight.scale.unknown.remedy", params: { path: "x" },
+      messageId: "ui.preflight.unknown", remedyMessageId: "ui.preflight.scale.unknown.remedy", params: { path: "x" },
       source: "scale", provenance: "human" };
     const withRemedy = formatPreflightFinding(finding,
       { locale: "ja-JP", translate: () => undefined });
@@ -84,8 +84,8 @@ describe("preflight UI-146", () => {
     expect(result.limitations.some((item) => item.code === "preflight.formula-column-resolution")).toBe(true);
   });
   it("formats fallback messages in the selected locale", () => {
-    const finding: PreflightFinding = { code: "preflight.scale.mismatch", severity: "warning", path: "x",
-      messageId: "preflight.scale.mismatch", params: { column: "group", role: "response" },
+    const finding: PreflightFinding = { code: "ui.preflight.scale.mismatch", severity: "warning", path: "x",
+      messageId: "ui.preflight.scale.mismatch", params: { column: "group", role: "response" },
       source: "scale", provenance: "human" };
     expect(formatPreflightFinding(finding, { locale: "ja", translate: () => undefined } as never).message)
       .toContain("列 group");
