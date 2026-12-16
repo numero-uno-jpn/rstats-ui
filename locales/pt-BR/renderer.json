@@ -1,8 +1,4 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"renderer","messages":{
-"preflight.scale.mismatch":"A escala inferida da coluna {column} não é aceita para {role}.",
-"preflight.scale.mismatch.remedy":"Escolha uma coluna com escala aceita ou confirme e defina uma substituição explícita.",
-"preflight.scale.unknown.remedy":"Verifique o significado da coluna manualmente; se souber, informe uma substituição de escala.",
-"preflight.unknown":"Esta condição não pode ser verificada com os dados disponíveis.",
 "ui.adapter.required":"Esta entrada precisa de um adaptador de aplicação para o widget {widget}.",
 "ui.error.choice":"Escolha um dos valores listados para “{label}”.",
 "ui.error.integer":"O valor de “{label}” deve ser um número inteiro.",
@@ -20,6 +16,10 @@
 "ui.levels.move-down":"Mover para baixo",
 "ui.levels.move-up":"Mover para cima",
 "ui.levels.second":"Valor para 1",
+"ui.preflight.scale.mismatch":"A escala inferida da coluna {column} não é aceita para {role}.",
+"ui.preflight.scale.mismatch.remedy":"Escolha uma coluna com escala aceita ou confirme e defina uma substituição explícita.",
+"ui.preflight.scale.unknown.remedy":"Verifique o significado da coluna manualmente; se souber, informe uma substituição de escala.",
+"ui.preflight.unknown":"Esta condição não pode ser verificada com os dados disponíveis.",
 "ui.select.placeholder":"Escolha...",
 "ui.widget.unsupported":"Widget não suportado: {widget}"
 }}

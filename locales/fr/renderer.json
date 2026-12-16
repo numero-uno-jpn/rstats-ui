@@ -1,8 +1,4 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"renderer","messages":{
-"preflight.scale.mismatch":"L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
-"preflight.scale.mismatch.remedy":"Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
-"preflight.scale.unknown.remedy":"Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
-"preflight.unknown":"Cette condition ne peut pas être vérifiée avec les données disponibles.",
 "ui.adapter.required":"Cette entrée nécessite un adaptateur d'application pour le widget {widget}.",
 "ui.error.choice":"Choisissez l'une des valeurs proposées pour « {label} ».",
 "ui.error.integer":"La valeur de « {label} » doit être un entier.",
@@ -20,6 +16,10 @@
 "ui.levels.move-down":"Descendre",
 "ui.levels.move-up":"Monter",
 "ui.levels.second":"Valeur pour 1",
+"ui.preflight.scale.mismatch":"L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
+"ui.preflight.scale.mismatch.remedy":"Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
+"ui.preflight.scale.unknown.remedy":"Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
+"ui.preflight.unknown":"Cette condition ne peut pas être vérifiée avec les données disponibles.",
 "ui.select.placeholder":"Choisir...",
 "ui.widget.unsupported":"Widget non pris en charge : {widget}"
 }}

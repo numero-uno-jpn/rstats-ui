@@ -1,8 +1,4 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
-"preflight.scale.mismatch":"La escala inferida de la columna {column} no se acepta para {role}.",
-"preflight.scale.mismatch.remedy":"Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
-"preflight.scale.unknown.remedy":"Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
-"preflight.unknown":"Esta condición no se puede comprobar con los datos disponibles.",
 "ui.adapter.required":"Esta entrada necesita un adaptador de aplicación para el control {widget}.",
 "ui.error.choice":"Elija uno de los valores de la lista para «{label}».",
 "ui.error.integer":"El valor de «{label}» debe ser un número entero.",
@@ -20,6 +16,10 @@
 "ui.levels.move-down":"Bajar",
 "ui.levels.move-up":"Subir",
 "ui.levels.second":"Valor para 1",
+"ui.preflight.scale.mismatch":"La escala inferida de la columna {column} no se acepta para {role}.",
+"ui.preflight.scale.mismatch.remedy":"Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
+"ui.preflight.scale.unknown.remedy":"Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
+"ui.preflight.unknown":"Esta condición no se puede comprobar con los datos disponibles.",
 "ui.select.placeholder":"Elija...",
 "ui.widget.unsupported":"Control no compatible: {widget}"
 }}
