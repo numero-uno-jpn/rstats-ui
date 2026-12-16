@@ -20,7 +20,7 @@
 - クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コードと rStats.js の設計文書・契約・スキーマのみ。
 
 ## 区切り 3: preflight (判定式を除く)
-- 答えた check: check-1.md / check-2.md は未作成。
+- 答えた check: check-1.md / check-2.md / check-3.md は未作成。
 - 変更ファイル: src/types.ts, src/preflight.ts, src/index.ts, src/domRenderer.ts, test/preflight-ui146.test.ts。
 - 公開 API: preflightUiFunction, formatPreflightFinding。入力検証は buildFunctionArguments を再利用し、統計関数を呼ばない。adapter が直接選択列を読める場合に尺度の警告と missing 行数を見積もる。includeRows は既定 false。
 - dataUsageEstimate: row 単位で missing を集計し、exact / unknown を区別する。未読列・行数不明は unknown とし、重複する欠測行は nExpectedUsed の計算で一度だけ数える。
