@@ -1,10 +1,11 @@
 import { buildFunctionArguments } from "./arguments.js";
 import { inferColumnScales } from "./columnScales.js";
-import { UI_INPUT_ERROR_MESSAGES } from "./errors.js";
+import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
+import type { UiTranslator } from "./i18n.js";
 import type {
   DataUsageEstimate, DataUsageEstimateDrop, PreflightDataAdapter, PreflightFinding,
   PreflightLimitation, PreflightOptions, PreflightResult, ResolvedUiDefinition,
-  UiColumnInput, UiInputError, UiScalar, UiTranslator,
+  UiInputError, UiScalar,
 } from "./types.js";
 
 function getPath(values: Readonly<Record<string, unknown>>, path: string): unknown {
