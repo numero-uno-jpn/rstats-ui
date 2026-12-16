@@ -16,6 +16,7 @@
 "ui.levels.move-down":"Move down",
 "ui.levels.move-up":"Move up",
 "ui.levels.second":"1 / second",
+"ui.preflight.condition":"A metadata-defined condition may indicate an invalid input: {condition}.",
 "ui.preflight.scale.mismatch":"Column {column} has an inferred scale that is not accepted for {role}.",
 "ui.preflight.scale.mismatch.remedy":"Choose a column with an accepted scale, or confirm and set an explicit scale override.",
 "ui.preflight.scale.unknown.remedy":"Check the column's meaning manually; if known, provide a scale override.",

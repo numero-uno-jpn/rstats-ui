@@ -16,6 +16,7 @@
 "ui.levels.move-down":"Nach unten",
 "ui.levels.move-up":"Nach oben",
 "ui.levels.second":"Wert für 1",
+"ui.preflight.condition":"Eine in den Metadaten definierte Bedingung kann auf eine ungültige Eingabe hinweisen: {condition}.",
 "ui.preflight.scale.mismatch":"Die geschätzte Skala der Spalte {column} ist für {role} nicht zulässig.",
 "ui.preflight.scale.mismatch.remedy":"Wählen Sie eine Spalte mit zulässiger Skala oder bestätigen Sie sie und legen Sie eine explizite Überschreibung fest.",
 "ui.preflight.scale.unknown.remedy":"Prüfen Sie die Bedeutung der Spalte manuell und geben Sie bei Bedarf eine Skalenüberschreibung an.",

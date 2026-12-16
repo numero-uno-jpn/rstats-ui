@@ -16,6 +16,7 @@
 "ui.levels.move-down":"Descendre",
 "ui.levels.move-up":"Monter",
 "ui.levels.second":"Valeur pour 1",
+"ui.preflight.condition":"Une condition définie dans les métadonnées peut indiquer une entrée invalide : {condition}.",
 "ui.preflight.scale.mismatch":"L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
 "ui.preflight.scale.mismatch.remedy":"Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
 "ui.preflight.scale.unknown.remedy":"Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",

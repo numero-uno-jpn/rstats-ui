@@ -233,6 +233,7 @@
 "A matrix (array of rows).":"Eine Matrix (Array von Zeilen).",
 "A matrix or a vector with the same number of columns as `x`. Defaults to `x`.":"Eine Matrix oder ein Vektor mit derselben Spaltenanzahl wie `x`. Standard: `x`.",
 "A matrix or a vector with the same number of rows as `x`. Defaults to `x`.":"Eine Matrix oder ein Vektor mit gleicher Zeilenzahl wie `x`. Standard: `x`.",
+"A metadata-defined condition may indicate an invalid input: {condition}.":"Eine in den Metadaten definierte Bedingung kann auf eine ungültige Eingabe hinweisen: {condition}.",
 "A number >= -1.":"Eine Zahl >= -1.",
 "A number >= 0.":"Eine Zahl >= 0.",
 "A number.":"Eine Zahl.",

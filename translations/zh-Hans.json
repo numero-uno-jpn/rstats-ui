@@ -233,6 +233,7 @@
 "A matrix (array of rows).":"矩阵（行的数组）。",
 "A matrix or a vector with the same number of columns as `x`. Defaults to `x`.":"与 `x` 列数相同的矩阵或向量。默认为 `x`。",
 "A matrix or a vector with the same number of rows as `x`. Defaults to `x`.":"矩阵或向量，行数须与 `x` 相同。默认为 `x`。",
+"A metadata-defined condition may indicate an invalid input: {condition}.":"元数据定义的条件可能表明输入无效：{condition}。",
 "A number >= -1.":"一个大于等于 -1 的数。",
 "A number >= 0.":"一个大于等于 0 的数。",
 "A number.":"一个数。",

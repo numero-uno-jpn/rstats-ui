@@ -233,6 +233,7 @@
 "A matrix (array of rows).":"Una matriz (array de filas).",
 "A matrix or a vector with the same number of columns as `x`. Defaults to `x`.":"Una matriz o un vector con el mismo número de columnas que `x`. Por defecto, `x`.",
 "A matrix or a vector with the same number of rows as `x`. Defaults to `x`.":"Una matriz o un vector con el mismo número de filas que `x`. Por defecto, `x`.",
+"A metadata-defined condition may indicate an invalid input: {condition}.":"Una condición definida en los metadatos puede indicar una entrada no válida: {condition}.",
 "A number >= -1.":"Un número >= -1.",
 "A number >= 0.":"Un número >= 0.",
 "A number.":"Un número.",

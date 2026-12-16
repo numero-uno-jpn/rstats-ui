@@ -233,6 +233,7 @@
 "A matrix (array of rows).":"행렬(행의 배열)입니다.",
 "A matrix or a vector with the same number of columns as `x`. Defaults to `x`.":"`x`와 열의 수가 같은 행렬 또는 벡터입니다. 기본값은 `x`입니다.",
 "A matrix or a vector with the same number of rows as `x`. Defaults to `x`.":"`x`와 행 수가 같은 행렬 또는 벡터입니다. 기본값은 `x`입니다.",
+"A metadata-defined condition may indicate an invalid input: {condition}.":"메타데이터에 정의된 조건이 입력 오류를 나타낼 수 있습니다: {condition}.",
 "A number >= -1.":"-1 이상의 수입니다.",
 "A number >= 0.":"0 이상의 수입니다.",
 "A number.":"수입니다.",
