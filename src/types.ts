@@ -17,13 +17,15 @@ export interface UiLevelListMetadata {
 export interface UiContractLevelKeyMetadata {
   readonly key?: string; readonly keysFrom?: string; readonly appliesTo?: string; readonly role?: UiSemanticRole; readonly type: string;
   readonly typeParameters?: Readonly<Record<string, unknown>>; readonly description?: string;
-  readonly provenance?: "human" | "llm" | "verified";
+  readonly provenance?: string;
+  readonly [key: string]: unknown;
 }
 export interface UiContractOptionMetadata {
   readonly id: string; readonly type: string; readonly typeParameters?: Readonly<Record<string, unknown>>;
   readonly keys?: readonly UiContractLevelKeyMetadata[];
   readonly dataRole?: UiSemanticRole; readonly acceptedScales?: readonly UiDataScale[];
   readonly description?: string;
+  readonly [key: string]: unknown;
 }
 export interface UiColumnInput {
   readonly name: string;
