@@ -1,0 +1,11 @@
+src/arguments.ts(433,34): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+src/domRenderer.ts(225,59): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+src/domRenderer.ts(303,15): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+src/domRenderer.ts(303,45): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+src/domRenderer.ts(303,63): error TS7006: Parameter 'config' implicitly has an 'any' type.
+src/preflight.ts(93,16): error TS2552: Cannot find name 'DataUsageEstimateDrop'. Did you mean 'DataUsageEstimate'?
+src/preflight.ts(170,42): error TS2379: Argument of type '{ path: string; code: "choice" | "levels" | "range" | "required" | "type"; message: string; messageId: string; params: Readonly<Record<string, string | number | boolean>>; labelMessageId: string | undefined; }' is not assignable to parameter of type 'UiInputError' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+test/levels-ui146.test.ts(14,65): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+test/levels-ui146.test.ts(25,65): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+test/levels-ui146.test.ts(36,65): error TS2339: Property 'levelLists' does not exist on type 'UiControlMetadata'.
+test/preflight-ui146.test.ts(72,52): error TS2304: Cannot find name 'finding'.
