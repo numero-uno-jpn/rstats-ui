@@ -256,6 +256,7 @@ const RENDERER_MESSAGES = {
   "ui.error.integer": ["{label} must be an integer.", "「{label}」は整数で指定してください。"],
   "ui.error.unknown-control": ["{path} is not a setting of this form.", "「{path}」はこのフォームの設定項目ではありません。"],
   "ui.error.unknown-control.reserved": ["The name {path} is not accepted.", "「{path}」という名前は使えません。"],
+  "ui.error.levels.invalid": ["{label} must list {expected} distinct, non-missing values from its input.", "{label} には、入力に含まれる欠測のない異なる値を {expected} 個並べてください。"],
 };
 area = RENDERER_AREA;
 for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { put("en", id, en); put("ja", id, ja); }
