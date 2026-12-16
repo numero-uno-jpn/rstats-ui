@@ -88,7 +88,7 @@ function readPath(context: unknown, path: string): unknown {
     if (!value || typeof value !== "object" || !Object.hasOwn(value, segment)) return undefined;
     value = (value as Record<string, unknown>)[segment];
   }
-  return value === PREFLIGHT_UNKNOWN ? undefined : value;
+  return value;
 }
 function triNot(value: unknown): unknown { return value === undefined ? undefined : !value; }
 function triAnd(a: unknown, b: unknown): unknown { if (a === false || b === false) return false; if (a === undefined || b === undefined) return undefined; return Boolean(a && b); }
