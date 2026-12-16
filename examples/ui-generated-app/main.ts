@@ -1,5 +1,5 @@
 import { mean } from "@numero-uno-jpn/rstats/descriptive";
-import { tTest } from "@numero-uno-jpn/rstats/tests";
+import { survfit, tTest } from "@numero-uno-jpn/rstats/tests";
 import { princomp, princompPredict, varimax, type PrincompResult } from "@numero-uno-jpn/rstats/multivariate";
 import { glmer, glmerAnova, lmer, lmerAnova } from "@numero-uno-jpn/rstats/mixed";
 import { nls, nlsAnova, nlsSummary } from "@numero-uno-jpn/rstats/regression";
@@ -21,6 +21,7 @@ const COEFFICIENT_COLUMNS: Readonly<Record<string, Text>> = {
 import { formatLocaleFor, showInputErrors, showResult, showRunError } from "./result-view.js";
 import type {
   InvokeUiFunctionResult,
+  PreflightDataAdapter,
   ResolvedUiDefinition,
   UiEvaluationContext,
   UiInputError,
@@ -34,8 +35,12 @@ import type {
 import {
   combineUiMetadata,
   createUiLocalizationCatalog,
+  distinctLevelValues,
+  formatPreflightFinding,
   createUiTranslator,
   invokeUiFunction,
+  levelValueKey,
+  preflightUiFunction,
   renderUiForm,
   resolveUiDefinition,
   splitUiInlineCode,
@@ -269,7 +274,7 @@ const NLS_NESTED = { formula: "rate ~ (Vm + delV * treated) * conc / (K + conc)"
 
 async function main(): Promise<void> {
   const { metadata, areas } = await loadMetadata([
-    "mean", "tTest", "lmer", "lmerAnova", "glmer", "glmerAnova", "emmeans", "nls", "nlsAnova", "nlsSummary",
+    "mean", "tTest", "survfit", "lmer", "lmerAnova", "glmer", "glmerAnova", "emmeans", "nls", "nlsAnova", "nlsSummary",
     "princomp", "princompPredict", "varimax",
   ]);
   // the package's locale resources of the areas shown (labels, help and choices of every control, and renderer.json:
@@ -430,6 +435,162 @@ async function main(): Promise<void> {
     const result = invokeUiFunction(tTest, tTestDefinition, tTestForm.values);
     if (succeeded(tTestForm, tTestResultOutput, result)) show(tTestResultOutput, result.value);
   });
+
+
+  // --- survfit: data-backed event-level picker and preflight ------------------------------------------------------
+  const survfitMetadata = find("survfit");
+  const survfitOverload = survfitMetadata.overloads.find((item) =>
+    item.parameters[0]?.name === "formula" && item.parameters[1]?.name === "data");
+  if (!survfitOverload) throw new Error("The survfit formula overload is missing.");
+  const survfitBase = resolveUiDefinition(metadata, survfitMetadata.id, survfitOverload.id);
+  const eventListAvailable = survfitBase.controls.some((control) =>
+    control.levelLists?.some((list) => list.keysFrom === "data" && list.role === "event"));
+  const survData = {
+    time: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    status: ["alive", "dead", "alive", "dead", "alive", "alive", "dead", "alive", "dead", "alive", "dead", "alive"],
+  };
+  const survAdapter: PreflightDataAdapter = {
+    rowCount: () => survData.time.length,
+    columnNames: () => Object.keys(survData),
+    readColumn: (name) => Object.hasOwn(survData, name) ? survData[name as keyof typeof survData] : undefined,
+  };
+  function eventColumn(definition: ResolvedUiDefinition, values: Readonly<Record<string, unknown>>, role: string): string | undefined {
+    const rules = definition.columnRoles?.filter((rule) => rule.role === role) ?? [];
+    if (rules.length !== 1) return undefined;
+    const selector = rules[0]!.selector;
+    if (selector.kind !== "formula-call-argument" || selector.call !== "Surv" || typeof values.formula !== "string") return undefined;
+    const call = /Surv\s*\(([^)]*)\)/i.exec(values.formula);
+    const name = call?.[1]?.split(",")[selector.position - 1]?.trim();
+    return name && /^[A-Za-z_$][\w$]*$/.test(name) ? name : undefined;
+  }
+  function survLevelsAdapter(base: ResolvedUiDefinition): UiWidgetAdapter {
+    return ({ document: doc, control, value, formValues, disabled, onChange }) => {
+      const root = doc.createElement("div");
+      let current: unknown = value;
+      const update = (key: string, next: readonly (string | number | boolean)[] | undefined) => {
+        const map = current !== null && typeof current === "object" && !Array.isArray(current)
+          ? { ...(current as Record<string, unknown>) } : {};
+        if (next) map[key] = [...next]; else delete map[key];
+        current = map;
+        onChange(map);
+      };
+      for (const list of control.levelLists ?? []) {
+        if (!list.key || list.keysFrom !== "data") continue;
+        const colName = list.role ? eventColumn(base, formValues ?? {}, list.role) : undefined;
+        const data = formValues?.data;
+        const values = colName && data && typeof data === "object" ? (data as Record<string, unknown>)[colName] : undefined;
+        const candidates = distinctLevelValues(values);
+        const map = current && typeof current === "object" ? current as Record<string, unknown> : {};
+        const chosen = Array.isArray(map[list.key]) ? map[list.key] as unknown[] : [];
+        const field = doc.createElement("fieldset");
+        const legend = doc.createElement("legend");
+        legend.textContent = list.key + (colName ? " (" + colName + ")" : "");
+        field.append(legend);
+        if (candidates.length === 0) {
+          const note = doc.createElement("p");
+          note.textContent = sampleText("survfit.level.noCandidates");
+          field.append(note);
+        }
+        const selectFor = (labelText: string, selected: unknown) => {
+          const label = doc.createElement("label");
+          label.append(doc.createTextNode(labelText + " "));
+          const select = doc.createElement("select");
+          select.disabled = disabled;
+          const blank = doc.createElement("option");
+          blank.value = "";
+          blank.textContent = sampleText("survfit.level.choose");
+          select.append(blank);
+          candidates.forEach((candidate, index) => {
+            const option = doc.createElement("option");
+            option.value = String(index);
+            option.textContent = String(candidate);
+            option.selected = levelValueKey(candidate) === levelValueKey(selected);
+            select.append(option);
+          });
+          label.append(select);
+          field.append(label);
+          return select;
+        };
+        const first = selectFor(sampleText("survfit.level.censored"), chosen[0]);
+        const second = selectFor(sampleText("survfit.level.event"), chosen[1]);
+        const changed = () => {
+          if (!first.value || !second.value) { update(list.key!, undefined); return; }
+          const a = candidates[Number(first.value)]!;
+          const b = candidates[Number(second.value)]!;
+          update(list.key!, levelValueKey(a) === levelValueKey(b) ? undefined : [a, b]);
+        };
+        first.addEventListener("change", changed);
+        second.addEventListener("change", changed);
+        root.append(field);
+      }
+      return root;
+    };
+  }
+  const survAdapters: Record<string, UiWidgetAdapter> = {
+    "data-frame-picker": createValuePickerAdapter(
+      () => [{ id: "survival-demo", label: sampleText("survfit.dataset"), value: survData }],
+      () => sampleText("survfit.chooseData"),
+    ),
+    "level-list-map": survLevelsAdapter(survfitBase),
+  };
+  const survForm = formSection(
+    document.querySelector<HTMLDivElement>("#survfit-settings")!,
+    () => {
+      const definition = inLanguage(survfitBase);
+      return { ...definition, controls: definition.controls.map((control) =>
+        control.levelLists?.some((list) => list.keysFrom === "data")
+          ? { ...control, widget: "level-list-map", requiresAdapter: true } : control) };
+    },
+    {
+      ...survfitBase.initialValues,
+      formula: "Surv(time, status) ~ 1",
+      data: survData,
+      options: {
+        ...(survfitBase.initialValues.options as Record<string, unknown> | undefined),
+        levels: { status: ["alive", "dead"] },
+      },
+    },
+    survAdapters,
+  );
+  function showPreflight(output: HTMLElement, checked: ReturnType<typeof preflightUiFunction>): void {
+    output.replaceChildren();
+    const summary = document.createElement("p");
+    summary.textContent = !checked.ok ? sampleText("preflight.blocked")
+      : checked.complete ? sampleText("preflight.complete") : sampleText("preflight.partial");
+    output.append(summary);
+    for (const finding of checked.findings) {
+      const item = document.createElement("p");
+      const formatted = formatPreflightFinding(finding, translator);
+      item.textContent = finding.severity + ": " + formatted.message + (formatted.remedy ? " — " + formatted.remedy : "");
+      output.append(item);
+    }
+    for (const limitation of checked.limitations) {
+      const item = document.createElement("p");
+      item.textContent = sampleText("preflight.notChecked", {
+        message: translator.translate(limitation.messageId, limitation.params) ?? limitation.messageId,
+      });
+      output.append(item);
+    }
+    if (checked.dataUsageEstimate) {
+      const estimate = checked.dataUsageEstimate;
+      const drops = estimate.dropped.map((drop) => String(drop.count ?? "?") + " " + drop.reason + " (" + drop.certainty + ")").join(", ");
+      const item = document.createElement("p");
+      item.textContent = sampleText("preflight.usage", { n: estimate.nInput, drops: drops || sampleText("preflight.noObservedDrops") });
+      output.append(item);
+    }
+  }
+  const survResultOutput = document.querySelector<HTMLElement>("#survfit-result")!;
+  const survPreflightOutput = document.querySelector<HTMLElement>("#survfit-preflight")!;
+  addSafeClickHandler(document.querySelector<HTMLButtonElement>("#run-survfit")!, survResultOutput, () => {
+    if (!eventListAvailable) { showMessage(survResultOutput, "survfit.needs146"); return; }
+    const definition = inLanguage(survfitBase);
+    const checked = preflightUiFunction(definition, survForm.values, { adapter: survAdapter });
+    showPreflight(survPreflightOutput, checked);
+    if (!checked.ok) return;
+    const result = invokeUiFunction(survfit, definition, survForm.values);
+    if (succeeded(survForm, survResultOutput, result)) show(survResultOutput, result.value);
+  });
+  if (!eventListAvailable) showMessage(survResultOutput, "survfit.needs146");
 
   // --- mixed models, emmeans and the comparisons: fits retained as live model results -------------------------------
   const overloadOf = (name: string, test: (parameters: readonly { name: string; typeText: string }[]) => boolean) => {

@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
 breaking changes.
 
+## 0.2.0 - Unreleased
+
+### Added
+
+- Preflight checks before invocation: `preflightUiFunction` reuses form validation and checks metadata-backed
+  levels, roles and scales that can be inspected through an application's read-only data adapter.
+  `formatPreflightFinding` formats findings and remedies in the selected language.
+- The sample includes a formula `survfit` workflow with a data-backed event-level pair picker and a visible preflight
+  report before the survival function is called.
+
+### Changed
+
+- The guide and README document preflight's result semantics and limits: `ok` means no blocking issue was found by
+  the checks that ran; `complete` distinguishes an incomplete check. Preflight cannot predict every runtime or
+  statistical error and does not replace the function's own validation.
+
 ## 0.1.1 - 2026-12-16
 
 ### Fixed

@@ -122,7 +122,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
     "pt-BR": "A escala inferida da coluna {column} não é aceita para {role}.",
   },
-  "ui.ui.preflight.scale.mismatch.remedy": {
+  "ui.preflight.scale.mismatch.remedy": {
     en: "Choose a column with an accepted scale, or confirm and set an explicit scale override.",
     ja: "受け入れられる尺度の列を選ぶか、内容を確認して尺度を明示的に上書きしてください。",
     "zh-Hans": "请选择符合尺度要求的列，或确认含义后显式设置尺度覆盖。",
@@ -234,7 +234,7 @@ export function preflightUiFunction(
           params: { path: control.path }, source: "scale", provenance: "human" });
         } else if (!compatible) {
           findings.push({ code: "ui.preflight.scale.mismatch", severity: "warning", path: control.path,
-            messageId: "ui.preflight.scale.mismatch", remedyMessageId: "ui.ui.preflight.scale.mismatch.remedy",
+            messageId: "ui.preflight.scale.mismatch", remedyMessageId: "ui.preflight.scale.mismatch.remedy",
             params: { column: selected, role: control.semanticRole ?? "input" },
             observed: inferred.scales.join(", "), expected: control.acceptedScales.join(", "),
             source: "scale", provenance: "human" });
