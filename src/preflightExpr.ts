@@ -93,7 +93,7 @@ function readPath(context: unknown, path: string): unknown {
 function triNot(value: unknown): unknown { return value === undefined ? undefined : !value; }
 function triAnd(a: unknown, b: unknown): unknown { if (a === false || b === false) return false; if (a === undefined || b === undefined) return undefined; return Boolean(a && b); }
 function triOr(a: unknown, b: unknown): unknown { if (a === true || b === true) return true; if (a === undefined || b === undefined) return undefined; return Boolean(a || b); }
-function listOf(value: unknown): unknown[] | null { return Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value as ArrayLike<unknown>) : null; }
+function listOf(value: unknown): unknown[] | null { return Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value as unknown as ArrayLike<unknown>) : null; }
 function anyMissingValue(value: unknown): boolean | undefined {
   if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) return true;
   const list = listOf(value);
