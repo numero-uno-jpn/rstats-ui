@@ -29,6 +29,8 @@ describe("levels UI-146", () => {
     expect(validateLevelListValue(config, ["alive", "dead"], ["alive", "dead"])).toBeUndefined();
     expect(validateLevelListValue(config, ["alive", "alive"], ["alive", "dead"])).toBe("duplicate-or-missing");
     expect(validateLevelListValue(config, ["alive", "lost"], ["alive", "dead"])).toBe("unlisted");
+    expect(validateLevelListValue(config, ["alive", "dead"], ["alive", "dead", "lost"])).toBe("unlisted");
+    expect(validateLevelListValue(config, ["alive", "dead"], undefined)).toBeUndefined();
   });
   it("rejects invalid levels while building function arguments", () => {
     const definition = {
