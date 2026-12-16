@@ -1,7 +1,12 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"renderer","messages":{
+"preflight.scale.mismatch":"列「{column}」の推定した尺度は、役割「{role}」では使えません。",
+"preflight.scale.mismatch.remedy":"使える尺度の列を選ぶか、列の中身を確かめて尺度を指定し直してください。",
+"preflight.scale.unknown.remedy":"列の意味を確かめ、分かる場合は尺度を指定してください。",
+"preflight.unknown":"手元のデータでは、この条件を事前に確かめられません。",
 "ui.adapter.required":"この入力にはアプリ側の {widget} アダプターが必要です。",
 "ui.error.choice":"「{label}」は一覧の値から選んでください。",
 "ui.error.integer":"「{label}」は整数で指定してください。",
+"ui.error.levels.invalid":"「{label}」には、入力にある欠測でない異なる値を {expected} 個並べてください。",
 "ui.error.range":"「{label}」は {interval} の範囲で指定してください。",
 "ui.error.range.integer":"「{label}」は {interval} の範囲の整数で指定してください。",
 "ui.error.required":"「{label}」を指定してください。",
@@ -10,6 +15,11 @@
 "ui.error.unknown-control":"「{path}」はこのフォームの設定項目ではありません。",
 "ui.error.unknown-control.reserved":"「{path}」という名前は使えません。",
 "ui.input.invalid":"入力の形式を確かめてください。",
+"ui.levels.choose":"値を選択…",
+"ui.levels.first":"0 とする値",
+"ui.levels.move-down":"下へ",
+"ui.levels.move-up":"上へ",
+"ui.levels.second":"1 とする値",
 "ui.select.placeholder":"選択してください",
 "ui.widget.unsupported":"未対応の部品: {widget}"
 }}

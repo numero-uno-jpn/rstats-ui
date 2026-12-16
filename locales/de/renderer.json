@@ -1,7 +1,12 @@
 {"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"renderer","messages":{
+"preflight.scale.mismatch":"Die geschätzte Skala der Spalte {column} ist für {role} nicht zulässig.",
+"preflight.scale.mismatch.remedy":"Wählen Sie eine Spalte mit zulässiger Skala oder bestätigen Sie sie und legen Sie eine explizite Überschreibung fest.",
+"preflight.scale.unknown.remedy":"Prüfen Sie die Bedeutung der Spalte manuell und geben Sie bei Bedarf eine Skalenüberschreibung an.",
+"preflight.unknown":"Diese Bedingung kann mit den verfügbaren Eingabedaten nicht geprüft werden.",
 "ui.adapter.required":"Diese Eingabe benötigt einen Anwendungsadapter für das Widget {widget}.",
 "ui.error.choice":"Wählen Sie für „{label}“ einen der aufgeführten Werte.",
 "ui.error.integer":"„{label}“ muss eine ganze Zahl sein.",
+"ui.error.levels.invalid":"{label} muss {expected} verschiedene, nicht fehlende Werte aus der Eingabe aufführen.",
 "ui.error.range":"„{label}“ muss im Bereich {interval} liegen.",
 "ui.error.range.integer":"„{label}“ muss eine ganze Zahl im Bereich {interval} sein.",
 "ui.error.required":"Das Feld „{label}“ ist erforderlich.",
@@ -10,6 +15,11 @@
 "ui.error.unknown-control":"„{path}“ ist keine Einstellung dieses Formulars.",
 "ui.error.unknown-control.reserved":"Der Name „{path}“ ist nicht zulässig.",
 "ui.input.invalid":"Format der Eingabe prüfen.",
+"ui.levels.choose":"Wert auswählen…",
+"ui.levels.first":"Wert für 0",
+"ui.levels.move-down":"Nach unten",
+"ui.levels.move-up":"Nach oben",
+"ui.levels.second":"Wert für 1",
 "ui.select.placeholder":"Auswählen …",
 "ui.widget.unsupported":"Nicht unterstütztes Widget: {widget}"
 }}
