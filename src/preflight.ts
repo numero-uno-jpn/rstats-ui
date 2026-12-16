@@ -1,5 +1,6 @@
 import { buildFunctionArguments } from "./arguments.js";
 import { inferColumnScales } from "./columnScales.js";
+import { evaluatePreflightExpression, PREFLIGHT_UNKNOWN } from "./preflightExpr.js";
 import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
