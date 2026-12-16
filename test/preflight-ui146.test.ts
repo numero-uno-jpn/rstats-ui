@@ -21,7 +21,7 @@ describe("preflight UI-146", () => {
       controls: [{ path: "x", widget: "data-frame-picker", source: "test", label: "X", help: "", required: true, order: 0,
         semanticRole: "response", acceptedScales: ["continuous"] }],
     });
-    const adapter = { rowCount: () => 4, columnNames: () => ["x"], readColumn: () => [1, 2, null, 4] };
+    const adapter = { rowCount: () => 4, columnNames: () => ["x"], readColumn: () => [1, 2.5, null, 4] };
     const result = preflightUiFunction(def, { x: "x" }, { adapter, includeRows: true });
     expect(result.dataUsageEstimate?.nExpectedUsed).toBe(3);
     expect(result.dataUsageEstimate?.dropped[0]?.rows).toEqual([2]);
