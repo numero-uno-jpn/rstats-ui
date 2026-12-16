@@ -64,11 +64,11 @@ function estimateUsage(
   }
   const n = rowCount(adapter, [...read.values()].map((values) => values.length));
   if (n === undefined) return { limitations: [{
-    code: "preflight.data.row-count-unknown", messageId: "preflight.unknown", params: { path: "data" },
+    code: "preflight.data.row-count-unknown", messageId: "ui.preflight.unknown", params: { path: "data" },
   }] };
   for (const [name, values] of read) if (values.length !== n && !unreadable.includes(name)) unreadable.push(name);
   if (unreadable.length) return { limitations: [{
-    code: "preflight.data.columns-unreadable", messageId: "preflight.unknown",
+    code: "preflight.data.columns-unreadable", messageId: "ui.preflight.unknown",
     params: { path: unreadable.join(", ") },
   }] };
 
@@ -106,13 +106,13 @@ function estimateUsage(
   return {
     estimate: { unit: "row", nInput: n, dropped: drops },
     limitations: [{
-      code: "preflight.data.usage-policy-unknown", messageId: "preflight.unknown", params: { path: "dataUsage" },
+      code: "preflight.data.usage-policy-unknown", messageId: "ui.preflight.unknown", params: { path: "dataUsage" },
     }],
   };
 }
 
 const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  "preflight.scale.mismatch": {
+  "ui.preflight.scale.mismatch": {
     en: "Column {column} has an inferred scale that is not accepted for {role}.",
     ja: "列 {column} の推定尺度は、役割 {role} で受け入れられません。",
     "zh-Hans": "列 {column} 的推断尺度不适用于角色 {role}。",
@@ -122,7 +122,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
     "pt-BR": "A escala inferida da coluna {column} não é aceita para {role}.",
   },
-  "preflight.scale.mismatch.remedy": {
+  "ui.ui.preflight.scale.mismatch.remedy": {
     en: "Choose a column with an accepted scale, or confirm and set an explicit scale override.",
     ja: "受け入れられる尺度の列を選ぶか、内容を確認して尺度を明示的に上書きしてください。",
     "zh-Hans": "请选择符合尺度要求的列，或确认含义后显式设置尺度覆盖。",
@@ -132,7 +132,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
     "pt-BR": "Escolha uma coluna com escala aceita ou confirme e defina uma substituição explícita.",
   },
-  "preflight.scale.unknown.remedy": {
+  "ui.preflight.scale.unknown.remedy": {
     en: "Check the column's meaning manually; if known, provide a scale override.",
     ja: "列の意味を確認し、分かっている場合は尺度の上書きを指定してください。",
     "zh-Hans": "请手动确认列的含义；如果已知，请提供尺度覆盖。",
@@ -142,7 +142,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
     "pt-BR": "Verifique manualmente o significado da coluna; se souber, informe uma substituição de escala.",
   },
-  "preflight.unknown": {
+  "ui.preflight.unknown": {
     en: "This condition cannot be checked with the available input data.",
     ja: "利用できる入力データでは、この条件を確認できません。",
     "zh-Hans": "使用现有输入数据无法检查此条件。",
@@ -214,13 +214,13 @@ export function preflightUiFunction(
       selectedColumns.add(selected);
       if (!available.has(selected)) {
         findings.push({ code: "preflight.role.column-not-found", severity: "unknown", path: control.path,
-          messageId: "preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
+          messageId: "ui.preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
         continue;
       }
       const column = adapter.readColumn(selected);
       if (!column) {
         findings.push({ code: "preflight.role.column-unreadable", severity: "unknown", path: control.path,
-          messageId: "preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
+          messageId: "ui.preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
         continue;
       }
       const inferred = inferColumnScales([{ name: selected, values: column }], {
@@ -230,11 +230,11 @@ export function preflightUiFunction(
         const compatible = inferred.scales.some((scale) => control.acceptedScales!.includes(scale));
         if (inferred.status === "unknown" || inferred.certainty !== "high") {
           findings.push({ code: "preflight.scale.unknown", severity: "unknown", path: control.path,
-            messageId: "preflight.unknown", remedyMessageId: "preflight.scale.unknown.remedy",
+            messageId: "ui.preflight.unknown", remedyMessageId: "ui.preflight.scale.unknown.remedy",
           params: { path: control.path }, source: "scale", provenance: "human" });
         } else if (!compatible) {
-          findings.push({ code: "preflight.scale.mismatch", severity: "warning", path: control.path,
-            messageId: "preflight.scale.mismatch", remedyMessageId: "preflight.scale.mismatch.remedy",
+          findings.push({ code: "ui.preflight.scale.mismatch", severity: "warning", path: control.path,
+            messageId: "ui.preflight.scale.mismatch", remedyMessageId: "ui.ui.preflight.scale.mismatch.remedy",
             params: { column: selected, role: control.semanticRole ?? "input" },
             observed: inferred.scales.join(", "), expected: control.acceptedScales.join(", "),
             source: "scale", provenance: "human" });
@@ -242,17 +242,17 @@ export function preflightUiFunction(
       }
     }
   } else if (definition.columnRoles?.length || definition.controls.some((control) => control.semanticRole || control.acceptedScales?.length)) {
-    limitations.push({ code: "preflight.data.adapter-required", messageId: "preflight.unknown", params: { path: "data" } });
+    limitations.push({ code: "preflight.data.adapter-required", messageId: "ui.preflight.unknown", params: { path: "data" } });
   }
 
   const hasFormulaLevelKeys = (definition.contractArguments ?? []).some((argument) =>
     (argument.keys ?? []).some((key) => Boolean(key.keysFrom)) ||
     (argument.options ?? []).some((option) => (option.keys ?? []).some((key) => Boolean(key.keysFrom))));
   if (definition.columnRoles?.length || hasFormulaLevelKeys) {
-    limitations.push({ code: "preflight.formula-column-resolution", messageId: "preflight.unknown", params: { path: "formula" } });
+    limitations.push({ code: "preflight.formula-column-resolution", messageId: "ui.preflight.unknown", params: { path: "formula" } });
   }
   if (definition.preflightConditions?.length) {
-    limitations.push({ code: "preflight.conditions-not-evaluated", messageId: "preflight.unknown", params: { path: "conditions" } });
+    limitations.push({ code: "preflight.conditions-not-evaluated", messageId: "ui.preflight.unknown", params: { path: "conditions" } });
   }
 
   let dataUsageEstimate: DataUsageEstimate | undefined;
