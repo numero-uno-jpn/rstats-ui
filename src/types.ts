@@ -15,12 +15,15 @@ export interface UiLevelListMetadata {
   readonly valuesFrom?: string; readonly keysFrom?: string; readonly role?: UiSemanticRole;
 }
 export interface UiContractLevelKeyMetadata {
-  readonly key?: string; readonly keysFrom?: string; readonly role?: UiSemanticRole; readonly type: string;
+  readonly key?: string; readonly keysFrom?: string; readonly appliesTo?: string; readonly role?: UiSemanticRole; readonly type: string;
   readonly typeParameters?: Readonly<Record<string, unknown>>; readonly description?: string;
+  readonly provenance?: "human" | "llm" | "verified";
 }
 export interface UiContractOptionMetadata {
   readonly id: string; readonly type: string; readonly typeParameters?: Readonly<Record<string, unknown>>;
   readonly keys?: readonly UiContractLevelKeyMetadata[];
+  readonly dataRole?: UiSemanticRole; readonly acceptedScales?: readonly UiDataScale[];
+  readonly description?: string;
 }
 export interface UiColumnInput {
   readonly name: string;
@@ -50,7 +53,7 @@ export interface UiColumnCandidate {
 export type UiColumnRoleSelector =
   | { readonly kind: "formula-side"; readonly side: "left" | "right" }
   | { readonly kind: "formula-term-column"; readonly side: "right" }
-  | { readonly kind: "formula-call-argument"; readonly call: "Surv" | "strata" | "cluster" | "offset" | "I" | "log" | "sqrt" | "factor" | "poly" | "ns" | "bs"; readonly position: number };
+  | { readonly kind: "formula-call-argument"; readonly call: "Surv" | "strata" | "cluster" | "offset" | "I" | "log" | "sqrt" | "factor" | "poly" | "ns" | "bs" | "cbind"; readonly position: number };
 export interface UiColumnRoleRule {
   readonly selector: UiColumnRoleSelector;
   readonly role: UiSemanticRole;
@@ -74,6 +77,7 @@ export interface UiContractArgumentMetadata {
   readonly typeParameters?: Readonly<Record<string, unknown>>;
   readonly options?: readonly UiContractOptionMetadata[];
   readonly type?: string;
+  readonly keys?: readonly UiContractLevelKeyMetadata[];
   readonly [key: string]: unknown;
 }
 
@@ -275,12 +279,14 @@ export interface PreflightOptions {
   readonly includeWarnings?: boolean;
   readonly estimateDataUsage?: boolean;
   readonly includeRows?: boolean;
+  readonly scaleOverrides?: Readonly<Record<string, UiDataScale | readonly UiDataScale[]>>;
 }
 export interface PreflightFinding {
   readonly code: string;
   readonly severity: "error" | "warning" | "info" | "unknown";
   readonly path: string;
   readonly messageId: string;
+  readonly labelMessageId?: string;
   readonly remedyMessageId?: string;
   readonly params: Readonly<Record<string, string | number | boolean>>;
   readonly observed?: string | number | boolean | null;
@@ -298,7 +304,7 @@ export interface PreflightLimitation {
 export type DataUsageEstimateUnit = "row" | "pair" | "block" | "study" | "subject" | "series" | "cell" | "group";
 export interface DataUsageEstimateDrop {
   readonly reason: "missing" | "missingWeight" | "zeroWeight" | "nonFinite" | "missingLabel" | "notInLevels"
-    | "incompletePair" | "incompleteBlock" | "emptyGroup" | "invalidValue";
+    | "incompletePair" | "incompleteBlock" | "emptyGroup" | "invalidValue" | "unmatched";
   readonly variable?: string;
   readonly variables?: readonly string[];
   readonly count?: number;

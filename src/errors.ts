@@ -95,6 +95,8 @@ export function formatUiInputError(error: UiInputError, translator?: UiTranslato
   if (translated !== undefined) return translated;
   if (error.messageId === UI_INPUT_ERROR_MESSAGES.levelsInvalid) {
     const locale = translator?.locale ?? "en";
+    const language = locale === "zh" || locale.startsWith("zh-") ? "zh-Hans"
+      : locale === "pt" || locale.startsWith("pt-") ? "pt-BR" : locale.split("-")[0]!;
     const messages: Readonly<Record<string, string>> = {
       en: "{label} must list {expected} distinct, non-missing values from its input.",
       ja: "{label} には、入力に含まれる欠測のない異なる値を {expected} 個並べてください。",
@@ -105,7 +107,7 @@ export function formatUiInputError(error: UiInputError, translator?: UiTranslato
       fr: "{label} doit énumérer {expected} valeurs distinctes et non manquantes de son entrée.",
       "pt-BR": "{label} deve listar {expected} valores distintos e não ausentes da entrada.",
     };
-    return fill(messages[locale] ?? messages.en!, params);
+    return fill(messages[locale] ?? messages[language] ?? messages.en!, params);
   }
   return Object.hasOwn(ENGLISH, error.messageId) ? fill(ENGLISH[error.messageId]!, params) : error.message;
 }

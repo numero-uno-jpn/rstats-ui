@@ -11,9 +11,8 @@ function isMissing(value: unknown): boolean {
     (typeof value === "number" && Number.isNaN(value)) || value === "";
 }
 function uniqueValues(values: readonly unknown[]): unknown[] {
-  const result: unknown[] = [];
-  for (const value of values) if (!isMissing(value) && !result.some((item) => Object.is(item, value))) result.push(value);
-  return result;
+  // Set uses SameValueZero (so -0 and 0 are one numeric level) and keeps this scan linear.
+  return [...new Set(values.filter((value) => !isMissing(value)))];
 }
 
 /** Conservatively suggests measurement scales from observed values; this is a UI hint, not validation. */
@@ -32,7 +31,8 @@ export function inferColumnScales(
     const raw = Array.from(column.values);
     const observed = raw.filter((value) => !isMissing(value));
     const distinct = uniqueValues(observed);
-    const override = options.overrides?.[column.name];
+    const overrides = options.overrides;
+    const override = overrides && Object.hasOwn(overrides, column.name) ? overrides[column.name] : undefined;
     if (override !== undefined) {
       const scales: UiDataScale[] = typeof override === "string" ? [override] : [...override];
       if (scales.length === 0 || scales.some((scale) => !SCALES.includes(scale)) ||
@@ -112,8 +112,15 @@ export function columnCandidates(
         acceptedScales: accepted, reason: "Scale is unknown; this column remains selectable." };
     }
     const compatible = inferred.scales.some((scale) => accepted.includes(scale));
-    return { name: column.name, compatibility: compatible ? "compatible" : "incompatible",
+    // Only high-certainty evidence can rule a column out. Hints from observed values must not hide a valid column.
+    const uncertain = inferred.certainty !== "high";
+    const compatibility: UiColumnCandidate["compatibility"] = compatible
+      ? (uncertain ? "unknown" : "compatible")
+      : (uncertain ? "unknown" : "incompatible");
+    return { name: column.name, compatibility,
       observedScales: inferred.scales, acceptedScales: accepted,
-      reason: compatible ? "At least one inferred scale is accepted." : "No inferred scale matches the accepted scales." };
+      reason: compatibility === "compatible" ? "A high-certainty inferred scale is accepted."
+        : compatibility === "incompatible" ? "High-certainty inferred scales do not match the accepted scales."
+        : "The scale evidence is not decisive; this column remains selectable." };
   });
 }

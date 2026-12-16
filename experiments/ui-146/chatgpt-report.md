@@ -28,3 +28,13 @@
 - Choice W3: 初期実装の dataUsage estimate は、フォームで列名が直接選択された control のみを対象とする。式の列は formula parser と evaluator の確定が必要なため、推定値を作らず unknown / limitation とする。
 - 検査: 単体試験を追加したが ChatGPT は実行していない。ユーザーによる typecheck / unit / browser test 待ち。
 - クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コードと rStats.js の設計文書・契約・スキーマのみ。
+
+## 独立再点検: 区切り 1〜3 の修正
+- 再点検で見つけた問題と修正: map 型の levels が argument 直下にある場合の keys 解決漏れ、formula の keysFrom を未対応のまま complete と誤認し得る点、columnRole selector の cbind 欠落、option の dataRole / acceptedScales 型欠落を修正。
+- UI: 複数の levels key を同じ control で編集すると古い値で上書きする問題を修正。pair/order picker の文言を 8 言語 fallback にし、アプリ adapter が標準 picker を上書きできる順に変更。
+- 尺度: 大規模列の異なる値の集計を二次時間から Set の線形走査に変更。低確度の尺度推定で候補を incompatible として除外しない。override の prototype 継承値を誤読しない。
+- preflight: input finding に labelMessageId を保持し、欄名も翻訳できるようにした。locale の地域タグを含む場合の言語 fallback を補強。scaleOverrides を追加。
+- dataUsage: NaN/null と Infinity を missing / nonFinite に分離。空文字は levels 専用の欠測扱いとし、一般の missing にはしない。除外方針が関数ごとに異なるため、観測パターンは estimated とし nExpectedUsed を断定しない。未読列・行数不明・関数側の除外規則未確定は limitation として返す。reason 型に rStats.js 側の unmatched を追加。
+- 残る制限: formula の列抽出、keysFrom の候補値取得、preflightConditions の評価、missingWeight / zeroWeight / notInLevels 等の関数固有の理由の見積もりは未実装。stage 4 の評価器移植は開始していない。
+- 検査: GitHub 上の差分・設計書・型の整合を静的に再点検し、追加試験を作成した。ChatGPT は typecheck / unit / browser tests を実行していない。check-1.md〜check-3.md は現ブランチに見当たらず、ユーザー側の検査結果は未受領。
+- クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コードと rStats.js の設計文書・契約・スキーマのみ。

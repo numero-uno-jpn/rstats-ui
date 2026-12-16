@@ -27,6 +27,7 @@ function inputErrorFinding(error: UiInputError): PreflightFinding {
     severity: "error",
     path: error.path,
     messageId: error.messageId ?? UI_INPUT_ERROR_MESSAGES.type,
+    ...(error.labelMessageId ? { labelMessageId: error.labelMessageId } : {}),
     params: error.params ?? { label: error.path, path: error.path },
     ...(typeof error.params?.expected === "string" ? { expected: error.params.expected } : {}),
     source,
@@ -34,8 +35,10 @@ function inputErrorFinding(error: UiInputError): PreflightFinding {
   };
 }
 function missing(value: unknown): boolean {
-  return value === null || value === undefined || value === "" ||
-    (typeof value === "number" && !Number.isFinite(value));
+  return value === null || value === undefined || (typeof value === "number" && Number.isNaN(value));
+}
+function nonFinite(value: unknown): boolean {
+  return typeof value === "number" && !Number.isFinite(value) && !Number.isNaN(value);
 }
 function rowCount(adapter: PreflightDataAdapter, lengths: readonly number[]): number | undefined {
   const reported = adapter.rowCount();
@@ -47,50 +50,67 @@ function estimateUsage(
   adapter: PreflightDataAdapter,
   columnNames: readonly string[],
   includeRows: boolean,
-): { estimate?: DataUsageEstimate; limitation?: PreflightLimitation } {
+): { estimate?: DataUsageEstimate; limitations: readonly PreflightLimitation[] } {
   const names = [...new Set(columnNames)];
-  if (names.length === 0) return {};
+  if (names.length === 0) return { limitations: [] };
   const available = new Set(adapter.columnNames());
   const read = new Map<string, ArrayLike<unknown>>();
+  const unreadable: string[] = [];
   for (const name of names) {
-    if (!available.has(name)) continue;
+    if (!available.has(name)) { unreadable.push(name); continue; }
     const values = adapter.readColumn(name);
-    if (values !== undefined) read.set(name, values);
+    if (values === undefined) { unreadable.push(name); continue; }
+    read.set(name, values);
   }
   const n = rowCount(adapter, [...read.values()].map((values) => values.length));
-  if (n === undefined) return { limitation: {
+  if (n === undefined) return { limitations: [{
     code: "preflight.data.row-count-unknown", messageId: "preflight.unknown", params: { path: "data" },
-  } };
-  const missingRows = new Set<number>();
-  const variableRows = new Map<string, number[]>();
-  let unknown = false;
-  for (const name of names) {
-    const values = read.get(name);
-    if (!values || values.length !== n) { unknown = true; continue; }
-    const rows: number[] = [];
-    for (let i = 0; i < n; i++) if (missing(values[i])) { missingRows.add(i); rows.push(i); }
-    if (rows.length) variableRows.set(name, rows);
+  }] };
+  for (const [name, values] of read) if (values.length !== n && !unreadable.includes(name)) unreadable.push(name);
+  if (unreadable.length) return { limitations: [{
+    code: "preflight.data.columns-unreadable", messageId: "preflight.unknown",
+    params: { path: unreadable.join(", ") },
+  }] };
+
+  const rowsByReason = new Map<"missing" | "nonFinite", Set<number>>([
+    ["missing", new Set<number>()], ["nonFinite", new Set<number>()],
+  ]);
+  const variablesByReason = new Map<"missing" | "nonFinite", Set<string>>([
+    ["missing", new Set<string>()], ["nonFinite", new Set<string>()],
+  ]);
+  for (const [name, values] of read) {
+    for (let i = 0; i < n; i++) {
+      const value = values[i];
+      if (missing(value)) {
+        rowsByReason.get("missing")!.add(i);
+        variablesByReason.get("missing")!.add(name);
+      } else if (nonFinite(value)) {
+        rowsByReason.get("nonFinite")!.add(i);
+        variablesByReason.get("nonFinite")!.add(name);
+      }
+    }
   }
   const drops: DataUsageEstimateDrop[] = [];
-  if (variableRows.size) {
-    const allRows = [...missingRows].sort((a, b) => a - b);
+  for (const reason of ["missing", "nonFinite"] as const) {
+    const rows = [...rowsByReason.get(reason)!].sort((a, b) => a - b);
+    if (rows.length === 0) continue;
     drops.push({
-      reason: "missing",
-      variables: [...variableRows.keys()],
-      ...(!unknown ? { count: allRows.length } : {}),
-      ...(includeRows && !unknown ? { rows: allRows } : {}),
-      certainty: unknown ? "unknown" : "exact",
+      reason,
+      variables: [...variablesByReason.get(reason)!],
+      count: rows.length,
+      ...(includeRows ? { rows } : {}),
+      // The observed pattern is exact, but whether the selected function excludes it is not known here.
+      certainty: "estimated",
     });
   }
-  if (unknown) drops.push({ reason: "missing", variables: names.filter((name) => !read.has(name)), certainty: "unknown" });
   return {
-    estimate: {
-      unit: "row", nInput: n,
-      ...(!unknown ? { nExpectedUsed: n - missingRows.size } : {}),
-      dropped: drops,
-    },
+    estimate: { unit: "row", nInput: n, dropped: drops },
+    limitations: [{
+      code: "preflight.data.usage-policy-unknown", messageId: "preflight.unknown", params: { path: "dataUsage" },
+    }],
   };
 }
+
 const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "preflight.scale.mismatch": {
     en: "Column {column} has an inferred scale that is not accepted for {role}.",
@@ -128,12 +148,16 @@ export function formatPreflightFinding(
       finding.source === "required" ? "required" : finding.source === "choice" ? "choice" :
       finding.source === "range" ? "range" : "type";
     return { message: formatUiInputError({ path: finding.path, code, message: finding.messageId,
-      messageId: finding.messageId, params: finding.params }, translator) };
+      messageId: finding.messageId, params: finding.params, labelMessageId: finding.labelMessageId }, translator) };
   }
   const translated = translator?.translate(finding.messageId, finding.params);
   const fallback = DEFAULT_MESSAGES[finding.messageId]?.[translator?.locale ?? "en"] ??
     DEFAULT_MESSAGES[finding.messageId]?.en;
-  const message = translated ?? (fallback ? fill(fallback, finding.params) : finding.messageId);
+  const locale = translator?.locale ?? "en";
+  const language = locale === "zh" || locale.startsWith("zh-") ? "zh-Hans"
+    : locale === "pt" || locale.startsWith("pt-") ? "pt-BR" : locale.split("-")[0]!;
+  const localizedFallback = DEFAULT_MESSAGES[finding.messageId]?.[locale] ?? DEFAULT_MESSAGES[finding.messageId]?.[language] ?? fallback;
+  const message = translated ?? (localizedFallback ? fill(localizedFallback, finding.params) : finding.messageId);
   const remedy = finding.remedyMessageId
     ? translator?.translate(finding.remedyMessageId, finding.params)
     : undefined;
@@ -173,25 +197,31 @@ export function preflightUiFunction(
           messageId: "preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
         continue;
       }
-      const inferred = inferColumnScales([{ name: selected, values: column }])[0]!;
-      if (control.acceptedScales?.length && inferred.scales.length) {
-        if (!inferred.scales.some((scale) => control.acceptedScales!.includes(scale))) {
+      const inferred = inferColumnScales([{ name: selected, values: column }], {
+        ...(options.scaleOverrides ? { overrides: options.scaleOverrides } : {}),
+      })[0]!;
+      if (control.acceptedScales?.length) {
+        const compatible = inferred.scales.some((scale) => control.acceptedScales!.includes(scale));
+        if (inferred.status === "unknown" || inferred.certainty === "low" || (!compatible && inferred.certainty !== "high")) {
+          findings.push({ code: "preflight.scale.unknown", severity: "unknown", path: control.path,
+            messageId: "preflight.unknown", params: { path: control.path }, source: "scale", provenance: "human" });
+        } else if (!compatible) {
           findings.push({ code: "preflight.scale.mismatch", severity: "warning", path: control.path,
             messageId: "preflight.scale.mismatch",
             params: { column: selected, role: control.semanticRole ?? "input" },
             observed: inferred.scales.join(", "), expected: control.acceptedScales.join(", "),
             source: "scale", provenance: "human" });
         }
-      } else if (control.acceptedScales?.length && inferred.status === "unknown") {
-        findings.push({ code: "preflight.scale.unknown", severity: "unknown", path: control.path,
-          messageId: "preflight.unknown", params: { path: control.path }, source: "scale", provenance: "human" });
       }
     }
   } else if (definition.columnRoles?.length || definition.controls.some((control) => control.semanticRole || control.acceptedScales?.length)) {
     limitations.push({ code: "preflight.data.adapter-required", messageId: "preflight.unknown", params: { path: "data" } });
   }
 
-  if (definition.columnRoles?.length) {
+  const hasFormulaLevelKeys = (definition.contractArguments ?? []).some((argument) =>
+    (argument.keys ?? []).some((key) => Boolean(key.keysFrom)) ||
+    (argument.options ?? []).some((option) => (option.keys ?? []).some((key) => Boolean(key.keysFrom))));
+  if (definition.columnRoles?.length || hasFormulaLevelKeys) {
     limitations.push({ code: "preflight.formula-column-resolution", messageId: "preflight.unknown", params: { path: "formula" } });
   }
   if (definition.preflightConditions?.length) {
@@ -202,7 +232,7 @@ export function preflightUiFunction(
   if (adapter && options.estimateDataUsage !== false) {
     const estimated = estimateUsage(adapter, [...selectedColumns], options.includeRows === true);
     dataUsageEstimate = estimated.estimate;
-    if (estimated.limitation) limitations.push(estimated.limitation);
+    limitations.push(...estimated.limitations);
   }
   const visibleFindings = options.includeWarnings === false
     ? findings.filter((finding) => finding.severity !== "warning")

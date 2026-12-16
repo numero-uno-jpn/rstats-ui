@@ -56,34 +56,39 @@ function levelListDescriptors(
 ): readonly import("./types.js").UiLevelListMetadata[] | undefined {
   if (!contractArguments) return undefined;
   const result: import("./types.js").UiLevelListMetadata[] = [];
-  const direct = contractArguments.find((argument) => argument.id === controlPath && argument.type === "level-list");
-  if (direct?.typeParameters) {
-    const p = direct.typeParameters;
-    if ((typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) &&
-        (p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) {
-      result.push({ count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
-        ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}) });
+  const validCount = (count: unknown): count is import("./types.js").UiLevelListCount =>
+    typeof count === "number" ? Number.isInteger(count) && count >= 2
+      : count !== null && typeof count === "object" &&
+        Number.isInteger((count as { min?: unknown }).min) && (count as { min: number }).min >= 2;
+  const addList = (key: string | undefined, type: string, parameters: Readonly<Record<string, unknown>> | undefined,
+    keyMetadata?: import("./types.js").UiContractLevelKeyMetadata): void => {
+    if (type !== "level-list" || !parameters ||
+        !validCount(parameters.count) ||
+        !(parameters.meaning === "binary" || parameters.meaning === "ordered" || parameters.meaning === "reference-first")) return;
+    result.push({
+      ...(key !== undefined ? { key } : {}),
+      count: parameters.count,
+      meaning: parameters.meaning,
+      ...(typeof parameters.valuesFrom === "string" ? { valuesFrom: parameters.valuesFrom } : {}),
+      ...(typeof keyMetadata?.keysFrom === "string" ? { keysFrom: keyMetadata.keysFrom } : {}),
+      ...(typeof keyMetadata?.role === "string" ? { role: keyMetadata.role } : {}),
+    });
+  };
+  const addMapKeys = (keys: readonly import("./types.js").UiContractLevelKeyMetadata[] | undefined): void => {
+    for (const key of keys ?? []) {
+      // keysFrom (notably keysFrom: "data") is formula-column metadata; keep it with the app's record/formula adapter.
+      if (key.key) addList(key.key, key.type, key.typeParameters, key);
     }
-  }
-  for (const argument of contractArguments) for (const option of argument.options ?? []) {
-    if (argument.id + "." + option.id !== controlPath) continue;
-    if (option.type === "level-list" && option.typeParameters) {
-      const p = option.typeParameters;
-      if ((typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) &&
-          (p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) {
-        result.push({ count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
-          ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}) });
-      }
+  };
+  for (const argument of contractArguments) {
+    if (argument.id === controlPath) {
+      if (argument.type === "level-list") addList(undefined, argument.type, argument.typeParameters);
+      if (argument.type === "level-list-map") addMapKeys(argument.keys);
     }
-    if (option.type === "level-list-map") for (const key of option.keys ?? []) {
-      const p = key.typeParameters;
-      if (!key.key || key.type !== "level-list" || !p ||
-          !(typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) ||
-          !(p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) continue;
-      result.push({ key: key.key, count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
-        ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}),
-        ...(typeof key.keysFrom === "string" ? { keysFrom: key.keysFrom } : {}),
-        ...(typeof key.role === "string" ? { role: key.role as import("./types.js").UiSemanticRole } : {}) });
+    for (const option of argument.options ?? []) {
+      if (argument.id + "." + option.id !== controlPath) continue;
+      if (option.type === "level-list") addList(undefined, option.type, option.typeParameters);
+      if (option.type === "level-list-map") addMapKeys(option.keys);
     }
   }
   return result.length ? result : undefined;
