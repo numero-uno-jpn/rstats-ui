@@ -61,7 +61,7 @@
 ## 区切り 4 (評価器の移植を除く): サンプルと文書
 - 答えた check: `check-3.md`。指示どおり判定式の評価器・`preflightConditions` の式評価には着手していない。
 - 変更ファイル: `src/preflight.ts`、`examples/ui-generated-app/index.html`、`examples/ui-generated-app/main.ts`、`examples/ui-generated-app/sample-texts.ts`、`docs/guide.md`、`docs/guide.ja.md`、`README.md`、`README.ja.md`、`CHANGELOG.md`、`experiments/ui-146/new-texts.tsv`。
-- サンプル: formula overload の `survfit` に `Surv(time, status) ~ 1` と `alive` / `dead` の status 列を用意。overload の `columnRoles` と `keysFrom: "data"` の metadata から事象列を特定し、元の scalar 値を保持する `level-pair-picker` を app adapter で描画する。選択済みの `["alive", "dead"]` はサンプルの初期値であり、ライブラリが文字列から事象方向を推定するものではない。
+- サンプル: formula overload の `survfit` に `Surv(time, status) ~ 1` と `alive` / `dead` の status 列を用意。overload の `columnRoles` と `keysFrom: "data"` の metadata から事象列を特定し、元の scalar 値を保持する `level-pair-picker` を app adapter で描画する。文字列の `alive` / `dead` は初期選択しない。`defaultBinaryLevels` により 0/1 または TRUE/FALSE だけを既定選択し、それ以外は利用者に 0 と 1 の値を選ばせる。
 - サンプルは `preflightUiFunction` を関数呼び出し前に実行し、findings・remedies・limitations・dataUsage estimate を返された範囲で表示する。blocking error があれば呼び出しを止める。`ok` は「実行した検査で blocking error がない」、`complete` は網羅性の別指標として表示する。rStats.js 1.46.0 のメタデータが未生成の環境では、その要件を明示して例の実行を止める。
 - API / 制限: ガイドと README に使い方、read-only adapter、estimated な除外件数、preflight がすべてのエラーを検出できないこと、関数自身の検査が引き続き必要なことを記載。
 - 修正: `formatPreflightFinding` の scale mismatch remedy message ID の二重 `ui.` prefix を修正。翻訳シートにある正しい ID と一致させた。

@@ -35,6 +35,7 @@ import type {
 import {
   combineUiMetadata,
   createUiLocalizationCatalog,
+  defaultBinaryLevels,
   distinctLevelValues,
   formatPreflightFinding,
   createUiTranslator,
@@ -481,7 +482,7 @@ async function main(): Promise<void> {
         const values = colName && data && typeof data === "object" ? (data as Record<string, unknown>)[colName] : undefined;
         const candidates = distinctLevelValues(values);
         const map = current && typeof current === "object" ? current as Record<string, unknown> : {};
-        const chosen = Array.isArray(map[list.key]) ? map[list.key] as unknown[] : [];
+        const chosen = Array.isArray(map[list.key]) ? map[list.key] as unknown[] : defaultBinaryLevels(candidates) ?? [];
         const field = doc.createElement("fieldset");
         const legend = doc.createElement("legend");
         legend.textContent = list.key + (colName ? " (" + colName + ")" : "");
@@ -539,7 +540,7 @@ async function main(): Promise<void> {
       const definition = inLanguage(survfitBase);
       return { ...definition, controls: definition.controls.map((control) =>
         control.levelLists?.some((list) => list.keysFrom === "data")
-          ? { ...control, widget: "level-pair-picker", requiresAdapter: true } : control) };
+          ? { ...control, widget: "level-pair-picker", requiresAdapter: true, required: true } : control) };
     },
     {
       ...survfitBase.initialValues,
@@ -547,7 +548,6 @@ async function main(): Promise<void> {
       data: survData,
       options: {
         ...(survfitBase.initialValues.options as Record<string, unknown> | undefined),
-        levels: { status: ["alive", "dead"] },
       },
     },
     survAdapters,
