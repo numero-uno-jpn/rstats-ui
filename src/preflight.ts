@@ -3,7 +3,7 @@ import { inferColumnScales } from "./columnScales.js";
 import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
-  DataUsageEstimate, DataUsageEstimateDrop, PreflightDataAdapter, PreflightFinding,
+  DataUsageEstimate, PreflightDataAdapter, PreflightFinding,
   PreflightLimitation, PreflightOptions, PreflightResult, ResolvedUiDefinition,
   UiInputError, UiScalar,
 } from "./types.js";
@@ -77,7 +77,7 @@ function estimateUsage(
     drops.push({
       reason: "missing",
       variables: [...variableRows.keys()],
-      count: unknown ? undefined : allRows.length,
+      ...(!unknown ? { count: allRows.length } : {}),
       ...(includeRows && !unknown ? { rows: allRows } : {}),
       certainty: unknown ? "unknown" : "exact",
     });
@@ -123,6 +123,13 @@ export function formatPreflightFinding(
   finding: PreflightFinding,
   translator?: UiTranslator,
 ): { message: string; remedy?: string } {
+  if (finding.messageId.startsWith("ui.error.")) {
+    const code: UiInputError["code"] = finding.source === "levels" ? "levels" :
+      finding.source === "required" ? "required" : finding.source === "choice" ? "choice" :
+      finding.source === "range" ? "range" : "type";
+    return { message: formatUiInputError({ path: finding.path, code, message: finding.messageId,
+      messageId: finding.messageId, params: finding.params }, translator) };
+  }
   const translated = translator?.translate(finding.messageId, finding.params);
   const fallback = DEFAULT_MESSAGES[finding.messageId]?.[translator?.locale ?? "en"] ??
     DEFAULT_MESSAGES[finding.messageId]?.en;
