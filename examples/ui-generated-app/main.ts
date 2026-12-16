@@ -515,10 +515,11 @@ async function main(): Promise<void> {
         const first = selectFor(sampleText("survfit.level.censored"), chosen[0]);
         const second = selectFor(sampleText("survfit.level.event"), chosen[1]);
         const changed = () => {
-          if (!first.value || !second.value) { update(list.key!, undefined); return; }
-          const a = candidates[Number(first.value)]!;
-          const b = candidates[Number(second.value)]!;
-          update(list.key!, levelValueKey(a) === levelValueKey(b) ? undefined : [a, b]);
+          const selected: (string | number | boolean)[] = [];
+          if (first.value) selected.push(candidates[Number(first.value)]!);
+          if (second.value) selected.push(candidates[Number(second.value)]!);
+          // Keep a partial selection in form state; the normal levels validator blocks execution until both are set.
+          update(list.key!, selected.length ? selected : undefined);
         };
         first.addEventListener("change", changed);
         second.addEventListener("change", changed);
