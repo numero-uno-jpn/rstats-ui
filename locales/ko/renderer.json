@@ -17,6 +17,7 @@
 "ui.levels.move-up":"위로",
 "ui.levels.second":"1으로 지정할 값",
 "ui.preflight.condition":"메타데이터에 정의된 조건이 입력 오류를 나타낼 수 있습니다: {condition}.",
+"ui.preflight.levels.notListed":"{column} 열의 {count}개 행은 선택한 수준에 없는 값이므로 제외됩니다.",
 "ui.preflight.scale.mismatch":"{column} 열의 추정 척도는 {role} 역할에 허용되지 않습니다.",
 "ui.preflight.scale.mismatch.remedy":"허용되는 척도의 열을 선택하거나 의미를 확인한 뒤 척도 재정의를 지정하세요.",
 "ui.preflight.scale.unknown.remedy":"열의 의미를 직접 확인하고, 알고 있다면 척도 재정의를 제공하세요.",

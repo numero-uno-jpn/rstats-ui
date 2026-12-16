@@ -6397,6 +6397,7 @@
 "z-tests and intervals for coefficients (default)":"계수에 대한 z 검정 및 구간 (기본값)",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2)입니다. 기본값은 `0.01`입니다.",
 "{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"{@link cohensD}에만 해당: Hedges의 소표본 보정을 적용합니다(결과는 Hedges' g). 기본값은 `false`입니다.",
+"{count} rows of the column {column} have a value that is not among the chosen levels; they will be left out.":"{column} 열의 {count}개 행은 선택한 수준에 없는 값이므로 제외됩니다.",
 "{label} is required.":"'{label}' 항목은 필수입니다.",
 "{label} must be a list of values.":"'{label}' 항목은 값의 목록(배열)이어야 합니다.",
 "{label} must be an integer in {interval}.":"'{label}' 항목은 {interval} 범위의 정수여야 합니다.",

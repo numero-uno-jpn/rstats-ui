@@ -6397,6 +6397,7 @@
 "z-tests and intervals for coefficients (default)":"z-Tests und Intervalle für Koeffizienten (Standard)",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2). Standard `0.01`.",
 "{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"Nur für {@link cohensD}: Hedges' Korrektur für kleine Stichproben anwenden (das Ergebnis ist Hedges' g). Standard `false`.",
+"{count} rows of the column {column} have a value that is not among the chosen levels; they will be left out.":"{count} Zeilen der Spalte {column} haben einen Wert, der nicht zu den gewählten Stufen gehört; sie werden ausgeschlossen.",
 "{label} is required.":"Das Feld „{label}“ ist erforderlich.",
 "{label} must be a list of values.":"„{label}“ muss eine Liste von Werten sein.",
 "{label} must be an integer in {interval}.":"„{label}“ muss eine ganze Zahl im Bereich {interval} sein.",

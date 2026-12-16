@@ -17,6 +17,7 @@
 "ui.levels.move-up":"Mover para cima",
 "ui.levels.second":"Valor para 1",
 "ui.preflight.condition":"Uma condição definida nos metadados pode indicar uma entrada inválida: {condition}.",
+"ui.preflight.levels.notListed":"{count} linhas da coluna {column} têm um valor que não está entre os níveis escolhidos; elas serão excluídas.",
 "ui.preflight.scale.mismatch":"A escala inferida da coluna {column} não é aceita para {role}.",
 "ui.preflight.scale.mismatch.remedy":"Escolha uma coluna com escala aceita ou confirme e defina uma substituição explícita.",
 "ui.preflight.scale.unknown.remedy":"Verifique o significado da coluna manualmente; se souber, informe uma substituição de escala.",

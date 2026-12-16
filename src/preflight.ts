@@ -1,6 +1,7 @@
 import { buildFunctionArguments } from "./arguments.js";
 import { inferColumnScales } from "./columnScales.js";
 import { evaluatePreflightExpression } from "./preflightExpr.js";
+import { levelValueKey } from "./levels.js";
 import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
@@ -41,6 +42,43 @@ function missing(value: unknown): boolean {
 function nonFinite(value: unknown): boolean {
   return typeof value === "number" && !Number.isFinite(value) && !Number.isNaN(value);
 }
+interface LevelDrop { readonly column: string; readonly rows: readonly number[] }
+/**
+ * The rows of each formula column whose value is not among the levels chosen for it (`levels: { column: [...] }` of a
+ * level-list-map whose keys come from the data): the formula forms of rStats.js leave those rows out as missing.
+ */
+function levelDropsOf(
+  definition: ResolvedUiDefinition,
+  values: Readonly<Record<string, unknown>>,
+  available: ReadonlySet<string>,
+  readColumn: (name: string) => ArrayLike<unknown> | undefined,
+): LevelDrop[] {
+  const drops: LevelDrop[] = [];
+  for (const argument of definition.contractArguments ?? []) {
+    const lists = [
+      ...(argument.type === "level-list-map" && (argument.keys ?? []).some((key) => key.keysFrom === "data") ? [argument.id] : []),
+      ...(argument.options ?? []).filter((option) => option.type === "level-list-map" &&
+        (option.keys ?? []).some((key) => key.keysFrom === "data")).map((option) => argument.id + "." + option.id),
+    ];
+    for (const path of lists) {
+      const map = getPath(values, path);
+      if (map === null || typeof map !== "object" || Array.isArray(map)) continue;
+      for (const [column, levels] of Object.entries(map as Record<string, unknown>)) {
+        if (!Array.isArray(levels) || !available.has(column)) continue;
+        const data = readColumn(column);
+        if (!data) continue;
+        const listed = new Set(levels.map(levelValueKey).filter((key): key is string => key !== undefined));
+        const rows: number[] = [];
+        for (let i = 0; i < data.length; i++) {
+          const key = levelValueKey(data[i]);
+          if (key !== undefined && !listed.has(key)) rows.push(i);
+        }
+        drops.push({ column, rows });
+      }
+    }
+  }
+  return drops;
+}
 function rowCount(adapter: PreflightDataAdapter, lengths: readonly number[]): number | undefined {
   const reported = adapter.rowCount();
   if (reported !== undefined) return Number.isInteger(reported) && reported >= 0 ? reported : undefined;
@@ -49,8 +87,10 @@ function rowCount(adapter: PreflightDataAdapter, lengths: readonly number[]): nu
 }
 function estimateUsage(
   adapter: PreflightDataAdapter,
+  readColumn: (name: string) => ArrayLike<unknown> | undefined,
   columnNames: readonly string[],
   includeRows: boolean,
+  levelDrops: readonly LevelDrop[],
 ): { estimate?: DataUsageEstimate; limitations: readonly PreflightLimitation[] } {
   const names = [...new Set(columnNames)];
   if (names.length === 0) return { limitations: [] };
@@ -59,7 +99,7 @@ function estimateUsage(
   const unreadable: string[] = [];
   for (const name of names) {
     if (!available.has(name)) { unreadable.push(name); continue; }
-    const values = adapter.readColumn(name);
+    const values = readColumn(name);
     if (values === undefined) { unreadable.push(name); continue; }
     read.set(name, values);
   }
@@ -104,6 +144,13 @@ function estimateUsage(
       certainty: "estimated",
     });
   }
+  // values not among the levels chosen for a formula column: the formula forms of rStats.js leave those rows out
+  // (dataUsage's notInLevels; the array forms reject them, which the form's own check reports)
+  for (const drop of levelDrops) {
+    if (drop.rows.length === 0) continue;
+    drops.push({ reason: "notInLevels", variable: drop.column, count: drop.rows.length,
+      ...(includeRows ? { rows: drop.rows } : {}), certainty: "exact" });
+  }
   return {
     estimate: { unit: "row", nInput: n, dropped: drops },
     limitations: [{
@@ -115,7 +162,7 @@ function estimateUsage(
 const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "ui.preflight.scale.mismatch": {
     en: "Column {column} has an inferred scale that is not accepted for {role}.",
-    ja: "列 {column} の推定尺度は、役割 {role} で受け入れられません。",
+    ja: "列「{column}」の推定した尺度は、役割「{role}」では使えません。",
     "zh-Hans": "列 {column} 的推断尺度不适用于角色 {role}。",
     ko: "{column} 열의 추정 척도는 {role} 역할에 허용되지 않습니다.",
     es: "La escala inferida de la columna {column} no se acepta para {role}.",
@@ -125,7 +172,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
   },
   "ui.preflight.scale.mismatch.remedy": {
     en: "Choose a column with an accepted scale, or confirm and set an explicit scale override.",
-    ja: "受け入れられる尺度の列を選ぶか、内容を確認して尺度を明示的に上書きしてください。",
+    ja: "使える尺度の列を選ぶか、列の中身を確かめて尺度を指定し直してください。",
     "zh-Hans": "请选择符合尺度要求的列，或确认含义后显式设置尺度覆盖。",
     ko: "허용되는 척도의 열을 선택하거나 의미를 확인한 뒤 척도 재정의를 지정하세요.",
     es: "Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
@@ -135,7 +182,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
   },
   "ui.preflight.scale.unknown.remedy": {
     en: "Check the column's meaning manually; if known, provide a scale override.",
-    ja: "列の意味を確認し、分かっている場合は尺度の上書きを指定してください。",
+    ja: "列の意味を確かめ、分かる場合は尺度を指定してください。",
     "zh-Hans": "请手动确认列的含义；如果已知，请提供尺度覆盖。",
     ko: "열의 의미를 직접 확인하고, 알고 있다면 척도 재정의를 제공하세요.",
     es: "Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
@@ -145,7 +192,7 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
   },
   "ui.preflight.condition": {
     en: "A metadata-defined condition may indicate an invalid input: {condition}.",
-    ja: "メタデータで定義された条件が入力の不正を示している可能性があります：{condition}。",
+    ja: "仕様の条件から、この入力は受け付けられない可能性があります: {condition}",
     "zh-Hans": "元数据定义的条件可能表明输入无效：{condition}。",
     ko: "메타데이터에 정의된 조건이 입력 오류를 나타낼 수 있습니다: {condition}.",
     es: "Una condición definida en los metadatos puede indicar una entrada no válida: {condition}.",
@@ -153,9 +200,19 @@ const DEFAULT_MESSAGES: Readonly<Record<string, Readonly<Record<string, string>>
     fr: "Une condition définie dans les métadonnées peut indiquer une entrée invalide : {condition}.",
     "pt-BR": "Uma condição definida nos metadados pode indicar uma entrada inválida: {condition}.",
   },
+  "ui.preflight.levels.notListed": {
+    en: "{count} rows of the column {column} have a value that is not among the chosen levels; they will be left out.",
+    ja: "列「{column}」の {count} 行は、選んだ水準にない値なので除かれます。",
+    "zh-Hans": "列 {column} 中有 {count} 行的值不在所选水平中，这些行将被排除。",
+    ko: "{column} 열의 {count}개 행은 선택한 수준에 없는 값이므로 제외됩니다.",
+    es: "{count} filas de la columna {column} tienen un valor que no está entre los niveles elegidos; se excluirán.",
+    de: "{count} Zeilen der Spalte {column} haben einen Wert, der nicht zu den gewählten Stufen gehört; sie werden ausgeschlossen.",
+    fr: "{count} lignes de la colonne {column} ont une valeur qui ne figure pas parmi les niveaux choisis ; elles seront exclues.",
+    "pt-BR": "{count} linhas da coluna {column} têm um valor que não está entre os níveis escolhidos; elas serão excluídas.",
+  },
   "ui.preflight.unknown": {
     en: "This condition cannot be checked with the available input data.",
-    ja: "利用できる入力データでは、この条件を確認できません。",
+    ja: "手元のデータでは、この条件を事前に確かめられません。",
     "zh-Hans": "使用现有输入数据无法检查此条件。",
     ko: "사용 가능한 입력 데이터로는 이 조건을 확인할 수 없습니다.",
     es: "Esta condición no se puede comprobar con los datos disponibles.",
@@ -215,6 +272,14 @@ export function preflightUiFunction(
   const limitations: PreflightLimitation[] = [];
   const adapter = options.adapter;
   const selectedColumns = new Set<string>();
+  // each column is read once per call (the adapter may read from a file or a worker)
+  const columnCache = new Map<string, ArrayLike<unknown> | undefined>();
+  const readColumn = (name: string): ArrayLike<unknown> | undefined => {
+    if (!adapter) return undefined;
+    if (!columnCache.has(name)) columnCache.set(name, adapter.readColumn(name));
+    return columnCache.get(name);
+  };
+  let levelDrops: LevelDrop[] = [];
 
   if (adapter) {
     const available = new Set(adapter.columnNames());
@@ -228,7 +293,7 @@ export function preflightUiFunction(
           messageId: "ui.preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
         continue;
       }
-      const column = adapter.readColumn(selected);
+      const column = readColumn(selected);
       if (!column) {
         findings.push({ code: "preflight.role.column-unreadable", severity: "unknown", path: control.path,
           messageId: "ui.preflight.unknown", params: { path: control.path }, source: "role", provenance: "human" });
@@ -252,6 +317,14 @@ export function preflightUiFunction(
         }
       }
     }
+    levelDrops = levelDropsOf(definition, values, available, readColumn);
+    for (const drop of levelDrops) {
+      if (drop.rows.length === 0) continue;
+      findings.push({ code: "preflight.levels.not-listed", severity: "warning", path: drop.column,
+        messageId: "ui.preflight.levels.notListed", params: { column: drop.column, count: drop.rows.length },
+        count: drop.rows.length, ...(options.includeRows === true ? { rows: drop.rows } : {}),
+        source: "levels", provenance: "built-in" });
+    }
   } else if (definition.columnRoles?.length || definition.controls.some((control) => control.semanticRole || control.acceptedScales?.length)) {
     limitations.push({ code: "preflight.data.adapter-required", messageId: "ui.preflight.unknown", params: { path: "data" } });
   }
@@ -269,12 +342,19 @@ export function preflightUiFunction(
       ...(options.context?.fitClass !== undefined ? { fitClass: options.context.fitClass } : {}),
     };
     if (adapter) {
-      const data = Object.create(null) as Record<string, unknown>;
-      for (const name of adapter.columnNames()) {
-        const column = adapter.readColumn(name);
-        if (column !== undefined) data[name] = Array.from(column);
+      // only the columns a condition reads (data.<column> among its requires), each read once
+      const wanted = new Set<string>();
+      for (const condition of definition.preflightConditions) {
+        for (const path of condition.requires ?? []) if (path.startsWith("data.")) wanted.add(path.slice(5).split(".")[0]!);
       }
-      conditionData.data = data;
+      if (wanted.size) {
+        const data = Object.create(null) as Record<string, unknown>;
+        for (const name of wanted) {
+          const column = readColumn(name);
+          if (column !== undefined) data[name] = Array.isArray(column) ? column : Array.from(column);
+        }
+        conditionData.data = data;
+      }
     }
     for (const condition of definition.preflightConditions) {
       if (condition.overloads.length && !condition.overloads.includes(definition.overloadId)) continue;
@@ -288,7 +368,7 @@ export function preflightUiFunction(
       }
       if (result === false) continue;
       const severity: PreflightFinding["severity"] = result === true
-        ? condition.status === "verified" ? "error" : "warning"
+        ? condition.status === "verified" && (condition.certainty ?? "deterministic") === "deterministic" ? "error" : "warning"
         : "unknown";
       findings.push({
         code: "preflight.condition." + (condition.when || "unspecified"),
@@ -304,7 +384,7 @@ export function preflightUiFunction(
 
   let dataUsageEstimate: DataUsageEstimate | undefined;
   if (adapter && options.estimateDataUsage !== false) {
-    const estimated = estimateUsage(adapter, [...selectedColumns], options.includeRows === true);
+    const estimated = estimateUsage(adapter, readColumn, [...selectedColumns, ...levelDrops.map((drop) => drop.column)], options.includeRows === true, levelDrops);
     dataUsageEstimate = estimated.estimate;
     limitations.push(...estimated.limitations);
   }

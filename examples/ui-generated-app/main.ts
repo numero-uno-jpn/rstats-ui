@@ -444,8 +444,32 @@ async function main(): Promise<void> {
     item.parameters[0]?.name === "formula" && item.parameters[1]?.name === "data");
   if (!survfitOverload) throw new Error("The survfit formula overload is missing.");
   const survfitBase = resolveUiDefinition(metadata, survfitMetadata.id, survfitOverload.id);
+  /**
+   * The level lists of a control whose keys are the formula's columns (`keysFrom: "data"`). resolveUiDefinition leaves
+   * them to the application (the key is a column of the formula, known only with the formula), so the sample reads
+   * them from the contract: each has the role of its column (event, group, ...), found through the overload's
+   * columnRoles.
+   */
+  function formulaLevelLists(definition: ResolvedUiDefinition, controlPath: string): { role: string; count: unknown; meaning: unknown }[] {
+    const lists: { role: string; count: unknown; meaning: unknown }[] = [];
+    for (const argument of definition.contractArguments ?? []) {
+      const nodes = [
+        ...(argument.id === controlPath ? [argument] : []),
+        ...(argument.options ?? []).filter((option) => argument.id + "." + option.id === controlPath),
+      ] as { type?: string; keys?: readonly { keysFrom?: string; role?: string; type?: string; typeParameters?: Readonly<Record<string, unknown>> }[] }[];
+      for (const node of nodes) {
+        if (node.type !== "level-list-map") continue;
+        for (const key of node.keys ?? []) {
+          if (key.keysFrom === "data" && typeof key.role === "string" && key.type === "level-list") {
+            lists.push({ role: key.role, count: key.typeParameters?.count, meaning: key.typeParameters?.meaning });
+          }
+        }
+      }
+    }
+    return lists;
+  }
   const eventListAvailable = survfitBase.controls.some((control) =>
-    control.levelLists?.some((list) => list.keysFrom === "data" && list.role === "event"));
+    formulaLevelLists(survfitBase, control.path).some((list) => list.role === "event"));
   const survData = {
     time: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
     status: ["alive", "dead", "alive", "dead", "alive", "alive", "dead", "alive", "dead", "alive", "dead", "alive"],
@@ -475,17 +499,19 @@ async function main(): Promise<void> {
         current = map;
         onChange(map);
       };
-      for (const list of control.levelLists ?? []) {
-        if (!list.key || list.keysFrom !== "data") continue;
-        const colName = list.role ? eventColumn(base, formValues ?? {}, list.role) : undefined;
+      for (const list of formulaLevelLists(base, control.path)) {
+        // only the event of Surv() has a pair to choose here; the key of the levels map is the event's column
+        if (list.role !== "event" || list.meaning !== "binary") continue;
+        const colName = eventColumn(base, formValues ?? {}, list.role);
+        if (!colName) continue;
         const data = formValues?.data;
         const values = colName && data && typeof data === "object" ? (data as Record<string, unknown>)[colName] : undefined;
         const candidates = distinctLevelValues(values);
         const map = current && typeof current === "object" ? current as Record<string, unknown> : {};
-        const chosen = Array.isArray(map[list.key]) ? map[list.key] as unknown[] : defaultBinaryLevels(candidates) ?? [];
+        const chosen = Array.isArray(map[colName]) ? map[colName] as unknown[] : defaultBinaryLevels(candidates) ?? [];
         const field = doc.createElement("fieldset");
         const legend = doc.createElement("legend");
-        legend.textContent = list.key + (colName ? " (" + colName + ")" : "");
+        legend.textContent = colName;
         field.append(legend);
         if (candidates.length === 0) {
           const note = doc.createElement("p");
@@ -519,7 +545,7 @@ async function main(): Promise<void> {
           if (first.value) selected.push(candidates[Number(first.value)]!);
           if (second.value) selected.push(candidates[Number(second.value)]!);
           // Keep a partial selection in form state; the normal levels validator blocks execution until both are set.
-          update(list.key!, selected.length ? selected : undefined);
+          update(colName, selected.length ? selected : undefined);
         };
         first.addEventListener("change", changed);
         second.addEventListener("change", changed);
@@ -540,7 +566,7 @@ async function main(): Promise<void> {
     () => {
       const definition = inLanguage(survfitBase);
       return { ...definition, controls: definition.controls.map((control) =>
-        control.levelLists?.some((list) => list.keysFrom === "data")
+        formulaLevelLists(survfitBase, control.path).some((list) => list.role === "event")
           ? { ...control, widget: "level-pair-picker", requiresAdapter: true, required: true } : control) };
     },
     {

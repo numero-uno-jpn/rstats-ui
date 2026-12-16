@@ -74,7 +74,7 @@ describe("preflight UI-146", () => {
       source: "scale", provenance: "human" };
     const withRemedy = formatPreflightFinding(finding,
       { locale: "ja-JP", translate: () => undefined });
-    expect(withRemedy.remedy).toContain("列の意味を確認");
+    expect(withRemedy.remedy).toContain("列の意味を確かめ");
   });
   it("reports unknown formula rules as limitations without evaluating expressions", () => {
     const result = preflightUiFunction(definition({ columnRoles: [{
@@ -88,6 +88,6 @@ describe("preflight UI-146", () => {
       messageId: "ui.preflight.scale.mismatch", params: { column: "group", role: "response" },
       source: "scale", provenance: "human" };
     expect(formatPreflightFinding(finding, { locale: "ja", translate: () => undefined } as never).message)
-      .toContain("列 group");
+      .toContain("列「group」");
   });
 });

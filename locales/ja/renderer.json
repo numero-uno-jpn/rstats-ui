@@ -17,6 +17,7 @@
 "ui.levels.move-up":"上へ",
 "ui.levels.second":"1 とする値",
 "ui.preflight.condition":"仕様の条件から、この入力は受け付けられない可能性があります: {condition}",
+"ui.preflight.levels.notListed":"列「{column}」の {count} 行は、選んだ水準にない値なので除かれます。",
 "ui.preflight.scale.mismatch":"列「{column}」の推定した尺度は、役割「{role}」では使えません。",
 "ui.preflight.scale.mismatch.remedy":"使える尺度の列を選ぶか、列の中身を確かめて尺度を指定し直してください。",
 "ui.preflight.scale.unknown.remedy":"列の意味を確かめ、分かる場合は尺度を指定してください。",

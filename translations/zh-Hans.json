@@ -6397,6 +6397,7 @@
 "z-tests and intervals for coefficients (default)":"系数的 z 检验与区间（默认）",
 "zmax = qnorm(1 - alpha / 2). Default `0.01`.":"zmax = qnorm(1 - alpha / 2)。默认为 `0.01`。",
 "{@link cohensD} only: apply Hedges' small-sample correction (the result is Hedges' g). Default `false`.":"仅适用于 {@link cohensD}：应用 Hedges 小样本校正（结果为 Hedges' g）。默认值为 `false`。",
+"{count} rows of the column {column} have a value that is not among the chosen levels; they will be left out.":"列 {column} 中有 {count} 行的值不在所选水平中，这些行将被排除。",
 "{label} is required.":"“{label}”为必填项。",
 "{label} must be a list of values.":"“{label}”必须是一组值（数组）。",
 "{label} must be an integer in {interval}.":"“{label}”必须是 {interval} 范围内的整数。",

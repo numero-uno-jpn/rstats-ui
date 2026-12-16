@@ -17,6 +17,7 @@
 "ui.levels.move-up":"Subir",
 "ui.levels.second":"Valor para 1",
 "ui.preflight.condition":"Una condición definida en los metadatos puede indicar una entrada no válida: {condition}.",
+"ui.preflight.levels.notListed":"{count} filas de la columna {column} tienen un valor que no está entre los niveles elegidos; se excluirán.",
 "ui.preflight.scale.mismatch":"La escala inferida de la columna {column} no se acepta para {role}.",
 "ui.preflight.scale.mismatch.remedy":"Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
 "ui.preflight.scale.unknown.remedy":"Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
