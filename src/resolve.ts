@@ -56,6 +56,15 @@ function levelListDescriptors(
 ): readonly import("./types.js").UiLevelListMetadata[] | undefined {
   if (!contractArguments) return undefined;
   const result: import("./types.js").UiLevelListMetadata[] = [];
+  const direct = contractArguments.find((argument) => argument.id === controlPath && argument.type === "level-list");
+  if (direct?.typeParameters) {
+    const p = direct.typeParameters;
+    if ((typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) &&
+        (p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) {
+      result.push({ count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
+        ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}) });
+    }
+  }
   for (const argument of contractArguments) for (const option of argument.options ?? []) {
     if (argument.id + "." + option.id !== controlPath) continue;
     if (option.type === "level-list" && option.typeParameters) {
