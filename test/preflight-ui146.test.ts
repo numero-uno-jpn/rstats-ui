@@ -69,7 +69,10 @@ describe("preflight UI-146", () => {
         id === "ui.error.required" ? String(params?.label) + " は必須です。" : undefined,
     });
     expect(message.message).toContain("値 は必須です。");
-    const withRemedy = formatPreflightFinding({ ...finding, remedyMessageId: "preflight.scale.unknown.remedy" },
+    const finding: PreflightFinding = { code: "preflight.scale.unknown", severity: "unknown", path: "x",
+      messageId: "preflight.unknown", remedyMessageId: "preflight.scale.unknown.remedy", params: { path: "x" },
+      source: "scale", provenance: "human" };
+    const withRemedy = formatPreflightFinding(finding,
       { locale: "ja-JP", translate: () => undefined });
     expect(withRemedy.remedy).toContain("列の意味を確認");
   });
