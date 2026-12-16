@@ -23,8 +23,10 @@ describe("preflight UI-146", () => {
     });
     const adapter = { rowCount: () => 4, columnNames: () => ["x"], readColumn: () => [1, 2.5, null, 4] };
     const result = preflightUiFunction(def, { x: "x" }, { adapter, includeRows: true });
-    expect(result.dataUsageEstimate?.nExpectedUsed).toBe(3);
+    expect(result.dataUsageEstimate?.nExpectedUsed).toBeUndefined();
     expect(result.dataUsageEstimate?.dropped[0]?.rows).toEqual([2]);
+    expect(result.dataUsageEstimate?.dropped[0]?.certainty).toBe("estimated");
+    expect(result.limitations.some((item) => item.code === "preflight.data.usage-policy-unknown")).toBe(true);
     expect(result.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
   });
   it("uses scale overrides and keeps unconfirmed scales non-blocking", () => {

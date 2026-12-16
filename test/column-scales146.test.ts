@@ -32,12 +32,18 @@ describe("column scale inference for UI-146", () => {
     expect(result[0]?.status).toBe("overridden");
   });
   it("keeps unknown columns selectable and marks incompatible scales", () => {
-    const definition = { controls: [{ path: "data", acceptedScales: ["continuous"] }] } as unknown as ResolvedUiDefinition;
+    const definition = { controls: [{ path: "data", acceptedScales: ["binary"] }] } as unknown as ResolvedUiDefinition;
     const columns = [
-      { name: "x", values: [1, 2, 3] }, { name: "group", values: ["a", "b"] }, { name: "empty", values: [null] },
+      { name: "x", values: [0, 1, 0] }, { name: "group", values: ["a", "b"] }, { name: "empty", values: [null] },
     ];
     const candidates = columnCandidates(definition, "data", columns, inferColumnScales(columns));
-    expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "incompatible", "unknown"]);
+    expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "unknown", "unknown"]);
+  });
+  it("marks a high-certainty explicit override as incompatible when disjoint", () => {
+    const definition = { controls: [{ path: "data", acceptedScales: ["binary"] }] } as unknown as ResolvedUiDefinition;
+    const columns = [{ name: "x", values: [1, 2, 3] }];
+    const inferred = inferColumnScales(columns, { overrides: { x: "continuous" } });
+    expect(columnCandidates(definition, "data", columns, inferred)[0]?.compatibility).toBe("incompatible");
   });
   it("keeps low-certainty scale matches selectable as unknown", () => {
     const definition = { controls: [{ path: "data", acceptedScales: ["binary"] }] } as unknown as ResolvedUiDefinition;
