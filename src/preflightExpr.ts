@@ -28,9 +28,9 @@ export function parsePreflightExpression(source: string): Ast {
     else if (quoted) tokens.push({ type: "literal", value: quoted[0] === '"' ? JSON.parse(quoted) as string : quoted.slice(1, -1).replace(/\\'/g, "'").replace(/\\\\/g, "\\") });
     else if (operator) tokens.push({ type: "operator", value: operator });
     else if (identifier) tokens.push({ type: "identifier", value: identifier });
-    else if (left) tokens.push({ type: "left");
-    else if (right) tokens.push({ type: "right");
-    else if (comma) tokens.push({ type: "comma");
+    else if (left) tokens.push({ type: "left" });
+    else if (right) tokens.push({ type: "right" });
+    else if (comma) tokens.push({ type: "comma" });
   }
   let cursor = 0;
   const peek = () => tokens[cursor];
