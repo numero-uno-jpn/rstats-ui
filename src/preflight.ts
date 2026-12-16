@@ -5,7 +5,7 @@ import type { UiTranslator } from "./i18n.js";
 import type {
   DataUsageEstimate, PreflightDataAdapter, PreflightFinding,
   PreflightLimitation, PreflightOptions, PreflightResult, ResolvedUiDefinition,
-  UiInputError, UiScalar,
+  UiInputError,
 } from "./types.js";
 
 function getPath(values: Readonly<Record<string, unknown>>, path: string): unknown {
@@ -202,7 +202,7 @@ export function preflightUiFunction(
       })[0]!;
       if (control.acceptedScales?.length) {
         const compatible = inferred.scales.some((scale) => control.acceptedScales!.includes(scale));
-        if (inferred.status === "unknown" || inferred.certainty === "low" || (!compatible && inferred.certainty !== "high")) {
+        if (inferred.status === "unknown" || inferred.certainty !== "high") {
           findings.push({ code: "preflight.scale.unknown", severity: "unknown", path: control.path,
             messageId: "preflight.unknown", params: { path: control.path }, source: "scale", provenance: "human" });
         } else if (!compatible) {

@@ -39,6 +39,11 @@ describe("column scale inference for UI-146", () => {
     const candidates = columnCandidates(definition, "data", columns, inferColumnScales(columns));
     expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "unknown", "unknown"]);
   });
+  it("keeps medium-certainty matching scales as unconfirmed", () => {
+    const definition = { controls: [{ path: "data", acceptedScales: ["count"] }] } as unknown as ResolvedUiDefinition;
+    const columns = [{ name: "n", values: [1, 2, 3] }];
+    expect(columnCandidates(definition, "data", columns, inferColumnScales(columns))[0]?.compatibility).toBe("unknown");
+  });
   it("marks a high-certainty explicit override as incompatible when disjoint", () => {
     const definition = { controls: [{ path: "data", acceptedScales: ["binary"] }] } as unknown as ResolvedUiDefinition;
     const columns = [{ name: "x", values: [1, 2, 3] }];
