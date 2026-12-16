@@ -87,7 +87,11 @@ describe("preflight condition integration", () => {
   const definition = (conditions: readonly UiPreflightConditionMetadata[]): ResolvedUiDefinition => ({
     functionId: "test", name: "test", description: "", areas: [], uiRole: "analysis",
     overloadId: "sig-01", overloadIds: ["sig-01"], signature: "", parameters: [],
-    controls: [], initialValues: {}, preflightConditions: conditions,
+    controls: [
+      { path: "x", widget: "array", source: "test", label: "x", help: "", required: false, order: 0 },
+      { path: "options", widget: "group", source: "test", label: "options", help: "", required: false, order: 1 },
+      { path: "options.weights", widget: "array", source: "test", label: "weights", help: "", required: false, order: 2 },
+    ], initialValues: {}, preflightConditions: conditions,
   });
 
   it("emits verified conditions as errors and other authored conditions as warnings", () => {

@@ -281,7 +281,7 @@ export function preflightUiFunction(
       let result: unknown;
       try {
         result = condition.expression
-          ? evaluatePreflightExpression(condition.expression, conditionData, { requires: condition.requires })
+          ? evaluatePreflightExpression(condition.expression, conditionData, condition.requires ? { requires: condition.requires } : {})
           : undefined;
       } catch {
         result = undefined;

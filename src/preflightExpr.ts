@@ -64,9 +64,9 @@ export function parsePreflightExpression(source: string): Ast {
     if (accept("operator", "-")) return { kind: "negate", value: unary() };
     return primary();
   }
-  function multiplicative(): Ast { let node = unary(); while (peek()?.type === "operator" && ["*", "/"].includes(String(peek()?.value))) node = { kind: "arithmetic", operator: String(take().value), left: node, right: unary() }; return node; }
-  function additive(): Ast { let node = multiplicative(); while (peek()?.type === "operator" && ["+", "-"].includes(String(peek()?.value))) node = { kind: "arithmetic", operator: String(take().value), left: node, right: multiplicative() }; return node; }
-  function comparison(): Ast { let node = additive(); if (peek()?.type === "operator" && ["<", "<=", ">", ">=", "==", "!="].includes(String(peek()?.value))) node = { kind: "compare", operator: String(take().value), left: node, right: additive() }; return node; }
+  function multiplicative(): Ast { let node = unary(); while (peek()?.type === "operator" && ["*", "/"].includes(String(peek()?.value))) node = { kind: "arithmetic", operator: String(take()!.value), left: node, right: unary() }; return node; }
+  function additive(): Ast { let node = multiplicative(); while (peek()?.type === "operator" && ["+", "-"].includes(String(peek()?.value))) node = { kind: "arithmetic", operator: String(take()!.value), left: node, right: multiplicative() }; return node; }
+  function comparison(): Ast { let node = additive(); if (peek()?.type === "operator" && ["<", "<=", ">", ">=", "==", "!="].includes(String(peek()?.value))) node = { kind: "compare", operator: String(take()!.value), left: node, right: additive() }; return node; }
   function conjunction(): Ast { let node = comparison(); while (accept("identifier", "and")) node = { kind: "and", left: node, right: comparison() }; return node; }
   function disjunction(): Ast { let node = conjunction(); while (accept("identifier", "or")) node = { kind: "or", left: node, right: conjunction() }; return node; }
   const ast = disjunction();
