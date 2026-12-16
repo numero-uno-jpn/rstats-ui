@@ -15,6 +15,26 @@ describe("levels UI-146", () => {
       { key: "status", count: 2, meaning: "binary", valuesFrom: "status" },
     ]);
   });
+  it("resolves level-list-map keys on a direct contract argument", () => {
+    const manifest = { functions: [{ id: "f", name: "f", description: "", areas: [], uiRole: "analysis",
+      overloads: [{ id: "o", parameters: [], signature: "f()", controls: [{
+        path: "levels", widget: "record-input", source: "test", label: "Levels", help: "", required: false, order: 0,
+      }], contractArguments: [{ id: "levels", type: "level-list-map", keys: [{
+        key: "status", type: "level-list", typeParameters: { count: 2, meaning: "binary", valuesFrom: "status" },
+      }] }] }] }] } as unknown as UiMetadataManifest;
+    expect(resolveUiDefinition(manifest, "f", "o").controls[0]?.levelLists).toEqual([
+      { key: "status", count: 2, meaning: "binary", valuesFrom: "status" },
+    ]);
+  });
+  it("leaves formula keysFrom metadata for the application adapter", () => {
+    const manifest = { functions: [{ id: "f", name: "f", description: "", areas: [], uiRole: "analysis",
+      overloads: [{ id: "o", parameters: [], signature: "f()", controls: [{
+        path: "options.levels", widget: "record-input", source: "test", label: "Levels", help: "", required: false, order: 0,
+      }], contractArguments: [{ id: "options", options: [{ id: "levels", type: "level-list-map", keys: [{
+        keysFrom: "data", role: "event", type: "level-list", typeParameters: { count: 2, meaning: "binary" },
+      }] }] }] }] }] } as unknown as UiMetadataManifest;
+    expect(resolveUiDefinition(manifest, "f", "o").controls[0]?.levelLists).toBeUndefined();
+  });
   it("deduplicates textual identities and preserves the first scalar type", () => {
     expect(distinctLevelValues([1, "1", true, "TRUE", null, "", NaN, 2])).toEqual([1, true, 2]);
     expect(levelValueKey(true)).toBe("TRUE");

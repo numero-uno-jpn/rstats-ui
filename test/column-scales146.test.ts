@@ -39,6 +39,15 @@ describe("column scale inference for UI-146", () => {
     const candidates = columnCandidates(definition, "data", columns, inferColumnScales(columns));
     expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "incompatible", "unknown"]);
   });
+  it("keeps low-certainty scale matches selectable as unknown", () => {
+    const definition = { controls: [{ path: "data", acceptedScales: ["binary"] }] } as unknown as ResolvedUiDefinition;
+    const columns = [{ name: "status", values: ["dead", "alive", "dead"] }];
+    const inferred = inferColumnScales(columns);
+    expect(columnCandidates(definition, "data", columns, inferred)[0]?.compatibility).toBe("unknown");
+  });
+  it("does not read inherited object properties as scale overrides", () => {
+    expect(inferColumnScales([{ name: "toString", values: [1, 2, 3] }])[0]?.status).toBe("inferred");
+  });
   it("rejects duplicate names and invalid overrides", () => {
     expect(() => inferColumnScales([{ name: "x", values: [1] }, { name: "x", values: [2] }])).toThrow(/unique/);
     expect(() => inferColumnScales([{ name: "x", values: [1] }], { overrides: { x: [] } })).toThrow(/override/);

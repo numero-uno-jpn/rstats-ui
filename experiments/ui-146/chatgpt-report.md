@@ -36,5 +36,5 @@
 - preflight: input finding に labelMessageId を保持し、欄名も翻訳できるようにした。locale の地域タグを含む場合の言語 fallback を補強。scaleOverrides を追加。
 - dataUsage: NaN/null と Infinity を missing / nonFinite に分離。空文字は levels 専用の欠測扱いとし、一般の missing にはしない。除外方針が関数ごとに異なるため、観測パターンは estimated とし nExpectedUsed を断定しない。未読列・行数不明・関数側の除外規則未確定は limitation として返す。reason 型に rStats.js 側の unmatched を追加。
 - 残る制限: formula の列抽出、keysFrom の候補値取得、preflightConditions の評価、missingWeight / zeroWeight / notInLevels 等の関数固有の理由の見積もりは未実装。stage 4 の評価器移植は開始していない。
-- 検査: GitHub 上の差分・設計書・型の整合を静的に再点検し、追加試験を作成した。ChatGPT は typecheck / unit / browser tests を実行していない。check-1.md〜check-3.md は現ブランチに見当たらず、ユーザー側の検査結果は未受領。
+- 検査: GitHub 上の差分・設計書・型の整合を静的に再点検し、型・levels・尺度・preflight の境界条件の試験を追加した。ChatGPT は typecheck / unit / browser tests を実行していない。check-1.md〜check-3.md は現ブランチに見当たらず、ユーザー側の検査結果は未受領。
 - クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コードと rStats.js の設計文書・契約・スキーマのみ。

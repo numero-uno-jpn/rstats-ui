@@ -27,6 +27,45 @@ describe("preflight UI-146", () => {
     expect(result.dataUsageEstimate?.dropped[0]?.rows).toEqual([2]);
     expect(result.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
   });
+  it("uses scale overrides and keeps unconfirmed scales non-blocking", () => {
+    const def = definition({
+      parameters: [{ name: "x", position: 1, required: true, rest: false, typeText: "string", shape: { kind: "string" } }],
+      controls: [{ path: "x", widget: "data-frame-picker", source: "test", label: "X", help: "", required: true, order: 0,
+        semanticRole: "time", acceptedScales: ["survival-time"] }],
+    });
+    const adapter = { rowCount: () => 3, columnNames: () => ["x"], readColumn: () => [1, 2, 3] };
+    const inferred = preflightUiFunction(def, { x: "x" }, { adapter });
+    expect(inferred.findings.some((finding) => finding.code === "preflight.scale.mismatch")).toBe(false);
+    expect(inferred.findings.some((finding) => finding.code === "preflight.scale.unknown")).toBe(true);
+    const overridden = preflightUiFunction(def, { x: "x" }, { adapter, scaleOverrides: { x: "survival-time" } });
+    expect(overridden.findings.some((finding) => finding.source === "scale")).toBe(false);
+  });
+  it("separates missing and infinite values and does not claim an exact used-row count", () => {
+    const def = definition({
+      parameters: [{ name: "x", position: 1, required: true, rest: false, typeText: "string", shape: { kind: "string" } }],
+      controls: [{ path: "x", widget: "data-frame-picker", source: "test", label: "X", help: "", required: true, order: 0,
+        semanticRole: "response" }],
+    });
+    const adapter = { rowCount: () => 4, columnNames: () => ["x"], readColumn: () => ["", Number.NaN, Number.POSITIVE_INFINITY, null] };
+    const result = preflightUiFunction(def, { x: "x" }, { adapter, includeRows: true });
+    expect(result.dataUsageEstimate?.dropped).toEqual([
+      { reason: "missing", variables: ["x"], count: 2, rows: [1, 3], certainty: "estimated" },
+      { reason: "nonFinite", variables: ["x"], count: 1, rows: [2], certainty: "estimated" },
+    ]);
+    expect(result.dataUsageEstimate?.nExpectedUsed).toBeUndefined();
+    expect(result.limitations.some((item) => item.code === "preflight.data.usage-policy-unknown")).toBe(true);
+  });
+  it("preserves the translated control-label reference in input findings", () => {
+    const def = definition({ controls: [{ path: "x", widget: "number-input", source: "test", label: "X",
+      labelMessageId: "x.label", help: "", required: true, order: 0 }] });
+    const result = preflightUiFunction(def, {});
+    expect(result.findings[0]?.labelMessageId).toBe("x.label");
+    const message = formatPreflightFinding(result.findings[0]!, {
+      locale: "ja-JP", translate: (id, params) => id === "x.label" ? "値" :
+        id === "ui.error.required" ? String(params?.label) + " は必須です。" : undefined,
+    });
+    expect(message.message).toContain("値 は必須です。");
+  });
   it("reports unknown formula rules as limitations without evaluating expressions", () => {
     const result = preflightUiFunction(definition({ columnRoles: [{
       selector: { kind: "formula-side", side: "left" }, role: "response", acceptedScales: ["continuous"],
