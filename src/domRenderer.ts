@@ -521,11 +521,11 @@ export function renderUiForm(
     }
     if (fieldErrors.length > 0) widget.setAttribute("aria-invalid", "true");
     if (describedBy.length > 0) widget.setAttribute("aria-describedby", describedBy.join(" "));
-    for (const nested of nestedControls) {
+    nestedControls.forEach((nested) => {
       if (fieldErrors.length > 0) nested.setAttribute("aria-invalid", "true");
       if (describedBy.length > 0) nested.setAttribute("aria-describedby", describedBy.join(" "));
       if (nativeRequired && nested.tagName !== "BUTTON") nested.setAttribute("aria-required", "true");
-    }
+    });
     const parent = parentGroup(control.path, groups);
     (parent ?? form).append(field);
   }
