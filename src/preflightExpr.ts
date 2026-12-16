@@ -102,7 +102,7 @@ function anyMissingValue(value: unknown): boolean | undefined {
 }
 function evaluateNode(node: Ast, context: unknown): unknown {
   if (node.kind === "literal") return node.value;
-  if (node.kind === "path") return readPath(context, node.path);
+  if (node.kind === "path") { const value = readPath(context, node.path); return value === PREFLIGHT_UNKNOWN ? undefined : value; }
   if (node.kind === "not") return triNot(evaluateNode(node.value, context));
   if (node.kind === "negate") { const value = evaluateNode(node.value, context); return typeof value === "number" && Number.isFinite(value) ? -value : undefined; }
   if (node.kind === "arithmetic") {
