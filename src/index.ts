@@ -35,12 +35,18 @@ export {
 } from "./resolve.js";
 export { argumentsToFormValues, buildFunctionArguments, invokeUiFunction } from "./arguments.js";
 export { columnCandidates, inferColumnScales } from "./columnScales.js";
+export { defaultBinaryLevels, distinctLevelValues, expectedLevelCount, levelValueKey, validateLevelListValue } from "./levels.js";
 export type { InvokeUiFunctionResult } from "./arguments.js";
 export type {
   BuildArgumentsResult,
   UiColumnCandidate,
   UiColumnCompatibility,
   UiColumnInput,
+  UiContractLevelKeyMetadata,
+  UiContractOptionMetadata,
+  UiLevelListCount,
+  UiLevelListMeaning,
+  UiLevelListMetadata,
   UiColumnRoleRule,
   UiColumnRoleSelector,
   UiColumnScaleCertainty,

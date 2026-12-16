@@ -26,6 +26,7 @@ export const UI_INPUT_ERROR_MESSAGES = {
   unknownControl: "ui.error.unknown-control",
   /** `unknown-control`: `__proto__`, `constructor` or `prototype` in a key */
   reservedName: "ui.error.unknown-control.reserved",
+  levelsInvalid: "ui.error.levels.invalid",
 } as const;
 
 /** The English texts (the same as locales/en/renderer.json): the fallback when a translator has none. */
@@ -39,6 +40,7 @@ const ENGLISH: Readonly<Record<string, string>> = {
   [UI_INPUT_ERROR_MESSAGES.integer]: "{label} must be an integer.",
   [UI_INPUT_ERROR_MESSAGES.unknownControl]: "{path} is not a setting of this form.",
   [UI_INPUT_ERROR_MESSAGES.reservedName]: "The name {path} is not accepted.",
+  [UI_INPUT_ERROR_MESSAGES.levelsInvalid]: "{label} must list {expected} distinct, non-missing values from its input.",
 };
 
 const fill = (message: string, params: UiMessageParams): string =>
@@ -91,5 +93,19 @@ export function formatUiInputError(error: UiInputError, translator?: UiTranslato
   const params: UiMessageParams = { ...error.params, path: error.params?.path ?? error.path, label };
   const translated = translator?.translate(error.messageId, params);
   if (translated !== undefined) return translated;
+  if (error.messageId === UI_INPUT_ERROR_MESSAGES.levelsInvalid) {
+    const locale = translator?.locale ?? "en";
+    const messages: Readonly<Record<string, string>> = {
+      en: "{label} must list {expected} distinct, non-missing values from its input.",
+      ja: "{label} には、入力に含まれる欠測のない異なる値を {expected} 個並べてください。",
+      "zh-Hans": "{label} 必须按要求列出输入中的不同非缺失值（{expected}）。",
+      ko: "{label}에는 입력에 있는 서로 다른 결측값이 아닌 값을 {expected}개 나열해야 합니다.",
+      es: "{label} debe enumerar {expected} valores distintos y no ausentes de su entrada.",
+      de: "{label} muss {expected} verschiedene, nicht fehlende Werte aus der Eingabe aufführen.",
+      fr: "{label} doit énumérer {expected} valeurs distinctes et non manquantes de son entrée.",
+      "pt-BR": "{label} deve listar {expected} valores distintos e não ausentes da entrada.",
+    };
+    return fill(messages[locale] ?? messages.en!, params);
+  }
   return Object.hasOwn(ENGLISH, error.messageId) ? fill(ENGLISH[error.messageId]!, params) : error.message;
 }

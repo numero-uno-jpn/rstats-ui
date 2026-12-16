@@ -49,6 +49,37 @@ function validateControlChoices(control: UiControlMetadata): void {
   }
 }
 
+
+function levelListDescriptors(
+  controlPath: string,
+  contractArguments: readonly import("./types.js").UiContractArgumentMetadata[] | undefined,
+): readonly import("./types.js").UiLevelListMetadata[] | undefined {
+  if (!contractArguments) return undefined;
+  const result: import("./types.js").UiLevelListMetadata[] = [];
+  for (const argument of contractArguments) for (const option of argument.options ?? []) {
+    if (argument.id + "." + option.id !== controlPath) continue;
+    if (option.type === "level-list" && option.typeParameters) {
+      const p = option.typeParameters;
+      if ((typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) &&
+          (p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) {
+        result.push({ count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
+          ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}) });
+      }
+    }
+    if (option.type === "level-list-map") for (const key of option.keys ?? []) {
+      const p = key.typeParameters;
+      if (!key.key || key.type !== "level-list" || !p ||
+          !(typeof p.count === "number" || (p.count !== null && typeof p.count === "object")) ||
+          !(p.meaning === "binary" || p.meaning === "ordered" || p.meaning === "reference-first")) continue;
+      result.push({ key: key.key, count: p.count as import("./types.js").UiLevelListCount, meaning: p.meaning,
+        ...(typeof p.valuesFrom === "string" ? { valuesFrom: p.valuesFrom } : {}),
+        ...(typeof key.keysFrom === "string" ? { keysFrom: key.keysFrom } : {}),
+        ...(typeof key.role === "string" ? { role: key.role as import("./types.js").UiSemanticRole } : {}) });
+    }
+  }
+  return result.length ? result : undefined;
+}
+
 function compareControls(a: UiControlMetadata, b: UiControlMetadata): number {
   return a.order - b.order || a.path.localeCompare(b.path);
 }
@@ -92,9 +123,13 @@ export function resolveUiDefinition(
   const overload = overloads[0]!;
   const rawControls = [...overload.controls].sort(compareControls);
   for (const control of rawControls) validateControlChoices(control);
+  const controlsWithLevels = rawControls.map((control) => {
+    const levelLists = levelListDescriptors(control.path, overload.contractArguments);
+    return levelLists ? { ...control, levelLists } : control;
+  });
   const controls = translator
-    ? rawControls.map((control) => localizeUiControl(control, translator, { functionName: fn.name, overloadId: overload.id }))
-    : rawControls;
+    ? controlsWithLevels.map((control) => localizeUiControl(control, translator, { functionName: fn.name, overloadId: overload.id }))
+    : controlsWithLevels;
   const initialValues: Record<string, unknown> = {};
   for (const control of controls) {
     if (control.widget === "group" || control.widget === "non-input") continue;

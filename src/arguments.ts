@@ -1,4 +1,5 @@
 import { createUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
+import { distinctLevelValues, expectedLevelCount, validateLevelListValue } from "./levels.js";
 import { getVisibleUiControls } from "./resolve.js";
 import type {
   BuildArgumentsResult,
@@ -429,6 +430,18 @@ export function buildFunctionArguments(
   for (const control of definition.controls) {
     if (filtered.hiddenPaths.has(control.path) || !hasPath(effectiveValues, control.path)) continue;
     checkRange(definition, control, getPath(effectiveValues, control.path), errors);
+    for (const config of control.levelLists ?? []) {
+      const container = getPath(effectiveValues, control.path);
+      const listValue = config.key === undefined ? container :
+        container !== null && typeof container === "object" && !Array.isArray(container)
+          ? (container as Record<string, unknown>)[config.key] : undefined;
+      if (listValue === undefined) continue;
+      const candidates = config.valuesFrom ? distinctLevelValues(getPath(effectiveValues, config.valuesFrom)) : undefined;
+      const problem = validateLevelListValue(config, listValue, candidates);
+      if (problem) errors.push(createUiInputError(definition, "levels", control.path,
+        "The levels list for " + (config.key ?? control.path) + " is invalid (" + problem + ").",
+        UI_INPUT_ERROR_MESSAGES.levelsInvalid, { expected: expectedLevelCount(config.count).label }));
+    }
   }
   const ordered: Array<{ position: number; present: boolean; value: unknown; rest: boolean }> = [];
   for (const control of definition.controls) {

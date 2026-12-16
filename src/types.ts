@@ -8,6 +8,20 @@ export type UiDataScale =
   | "continuous" | "ordinal" | "binary" | "count" | "nominal" | "survival-time";
 export type UiColumnScaleCertainty = "high" | "medium" | "low";
 
+export type UiLevelListMeaning = "binary" | "ordered" | "reference-first";
+export type UiLevelListCount = number | { readonly min: number };
+export interface UiLevelListMetadata {
+  readonly key?: string; readonly count: UiLevelListCount; readonly meaning: UiLevelListMeaning;
+  readonly valuesFrom?: string; readonly keysFrom?: string; readonly role?: UiSemanticRole;
+}
+export interface UiContractLevelKeyMetadata {
+  readonly key?: string; readonly keysFrom?: string; readonly role?: UiSemanticRole; readonly type: string;
+  readonly typeParameters?: Readonly<Record<string, unknown>>; readonly description?: string;
+}
+export interface UiContractOptionMetadata {
+  readonly id: string; readonly type: string; readonly typeParameters?: Readonly<Record<string, unknown>>;
+  readonly keys?: readonly UiContractLevelKeyMetadata[];
+}
 export interface UiColumnInput {
   readonly name: string;
   readonly values: ArrayLike<unknown>;
@@ -58,6 +72,8 @@ export interface UiContractArgumentMetadata {
   readonly dataRole?: UiSemanticRole;
   readonly acceptedScales?: readonly UiDataScale[];
   readonly typeParameters?: Readonly<Record<string, unknown>>;
+  readonly options?: readonly UiContractOptionMetadata[];
+  readonly type?: string;
   readonly [key: string]: unknown;
 }
 
@@ -250,7 +266,7 @@ export interface ResolvedUiDefinition {
  */
 export interface UiInputError {
   readonly path: string;
-  readonly code: "required" | "type" | "choice" | "shape" | "range" | "unknown-control";
+  readonly code: "required" | "type" | "choice" | "shape" | "range" | "levels" | "unknown-control";
   /** The English text, with the control's path and details such as the TypeScript type (for logs and developers). */
   readonly message: string;
   /** The message ID of the text for a person (UI_INPUT_ERROR_MESSAGES; locales/<locale>/renderer.json). */

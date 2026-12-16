@@ -1,6 +1,7 @@
 import { formatUiInputError } from "./errors.js";
+import { defaultBinaryLevels, distinctLevelValues, levelValueKey } from "./levels.js";
 import { getVisibleUiControls, isUiControlEnabled } from "./resolve.js";
-import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext, UiInputError } from "./types.js";
+import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext, UiInputError, UiLevelListMetadata, UiScalar } from "./types.js";
 import type { UiTranslator } from "./i18n.js";
 import { splitUiInlineCode, uiPlainText } from "./text.js";
 
@@ -8,6 +9,7 @@ export interface UiWidgetAdapterContext {
   readonly document: Document;
   readonly control: UiControlMetadata;
   readonly value: unknown;
+  readonly formValues?: Readonly<Record<string, unknown>>;
   readonly disabled: boolean;
   readonly onChange: (value: unknown) => void;
 }
@@ -167,6 +169,79 @@ function parentGroup(path: string, groups: ReadonlyMap<string, HTMLFieldSetEleme
   return null;
 }
 
+function readValuePath(values: Readonly<Record<string, unknown>>, path: string): unknown {
+  if (Object.hasOwn(values, path)) return values[path];
+  let current: unknown = values;
+  for (const part of path.split(".")) {
+    if (current === null || typeof current !== "object" || !Object.hasOwn(current, part)) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+function createLevelListEditor(document: Document, control: UiControlMetadata, value: unknown, disabled: boolean,
+  onChange: (value: unknown) => void, formValues: Readonly<Record<string, unknown>>): HTMLElement {
+  const root = document.createElement("div"); root.className = "rstats-ui-level-list";
+  const configs: readonly UiLevelListMetadata[] = control.levelLists ?? [{ count: 2, meaning: "binary" }];
+  const update = (key: string | undefined, next: readonly UiScalar[] | undefined): void => {
+    if (key === undefined) { onChange(next); return; }
+    const record: Record<string, unknown> = value !== null && typeof value === "object" && !Array.isArray(value)
+      ? { ...(value as Record<string, unknown>) } : {};
+    if (next === undefined) delete record[key]; else record[key] = [...next];
+    onChange(record);
+  };
+  for (const config of configs) {
+    const candidates = config.valuesFrom ? distinctLevelValues(readValuePath(formValues, config.valuesFrom)) : [];
+    const current = config.key === undefined ? value :
+      value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>)[config.key] : undefined;
+    const section = document.createElement("fieldset"), legend = document.createElement("legend");
+    legend.textContent = config.key ?? control.label; section.append(legend);
+    if (config.meaning === "binary" || control.widget === "level-pair-picker") {
+      const defaults = Array.isArray(current) ? current : defaultBinaryLevels(candidates);
+      const selected = [defaults?.[0], defaults?.[1]], selects: HTMLSelectElement[] = [];
+      for (let slot = 0; slot < 2; slot++) {
+        const label = document.createElement("label"), select = document.createElement("select");
+        label.textContent = slot === 0 ? "0 / first" : "1 / second"; select.disabled = disabled;
+        const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Choose a value..."; select.append(empty);
+        candidates.forEach((candidate, index) => {
+          const option = document.createElement("option"); option.value = String(index); option.textContent = String(candidate);
+          option.selected = levelValueKey(candidate) === levelValueKey(selected[slot]); select.append(option);
+        });
+        selects.push(select); label.append(select); section.append(label);
+      }
+      const changed = (): void => {
+        if (selects.some((select) => select.value === "")) { update(config.key, undefined); return; }
+        const first = candidates[Number(selects[0]!.value)]!, second = candidates[Number(selects[1]!.value)]!;
+        update(config.key, levelValueKey(first) === levelValueKey(second) ? undefined : [first, second]);
+      };
+      selects.forEach((select) => select.addEventListener("change", changed));
+    } else {
+      const ordered: UiScalar[] = Array.isArray(current) ? [...current] as UiScalar[] : [...candidates];
+      const list = document.createElement("ol");
+      const render = (): void => {
+        list.replaceChildren();
+        ordered.forEach((item, index) => {
+          const li = document.createElement("li"), label = document.createElement("span");
+          label.textContent = String(item); li.append(label);
+          for (const [caption, delta] of [["Move up", -1], ["Move down", 1]] as const) {
+            const button = document.createElement("button"); button.type = "button"; button.textContent = caption;
+            button.disabled = disabled || index + delta < 0 || index + delta >= ordered.length;
+            button.addEventListener("click", () => {
+              const target = index + delta, moved = ordered.splice(index, 1)[0]!;
+              ordered.splice(target, 0, moved); update(config.key, ordered); render();
+            });
+            li.append(button);
+          }
+          list.append(li);
+        });
+      };
+      render(); section.append(list);
+      if (!Array.isArray(current) && config.key !== undefined && candidates.length) update(config.key, ordered);
+    }
+    root.append(section);
+  }
+  return root;
+}
+
 function createWidget(
   document: Document,
   control: UiControlMetadata,
@@ -175,7 +250,11 @@ function createWidget(
   adapters: Readonly<Record<string, UiWidgetAdapter>>,
   onChange: (value: unknown) => void,
   translator?: UiTranslator,
+  formValues: Readonly<Record<string, unknown>> = {},
 ): HTMLElement {
+  if (control.levelLists?.length || control.widget === "level-pair-picker" || control.widget === "level-order-picker") {
+    return createLevelListEditor(document, control, value, disabled, onChange, formValues);
+  }
   const adapter = adapters[control.widget];
   if (adapter) return adapter({ document, control, value, disabled, onChange });
 
@@ -350,6 +429,7 @@ export function renderUiForm(
       options.adapters ?? {},
       (nextValue) => options.onChange(control.path, nextValue),
       options.translator,
+      values,
     );
     widget.id = id;
     const booleanControl = widget.tagName === "INPUT" && (widget as HTMLInputElement).type === "checkbox";
