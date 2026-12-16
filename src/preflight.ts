@@ -3,7 +3,7 @@ import { inferColumnScales } from "./columnScales.js";
 import { formatUiInputError, UI_INPUT_ERROR_MESSAGES } from "./errors.js";
 import type { UiTranslator } from "./i18n.js";
 import type {
-  DataUsageEstimate, PreflightDataAdapter, PreflightFinding,
+  DataUsageEstimate, DataUsageEstimateDrop, PreflightDataAdapter, PreflightFinding,
   PreflightLimitation, PreflightOptions, PreflightResult, ResolvedUiDefinition,
   UiInputError,
 } from "./types.js";
@@ -168,7 +168,8 @@ export function formatPreflightFinding(
       finding.source === "required" ? "required" : finding.source === "choice" ? "choice" :
       finding.source === "range" ? "range" : "type";
     return { message: formatUiInputError({ path: finding.path, code, message: finding.messageId,
-      messageId: finding.messageId, params: finding.params, labelMessageId: finding.labelMessageId }, translator) };
+      messageId: finding.messageId, params: finding.params,
+      ...(finding.labelMessageId ? { labelMessageId: finding.labelMessageId } : {}) }, translator) };
   }
   const translated = translator?.translate(finding.messageId, finding.params);
   const fallback = DEFAULT_MESSAGES[finding.messageId]?.[translator?.locale ?? "en"] ??
