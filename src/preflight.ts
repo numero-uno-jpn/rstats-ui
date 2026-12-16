@@ -269,7 +269,7 @@ export function preflightUiFunction(
       ...(options.context?.fitClass ? { fitClass: options.context.fitClass } : {}),
     };
     if (adapter) {
-      const data: Record<string, unknown> = {};
+      const data = Object.create(null) as Record<string, unknown>;
       for (const name of adapter.columnNames()) {
         const column = adapter.readColumn(name);
         if (column !== undefined) data[name] = Array.from(column);
