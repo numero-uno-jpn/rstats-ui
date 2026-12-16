@@ -436,7 +436,9 @@ export function buildFunctionArguments(
         container !== null && typeof container === "object" && !Array.isArray(container)
           ? (container as Record<string, unknown>)[config.key] : undefined;
       if (listValue === undefined) continue;
-      const candidates = config.valuesFrom ? distinctLevelValues(getPath(effectiveValues, config.valuesFrom)) : undefined;
+      const sourceValues = config.valuesFrom ? getPath(effectiveValues, config.valuesFrom) : undefined;
+      const candidates = sourceValues === undefined || sourceValues === null
+        ? undefined : distinctLevelValues(sourceValues);
       const problem = validateLevelListValue(config, listValue, candidates);
       if (problem) errors.push(createUiInputError(definition, "levels", control.path,
         "The levels list for " + (config.key ?? control.path) + " is invalid (" + problem + ").",
