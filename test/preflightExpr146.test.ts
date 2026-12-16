@@ -32,6 +32,30 @@ describe("preflight expression interpreter (rStats-CS 1.46 specification)", () =
     expect(evaluatePreflightExpression("anyGreater(a, b)", { a: [1, 4], b: [2, 3] })).toBe(true);
     expect(evaluatePreflightExpression("isGiven(options.x)", { options: { x: null } })).toBe(true);
     expect(evaluatePreflightExpression("isGiven(options.x)", { options: {} })).toBe(false);
+    expect(evaluatePreflightExpression("allFinite(x)", { x: [[1, 2], [3, Infinity]] })).toBe(false);
+    expect(evaluatePreflightExpression("allInteger(x)", { x: [1, 2.5] })).toBe(false);
+    expect(evaluatePreflightExpression("sameLength(a, b)", { a: [1, 2], b: [1] })).toBe(false);
+    expect(evaluatePreflightExpression("countNonZero(x)", { x: [0, 1, 2, 0, Number.NaN, null] })).toBe(2);
+    expect(evaluatePreflightExpression("anyDuplicated(x)", { x: [Number.NaN, Number.NaN] })).toBe(true);
+    expect(evaluatePreflightExpression("anyDuplicated(x)", { x: [0, -0] })).toBe(false);
+    expect(evaluatePreflightExpression("anyDuplicated(x)", { x: [0, 0] })).toBe(true);
+    expect(evaluatePreflightExpression("countFinite(x)", { x: [[1, 2], [Number.NaN, 3]] })).toBe(3);
+    expect(evaluatePreflightExpression("countFinite(x)", { x: [1, "2"] })).toBeUndefined();
+    expect(evaluatePreflightExpression("anyGreater(a, b)", { a: [1, 2], b: [2, 3] })).toBe(false);
+    expect(evaluatePreflightExpression("isGiven(options.x)", { options: { x: undefined } })).toBe(false);
+    expect(evaluatePreflightExpression("length(x) == 1", { x: 2 })).toBe(true);
+    expect(evaluatePreflightExpression("options.x == null", { options: {} })).toBe(true);
+    expect(evaluatePreflightExpression("options.x != null", { options: {} })).toBe(false);
+    expect(evaluatePreflightExpression("anyMissing(x)", { x: [[1, Number.NaN], [2, 3]] })).toBe(true);
+    expect(evaluatePreflightExpression("anyMissing(x)", { x: "not-a-list" })).toBeUndefined();
+    expect(evaluatePreflightExpression("not isFinite(x)", { x: "0.39" })).toBe(true);
+    expect(evaluatePreflightExpression("not isFinite(x)", { x: Infinity })).toBe(true);
+    expect(evaluatePreflightExpression("allNonNegativeFinite(x)", { x: -1 })).toBe(false);
+    expect(evaluatePreflightExpression("countNonZero(x)", { x: 0 })).toBe(0);
+    expect(evaluatePreflightExpression("countNonZero(x)", { x: 2 })).toBe(1);
+    expect(evaluatePreflightExpression("not allFinite(x) and not anyMissing(x)", { x: [1, Infinity] })).toBe(true);
+    expect(evaluatePreflightExpression("not allFinite(x) and not anyMissing(x)", { x: [1, Number.NaN] })).toBe(false);
+    expect(evaluatePreflightExpression("x + 1 > 1", { x: Infinity })).toBeUndefined();
   });
 
   it("uses three-valued logic and the agreed omitted/unknown input rules", () => {
