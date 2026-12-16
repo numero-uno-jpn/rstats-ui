@@ -154,6 +154,8 @@ export interface UiControlMetadata {
   readonly acceptedScales?: readonly UiDataScale[];
   readonly acceptedValues?: readonly unknown[];
   readonly choices?: readonly UiChoiceMetadata[];
+  /** Level-list editors associated with this control (for example binary coding or explicit ordering). */
+  readonly levelLists?: readonly UiLevelListMetadata[];
   readonly group?: string;
   readonly order: number;
   readonly visibleWhen?: string;
