@@ -35,10 +35,19 @@ export {
 } from "./resolve.js";
 export { argumentsToFormValues, buildFunctionArguments, invokeUiFunction } from "./arguments.js";
 export { columnCandidates, inferColumnScales } from "./columnScales.js";
+export { formatPreflightFinding, preflightUiFunction } from "./preflight.js";
 export { defaultBinaryLevels, distinctLevelValues, expectedLevelCount, levelValueKey, validateLevelListValue } from "./levels.js";
 export type { InvokeUiFunctionResult } from "./arguments.js";
 export type {
   BuildArgumentsResult,
+  DataUsageEstimate,
+  DataUsageEstimateDrop,
+  DataUsageEstimateUnit,
+  PreflightDataAdapter,
+  PreflightFinding,
+  PreflightLimitation,
+  PreflightOptions,
+  PreflightResult,
   UiColumnCandidate,
   UiColumnCompatibility,
   UiColumnInput,

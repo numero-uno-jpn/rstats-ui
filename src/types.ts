@@ -264,6 +264,61 @@ export interface ResolvedUiDefinition {
  * emitted). Show it to a person with formatUiInputError (the text in the translator's language, with the control's
  * label).
  */
+export interface PreflightDataAdapter {
+  rowCount(): number | undefined;
+  columnNames(): readonly string[];
+  readColumn(name: string): ArrayLike<unknown> | undefined;
+}
+export interface PreflightOptions {
+  readonly adapter?: PreflightDataAdapter;
+  readonly context?: UiEvaluationContext;
+  readonly includeWarnings?: boolean;
+  readonly estimateDataUsage?: boolean;
+  readonly includeRows?: boolean;
+}
+export interface PreflightFinding {
+  readonly code: string;
+  readonly severity: "error" | "warning" | "info" | "unknown";
+  readonly path: string;
+  readonly messageId: string;
+  readonly remedyMessageId?: string;
+  readonly params: Readonly<Record<string, string | number | boolean>>;
+  readonly observed?: string | number | boolean | null;
+  readonly expected?: string | number | boolean | null;
+  readonly rows?: readonly number[];
+  readonly count?: number;
+  readonly source: "required" | "type" | "choice" | "range" | "constraint" | "levels" | "role" | "scale" | "error-condition" | "data-usage";
+  readonly provenance: "built-in" | "verified" | "human" | "llm";
+}
+export interface PreflightLimitation {
+  readonly code: string;
+  readonly messageId: string;
+  readonly params: Readonly<Record<string, string | number | boolean>>;
+}
+export type DataUsageEstimateUnit = "row" | "pair" | "block" | "study" | "subject" | "series" | "cell" | "group";
+export interface DataUsageEstimateDrop {
+  readonly reason: "missing" | "missingWeight" | "zeroWeight" | "nonFinite" | "missingLabel" | "notInLevels"
+    | "incompletePair" | "incompleteBlock" | "emptyGroup" | "invalidValue";
+  readonly variable?: string;
+  readonly variables?: readonly string[];
+  readonly count?: number;
+  readonly rows?: readonly number[];
+  readonly certainty: "exact" | "estimated" | "unknown";
+}
+export interface DataUsageEstimate {
+  readonly unit: DataUsageEstimateUnit;
+  readonly nInput: number;
+  readonly nExpectedUsed?: number;
+  readonly dropped: readonly DataUsageEstimateDrop[];
+}
+export interface PreflightResult {
+  readonly ok: boolean;
+  readonly findings: readonly PreflightFinding[];
+  readonly dataUsageEstimate?: DataUsageEstimate;
+  readonly complete: boolean;
+  readonly limitations: readonly PreflightLimitation[];
+}
+
 export interface UiInputError {
   readonly path: string;
   readonly code: "required" | "type" | "choice" | "shape" | "range" | "levels" | "unknown-control";

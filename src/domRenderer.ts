@@ -208,6 +208,7 @@ function createLevelListEditor(document: Document, control: UiControlMetadata, v
         });
         selects.push(select); label.append(select); section.append(label);
       }
+      if (!Array.isArray(current) && config.key !== undefined && defaults) update(config.key, defaults);
       const changed = (): void => {
         if (selects.some((select) => select.value === "")) { update(config.key, undefined); return; }
         const first = candidates[Number(selects[0]!.value)]!, second = candidates[Number(selects[1]!.value)]!;
@@ -235,7 +236,7 @@ function createLevelListEditor(document: Document, control: UiControlMetadata, v
         });
       };
       render(); section.append(list);
-      if (!Array.isArray(current) && config.key !== undefined && candidates.length) update(config.key, ordered);
+      if (!Array.isArray(current) && candidates.length) update(config.key, ordered);
     }
     root.append(section);
   }
@@ -256,7 +257,7 @@ function createWidget(
     return createLevelListEditor(document, control, value, disabled, onChange, formValues);
   }
   const adapter = adapters[control.widget];
-  if (adapter) return adapter({ document, control, value, disabled, onChange });
+  if (adapter) return adapter({ document, control, value, formValues, disabled, onChange });
 
   if (control.requiresAdapter) {
     const placeholder = document.createElement("textarea");
