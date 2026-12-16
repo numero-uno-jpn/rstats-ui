@@ -266,7 +266,7 @@ export function preflightUiFunction(
     const conditionData: Record<string, unknown> = {
       ...values,
       values,
-      ...(options.context?.fitClass ? { fitClass: options.context.fitClass } : {}),
+      ...(options.context?.fitClass !== undefined ? { fitClass: options.context.fitClass } : {}),
     };
     if (adapter) {
       const data = Object.create(null) as Record<string, unknown>;
