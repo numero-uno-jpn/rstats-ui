@@ -39,3 +39,13 @@
 - 手順上の注意: check-1.md が無いまま区切り 2、check-2.md が無いまま区切り 3 に進んでいた。これは指示書の往復手順に反するため、区切り 1〜3 はユーザー検査・受入れ前の未確定状態とする。check-1〜3 の結果を受け取るまで追加の区切りへ進まない。
 - 検査: GitHub 上の差分・設計書・型の整合を静的に再点検し、型・levels・尺度・preflight の境界条件の試験を追加した。ChatGPT は typecheck / unit / browser tests を実行していない。check-1.md〜check-3.md は現ブランチに見当たらず、ユーザー側の検査結果は未受領。
 - クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コードと rStats.js の設計文書・契約・スキーマのみ。
+
+## check-1 への対応 (区切り 1〜3 の修正)
+
+- `check-1.md` の 1〜5 を反映した。`UiControlMetadata.levelLists` を `UiLevelListMetadata[]` として型定義し、`DataUsageEstimateDrop` の import を追加した。preflight から `formatUiInputError` を呼ぶ際は `labelMessageId` が存在するときだけプロパティを渡すようにした。
+- `test/preflight-ui146.test.ts` の未定義 `finding` を明示的な `PreflightFinding` fixture に置き換えた。
+- `scripts/build-metadata.mjs` は、許可された入力エラー文の表だけを変更し、`ui.error.levels.invalid` の英語・日本語を追加した。`locales/` は変更していない。
+- `experiments/ui-146/new-texts.tsv` に、追加した入力エラー、preflight の警告・対処文・制限説明、および levels picker の新しい文言を、指定された 9 列 (message ID・en・ja・zh-Hans・ko・es・de・fr・pt-BR) で記載した。
+- 検査: ChatGPT は `npm run typecheck`、`npm test`、`npm run test:browser` を実行していない。ユーザーによる再検査待ち。今回の修正は型エラーと報告された失敗に対応するが、検査通過を主張しない。
+- 区切り 4: 開始していない。判定式の移植・評価器の実装には触れていない。
+- クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コード、ユーザー提供の check-1、および rStats.js の既存設計文書・契約・スキーマのみ。
