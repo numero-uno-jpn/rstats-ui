@@ -531,7 +531,7 @@ async function main(): Promise<void> {
       () => [{ id: "survival-demo", label: sampleText("survfit.dataset"), value: survData }],
       () => sampleText("survfit.chooseData"),
     ),
-    "level-list-map": survLevelsAdapter(survfitBase),
+    "level-pair-picker": survLevelsAdapter(survfitBase),
   };
   const survForm = formSection(
     document.querySelector<HTMLDivElement>("#survfit-settings")!,
@@ -539,7 +539,7 @@ async function main(): Promise<void> {
       const definition = inLanguage(survfitBase);
       return { ...definition, controls: definition.controls.map((control) =>
         control.levelLists?.some((list) => list.keysFrom === "data")
-          ? { ...control, widget: "level-list-map", requiresAdapter: true } : control) };
+          ? { ...control, widget: "level-pair-picker", requiresAdapter: true } : control) };
     },
     {
       ...survfitBase.initialValues,
