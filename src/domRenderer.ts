@@ -208,7 +208,7 @@ function createLevelListEditor(document: Document, control: UiControlMetadata, v
         });
         selects.push(select); label.append(select); section.append(label);
       }
-      if (!Array.isArray(current) && config.key !== undefined && defaults) update(config.key, defaults);
+      if (!Array.isArray(current) && defaults) update(config.key, defaults);
       const changed = (): void => {
         if (selects.some((select) => select.value === "")) { update(config.key, undefined); return; }
         const first = candidates[Number(selects[0]!.value)]!, second = candidates[Number(selects[1]!.value)]!;
