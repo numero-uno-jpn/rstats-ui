@@ -1,5 +1,66 @@
 export type UiScalar = string | number | boolean | null;
 
+export type UiSemanticRole =
+  | "response" | "predictor" | "covariate" | "group" | "time" | "event" | "strata"
+  | "subject" | "cluster" | "weight" | "offset" | "exposure" | "frequency"
+  | "success-count" | "failure-count";
+export type UiDataScale =
+  | "continuous" | "ordinal" | "binary" | "count" | "nominal" | "survival-time";
+export type UiColumnScaleCertainty = "high" | "medium" | "low";
+
+export interface UiColumnInput {
+  readonly name: string;
+  readonly values: ArrayLike<unknown>;
+}
+export interface UiColumnScaleOptions {
+  readonly overrides?: Readonly<Record<string, UiDataScale | readonly UiDataScale[]>>;
+  readonly maxDistinctValues?: number;
+}
+export interface UiColumnScaleInference {
+  readonly column: string;
+  readonly scales: readonly UiDataScale[];
+  readonly certainty: UiColumnScaleCertainty;
+  readonly status: "inferred" | "unknown" | "overridden";
+  readonly nObserved: number;
+  readonly nDistinct: number;
+  readonly evidence: readonly string[];
+}
+export type UiColumnCompatibility = "compatible" | "incompatible" | "unknown";
+export interface UiColumnCandidate {
+  readonly name: string;
+  readonly compatibility: UiColumnCompatibility;
+  readonly observedScales: readonly UiDataScale[];
+  readonly acceptedScales?: readonly UiDataScale[];
+  readonly reason: string;
+}
+export type UiColumnRoleSelector =
+  | { readonly kind: "formula-side"; readonly side: "left" | "right" }
+  | { readonly kind: "formula-term-column"; readonly side: "right" }
+  | { readonly kind: "formula-call-argument"; readonly call: "Surv" | "strata" | "cluster" | "offset" | "I" | "log" | "sqrt" | "factor" | "poly" | "ns" | "bs"; readonly position: number };
+export interface UiColumnRoleRule {
+  readonly selector: UiColumnRoleSelector;
+  readonly role: UiSemanticRole;
+  readonly acceptedScales: readonly UiDataScale[];
+  readonly evidence?: string;
+  readonly provenance?: "llm" | "human" | "verified";
+}
+export interface UiPreflightConditionMetadata {
+  readonly when: string;
+  readonly overloads: readonly string[];
+  readonly expression?: string;
+  readonly requires?: readonly string[];
+  readonly status?: "pending" | "reviewed" | "verified";
+  readonly certainty?: "deterministic" | "estimated";
+  readonly unsupported?: Readonly<Record<string, unknown>>;
+}
+export interface UiContractArgumentMetadata {
+  readonly id: string;
+  readonly dataRole?: UiSemanticRole;
+  readonly acceptedScales?: readonly UiDataScale[];
+  readonly typeParameters?: Readonly<Record<string, unknown>>;
+  readonly [key: string]: unknown;
+}
+
 export interface UiTypeProperty {
   readonly name: string;
   readonly optional: boolean;
@@ -67,6 +128,8 @@ export interface UiControlMetadata {
   readonly defaultExpression?: string;
   readonly defaultConflict?: boolean;
   readonly semanticType?: string;
+  readonly semanticRole?: UiSemanticRole;
+  readonly acceptedScales?: readonly UiDataScale[];
   readonly acceptedValues?: readonly unknown[];
   readonly choices?: readonly UiChoiceMetadata[];
   readonly group?: string;
@@ -94,6 +157,9 @@ export interface UiOverloadMetadata {
   readonly signature: string;
   readonly controls: readonly UiControlMetadata[];
   readonly controlExclusions?: readonly string[];
+  readonly contractArguments?: readonly UiContractArgumentMetadata[];
+  readonly columnRoles?: readonly UiColumnRoleRule[];
+  readonly preflightConditions?: readonly UiPreflightConditionMetadata[];
 }
 
 export type UiFunctionRole = "analysis" | "support" | "developer" | "unclassified";
@@ -169,6 +235,9 @@ export interface ResolvedUiDefinition {
   readonly controls: readonly UiControlMetadata[];
   readonly initialValues: Readonly<Record<string, unknown>>;
   readonly locale?: string;
+  readonly contractArguments?: readonly UiContractArgumentMetadata[];
+  readonly columnRoles?: readonly UiColumnRoleRule[];
+  readonly preflightConditions?: readonly UiPreflightConditionMetadata[];
 }
 
 /**

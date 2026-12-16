@@ -114,6 +114,9 @@ export function resolveUiDefinition(
     ...(overload.returnType !== undefined ? { returnType: overload.returnType } : {}),
     parameters: overload.parameters,
     controls,
+    ...(overload.contractArguments ? { contractArguments: overload.contractArguments } : {}),
+    ...(overload.columnRoles ? { columnRoles: overload.columnRoles } : {}),
+    ...(overload.preflightConditions ? { preflightConditions: overload.preflightConditions } : {}),
     initialValues,
     ...(translator ? { locale: translator.locale } : {}),
   };

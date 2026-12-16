@@ -34,9 +34,22 @@ export {
   resolveUiDefinition,
 } from "./resolve.js";
 export { argumentsToFormValues, buildFunctionArguments, invokeUiFunction } from "./arguments.js";
+export { columnCandidates, inferColumnScales } from "./columnScales.js";
 export type { InvokeUiFunctionResult } from "./arguments.js";
 export type {
   BuildArgumentsResult,
+  UiColumnCandidate,
+  UiColumnCompatibility,
+  UiColumnInput,
+  UiColumnRoleRule,
+  UiColumnRoleSelector,
+  UiColumnScaleCertainty,
+  UiColumnScaleInference,
+  UiColumnScaleOptions,
+  UiContractArgumentMetadata,
+  UiDataScale,
+  UiPreflightConditionMetadata,
+  UiSemanticRole,
   ResolvedUiDefinition,
   UiChoiceMetadata,
   UiControlMetadata,

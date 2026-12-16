@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { columnCandidates, inferColumnScales } from "../src/columnScales.js";
+import type { ResolvedUiDefinition } from "../src/types.js";
+
+describe("column scale inference for UI-146", () => {
+  it("infers boolean and 0/1 values without guessing event direction", () => {
+    const result = inferColumnScales([
+      { name: "flag", values: [true, false, true] },
+      { name: "coded", values: [0, 1, 0] },
+      { name: "event", values: ["alive", "dead", "alive"] },
+    ]);
+    expect(result[0]?.scales).toEqual(["binary"]);
+    expect(result[1]?.scales).toEqual(["binary", "count"]);
+    expect(result[2]?.scales).toContain("nominal");
+    expect(result[2]?.certainty).toBe("low");
+  });
+  it("does not infer ordinal and leaves empty or mixed columns unknown", () => {
+    const result = inferColumnScales([
+      { name: "ordered", values: ["low", "medium", "high"] },
+      { name: "empty", values: [null, undefined, ""] },
+      { name: "mixed", values: [1, "1", 2] },
+    ]);
+    expect(result[0]?.scales).toEqual(["nominal"]);
+    expect(result[1]?.status).toBe("unknown");
+    expect(result[2]?.status).toBe("unknown");
+  });
+  it("allows explicit per-column overrides", () => {
+    const result = inferColumnScales([{ name: "time", values: [1, 2, 3] }], {
+      overrides: { time: "survival-time" },
+    });
+    expect(result[0]?.scales).toEqual(["survival-time"]);
+    expect(result[0]?.status).toBe("overridden");
+  });
+  it("keeps unknown columns selectable and marks incompatible scales", () => {
+    const definition = { controls: [{ path: "data", acceptedScales: ["continuous"] }] } as unknown as ResolvedUiDefinition;
+    const columns = [
+      { name: "x", values: [1, 2, 3] }, { name: "group", values: ["a", "b"] }, { name: "empty", values: [null] },
+    ];
+    const candidates = columnCandidates(definition, "data", columns, inferColumnScales(columns));
+    expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "incompatible", "unknown"]);
+  });
+  it("rejects duplicate names and invalid overrides", () => {
+    expect(() => inferColumnScales([{ name: "x", values: [1] }, { name: "x", values: [2] }])).toThrow(/unique/);
+    expect(() => inferColumnScales([{ name: "x", values: [1] }], { overrides: { x: [] } })).toThrow(/override/);
+  });
+});
