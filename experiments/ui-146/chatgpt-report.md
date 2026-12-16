@@ -49,3 +49,11 @@
 - 検査: ChatGPT は `npm run typecheck`、`npm test`、`npm run test:browser` を実行していない。ユーザーによる再検査待ち。今回の修正は型エラーと報告された失敗に対応するが、検査通過を主張しない。
 - 区切り 4: 開始していない。判定式の移植・評価器の実装には触れていない。
 - クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コード、ユーザー提供の check-1、および rStats.js の既存設計文書・契約・スキーマのみ。
+
+## check-2 への対応 (区切り 1〜3 の修正)
+
+- `test/errors.test.ts` の fallback 同等性試験に、level-list の不正値から `ui.error.levels.invalid` を発生させるケースを追加し、全入力エラー ID を実際の呼び出し例で網羅するようにした。
+- preflight の翻訳 message ID を規約どおり `ui.preflight.…` に統一した。対象は `ui.preflight.scale.mismatch`、`ui.preflight.scale.mismatch.remedy`、`ui.preflight.scale.unknown.remedy`、`ui.preflight.unknown`。ソース内の fallback 表、試験の期待値、`new-texts.tsv` の ID を合わせた。`locales/` と `translations/` は変更していない (ユーザー側で再生成する前提)。
+- 検査: ChatGPT は typecheck / unit / browser tests を実行していない。ユーザーによる次の検査待ち。
+- 区切り 4: 開始していない。評価器・判定式の移植には触れていない。
+- クリーンルーム確認: R・R パッケージ・GPL ソースや関数本体は読まず、使用していない。参照したのは rstats-ui の既存コード、ユーザー提供の check-2、および既存の設計文書・契約・スキーマのみ。
