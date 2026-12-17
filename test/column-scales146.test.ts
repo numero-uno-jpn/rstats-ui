@@ -10,7 +10,7 @@ describe("column scale inference for UI-146", () => {
       { name: "event", values: ["alive", "dead", "alive"] },
     ]);
     expect(result[0]?.scales).toEqual(["binary"]);
-    expect(result[1]?.scales).toEqual(["binary", "count"]);
+    expect(result[1]?.scales).toEqual(["binary", "count", "nominal"]);
     expect(result[2]?.scales).toContain("nominal");
     expect(result[2]?.certainty).toBe("low");
   });
@@ -37,7 +37,7 @@ describe("column scale inference for UI-146", () => {
       { name: "x", values: [0, 1, 0] }, { name: "group", values: ["a", "b"] }, { name: "empty", values: [null] },
     ];
     const candidates = columnCandidates(definition, "data", columns, inferColumnScales(columns));
-    expect(candidates.map((item) => item.compatibility)).toEqual(["compatible", "unknown", "unknown"]);
+    expect(candidates.map((item) => item.compatibility)).toEqual(["unknown", "unknown", "unknown"]);
   });
   it("keeps medium-certainty matching scales as unconfirmed", () => {
     const definition = { controls: [{ path: "data", acceptedScales: ["count"] }] } as unknown as ResolvedUiDefinition;
@@ -64,3 +64,12 @@ describe("column scale inference for UI-146", () => {
     expect(() => inferColumnScales([{ name: "x", values: [1] }], { overrides: { x: [] } })).toThrow(/override/);
   });
 });
+
+  it("does not rule out 0/1 numeric codes for nominal-only controls", () => {
+    const definition = { controls: [{ path: "group", acceptedScales: ["nominal"] }] } as unknown as ResolvedUiDefinition;
+    const columns = [{ name: "codedGroup", values: [0, 1, 0, 1] }];
+    const inferred = inferColumnScales(columns);
+    expect(inferred[0]?.scales).toContain("nominal");
+    expect(inferred[0]?.certainty).toBe("low");
+    expect(columnCandidates(definition, "group", columns, inferred)[0]?.compatibility).toBe("unknown");
+  });
