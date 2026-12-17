@@ -173,6 +173,18 @@ describe("UI localization", () => {
     expect(createUiTranslator(regional, "zh-TW").translate("a")).toBe("A");
   });
 
+  it("normalizes Simplified Chinese punctuation outside inline code", () => {
+    const chinese: UiLocalizationCatalog = {
+      formatVersion: "1.0.0",
+      resources: [{
+        locale: "zh-Hans",
+        messages: { punctuation: "说明（括号）：值 `fn（x）：y`，以及（另一个括号）" },
+      }],
+    };
+    expect(createUiTranslator(chinese, "zh-CN").translate("punctuation"))
+      .toBe("说明(括号):值 `fn（x）：y`，以及(另一个括号)");
+  });
+
   it("localizes labels and choice help without changing API values", () => {
     const translator = createUiTranslator(catalog, "en");
     const definition = resolveUiDefinition(manifest, "demo.adjust", "default", translator);
