@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"Para `\"constant\"`: o valor do passo é (1 - f) y_left + f y_right, com f em [0, 1] (caso contrário, erro, como no R). Padrão `0`.",
 "approx:sig-01:options.f:label":"Fração de passo f",
 "approx:sig-01:options.method:help":"`\"linear\"` (padrão) ou `\"constant\"` (função degrau). Um prefixo único é aceito e qualquer outro valor gera erro, como no R.",

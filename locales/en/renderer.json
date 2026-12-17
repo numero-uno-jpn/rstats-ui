@@ -1,7 +1,8 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
 "ui.adapter.required":"This input needs an application adapter for the {widget} widget.",
 "ui.error.choice":"Choose one of the listed values for {label}.",
 "ui.error.integer":"{label} must be an integer.",
+"ui.error.levels.invalid":"{label} must list {expected} distinct, non-missing values from its input.",
 "ui.error.range":"{label} must be in {interval}.",
 "ui.error.range.integer":"{label} must be an integer in {interval}.",
 "ui.error.required":"{label} is required.",

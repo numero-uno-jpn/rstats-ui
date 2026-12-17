@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"Assíntota horizontal quando o preditor aumenta.",
 "SSasymp:sig-01:Asym:label":"Assíntota",
 "SSasymp:sig-01:R0:help":"Resposta do modelo quando a entrada é igual a zero.",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"Valores de penalização",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"Razão entre a penalização final e a inicial no caminho automático.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"Razão mínima de lambda",
+"cvGlmnet:sig-01:options.levels:help":"Os valores de `y` na ordem, como `glmnet(x, factor(y, levels = ...))` do R (valores comparados pelo texto, de modo que `1` e `\"1\"` são um mesmo valor; a string vazia é ausente e gera erro, como qualquer `y` ausente): binomial, `{ y: [<0 value>, <1 value>] }` (exatamente dois); multinomial, `{ y: [...] }`, a ordem das classes (a de `classes`, dos coeficientes e das predições). Qualquer valor não listado é um erro. Sem isso, as classes são ordenadas (números em ordem numérica).",
+"cvGlmnet:sig-01:options.levels:label":"Ordem das classes",
 "cvGlmnet:sig-01:options.lowerLimits:help":"Limites inferiores impostos aos valores dos coeficientes (cada um no máximo 0: erro do R \"Lower limits should be non-positive\").",
 "cvGlmnet:sig-01:options.lowerLimits:label":"Limites inferiores",
 "cvGlmnet:sig-01:options.maxit:help":"Número máximo de passagens de descida por coordenadas sobre os dados por valor de penalização (padrão 100000; o glmnet do R as conta em todo o caminho).",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"Distribuição da resposta",
 "geeglm:sig-01:options.id:help":"Coluna ou valores do identificador de agrupamento.",
 "geeglm:sig-01:options.id:label":"Identificador de agrupamento",
+"geeglm:sig-01:options.levels:help":"Os valores das colunas na ordem, como `factor(x, levels = ...)` do R (valores comparados pelo texto, de modo que `1` e `\"1\"` são um mesmo valor; a string vazia é ausente; um valor não listado é ausente e sua linha é descartada, como no R): a resposta de um modelo binomial, `{ y: [<0 value>, <1 value>] }` (exatamente dois, como `geeglm(factor(y, levels = ...) ~ ...)` do R); para um fator do modelo da média, a ordem de seus níveis (o primeiro é a referência).",
+"geeglm:sig-01:options.levels:label":"Ordem dos níveis",
 "geeglm:sig-01:options.link:help":"Função de ligação para a média da resposta.",
 "geeglm:sig-01:options.link:label":"Função de ligação",
 "geeglm:sig-01:options.maxit:help":"Número máximo de iterações do ajuste.",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"Theta inicial",
 "glmNb:sig-02:options.intercept:help":"Incluir intercepto (uma coluna de uns antes das colunas de `x`). Padrão `true`.",
 "glmNb:sig-02:options.intercept:label":"Intercepto",
+"glmNb:sig-02:options.levels:help":"Níveis por fator, como em `modelMatrix`.",
+"glmNb:sig-02:options.levels:label":"Níveis do fator",
 "glmNb:sig-02:options.link:help":"A função de ligação (substitui a do objeto de família): um nome como `\"logit\"` ou `{ power: lambda }` (apenas para as famílias quasi e negative.binomial). Como no R, qualquer ligação nomeada pode ser usada com qualquer família, exceto `quasi`, que aceita apenas a sua própria lista.",
 "glmNb:sig-02:options.link:label":"Função de ligação",
 "glmNb:sig-02:options.maxit:help":"Número máximo de alternâncias entre os coeficientes e theta, e de iterações de cada ajuste. Padrão `100`.",

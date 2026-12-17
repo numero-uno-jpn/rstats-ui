@@ -1,11 +1,11 @@
 # Generating settings forms for rStats.js
 
-`@numero-uno-jpn/rstats-ui` (0.1.1, experimental) builds the settings form of a statistical function of
+`@numero-uno-jpn/rstats-ui` (0.2.0, experimental) builds the settings form of a statistical function of
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) from generated metadata, turns the form's values into the
 function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
 drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
 
-The metadata describes one rStats.js release (1.45.0 for this package version); see [Versions](#versions).
+The metadata describes one rStats.js release (1.46.0 for this package version); see [Versions](#versions).
 
 ## 1. Install and load
 
@@ -28,7 +28,7 @@ const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
 In a browser without a bundler, fetch the same files (for example from
-`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.1/metadata/index.json`); the sample app does this.
+`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.2.0/metadata/index.json`); the sample app does this.
 
 ## 2. Functions and overloads
 
@@ -463,3 +463,44 @@ definite ...) stay with the rStats.js functions.
 - Conditions and ranges marked `llm` were written by a language model and checked where a base call made it possible;
   treat them as hints.
 - Hiding a control never changes a function: it only leaves the value out of the call.
+
+## 11. Preflight (before calling a function)
+
+```ts
+import { preflightUiFunction, formatPreflightFinding } from "@numero-uno-jpn/rstats-ui";
+
+const checked = preflightUiFunction(definition, values, {
+  adapter: {
+    rowCount: () => data.time.length,
+    columnNames: () => Object.keys(data),
+    readColumn: (name) => data[name],
+  },
+});
+const messages = checked.findings.map((finding) => formatPreflightFinding(finding, translator));
+if (!checked.ok) {
+  // Do not call the statistical function while a blocking input error remains.
+}
+if (!checked.complete) {
+  // Tell the user that some conditions could not be checked before execution.
+}
+```
+
+Preflight checks the selected overload and form values without invoking the statistical function. It reuses the
+form's required/type/choice/verified-range checks and adds the checks supported by the overload's levels, role and
+scale metadata and the application's read-only data adapter. `formatPreflightFinding` localizes each finding and its
+remedy. The adapter exposes only row count, column names and column values; it does not give rstats-ui permission to
+change the data.
+
+- `ok` means that no blocking error was found by the checks that ran. It does **not** mean that every possible
+  error was ruled out.
+- `complete` is false when a relevant condition or input could not be checked. Show the limitations instead of
+  presenting an incomplete check as success.
+- Warnings and unknown findings do not block a run. A blocking error does; `invokeUiFunction` remains the final
+  validation when the function is called.
+- `dataUsageEstimate` reports observed missing/non-finite row patterns. Its counts are marked `estimated` when
+  the function-specific exclusion policy is not known; it does not claim that every such row will be dropped.
+
+Preflight cannot predict all errors. Statistical assumptions, model convergence, function-specific rules that are not
+represented in metadata, and conditions that need data the adapter cannot read may only become apparent when the
+function runs. A preflight pass is not a guarantee that the call will succeed and is not a replacement for the
+function's own validation.

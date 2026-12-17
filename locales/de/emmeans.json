@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Ein Raster aus `emmeans` (oder ein beliebiges Raster).",
 "contrast:sig-01:grid:label":"Geschätzte Randmittelwerte",
 "contrast:sig-01:method:help":"Die Methode oder die Koeffizienten nach Namen (einer pro Mittelwert einer `by`-Gruppe).",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"Einbezogene Stufen",
 "contrast:sig-01:options.interaction:help":"Interaktionskontraste: eine Methode pro Variable (oder eine für alle).",
 "contrast:sig-01:options.interaction:label":"Interaktionskontraste",
-"contrast:sig-01:options.ref:help":"Die Referenzstufe von trt.vs.ctrl (1-basierte Position oder Bezeichnung). Standard 1.",
+"contrast:sig-01:options.ref:help":"Die Referenzstufe von trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk und dunnett (Position ab 1 oder Bezeichnung); wird sie angegeben, überschreibt sie bei trt.vs.ctrl1 die erste und bei trt.vs.ctrlk die letzte Stufe, wie bei emmeans. Standard 1 (trt.vs.ctrlk: die letzte).",
 "contrast:sig-01:options.ref:label":"Referenzstufe",
 "contrast:sig-01:options.reverse:help":"Die Reihenfolge der paarweisen Differenzen umkehren (nur bei pairs und pairwise).",
 "contrast:sig-01:options.reverse:label":"Paarweise Differenzen umkehren",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"Stufen ausschließen",
 "pairs:sig-01:options.include:help":"Die verglichenen Stufen; die übrigen bleiben außen vor (R's `include`, das Komplement von `exclude`).",
 "pairs:sig-01:options.include:label":"Stufen einschließen",
-"pairs:sig-01:options.ref:help":"Die Referenzstufe von trt.vs.ctrl (1-basierte Position oder Bezeichnung). Standard 1.",
+"pairs:sig-01:options.ref:help":"Die Referenzstufe von trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk und dunnett (Position ab 1 oder Bezeichnung); wird sie angegeben, überschreibt sie bei trt.vs.ctrl1 die erste und bei trt.vs.ctrlk die letzte Stufe, wie bei emmeans. Standard 1 (trt.vs.ctrlk: die letzte).",
 "pairs:sig-01:options.ref:label":"Referenzstufe",
 "pairs:sig-01:options.reverse:help":"Die Reihenfolge der paarweisen Differenzen umkehren (nur bei pairs und pairwise).",
 "pairs:sig-01:options.reverse:label":"Differenzen umkehren",

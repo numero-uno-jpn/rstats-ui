@@ -65,6 +65,13 @@
     <button id="run-ttest" type="button" data-text="ttest.run">Run the two-group comparison</button>
     <div class="result" id="ttest-result" aria-live="polite" data-text="ttest.initial">The example dataset is chosen: run, or edit the formula.</div>
     <hr>
+    <h2 data-text="survfit.heading">Survival curve (event-level picker and preflight)</h2>
+    <p data-text="survfit.intro">Choose which value in the status column means an event. The preflight check runs before the survival fit.</p>
+    <div id="survfit-settings"></div>
+    <button id="run-survfit" type="button" data-text="survfit.run">Check and fit the survival curve</button>
+    <div class="result" id="survfit-preflight" aria-live="polite" data-text="survfit.preflight.initial">Preflight has not run yet.</div>
+    <div class="result" id="survfit-result" aria-live="polite" data-text="survfit.initial">Choose the event value and run the example.</div>
+    <hr>
     <h2 data-text="mixed.heading">Fitting mixed models (DataFrame adapter)</h2>
     <p data-text="mixed.intro">Chooses a DataFrame object from the application's datasets and calls the existing <code>lmer</code>.</p>
     <div id="mixed-settings"></div>

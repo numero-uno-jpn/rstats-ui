@@ -4,13 +4,13 @@ Framework-neutral helpers that generate settings forms for the statistical funct
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`, a TypeScript statistics library
 whose results match R).
 
-**0.1.1 is experimental.** The API and the metadata format may change between 0.x versions.
+**0.2.0 is experimental.** It adds levels-aware inputs and preflight for metadata generated from rStats.js 1.46.0. The API and the metadata format may change between 0.x versions.
 
 [日本語](README.ja.md) · [Guide](docs/guide.md) · [Sample app](https://numero-uno-jpn.github.io/rstats-ui/)
 
 ## What it does
 
-- **Metadata for every public function** of rStats.js 1.45.0 (923 functions, 1036 overloads): one entry per argument
+- **Metadata for every public function** of rStats.js 1.46.0: one entry per argument
   and option with its widget, label, help, default, choices, value range, and the condition under which it applies
   (`visibleWhen`, including the class of the fitted model). Generated from rStats.js's TypeScript declarations and its
   machine-readable specification (rStats-CS); split by area (`metadata/<area>.json`, about 3 MB in all).
@@ -31,6 +31,9 @@ whose results match R).
   message ID and parameters, so `formatUiInputError(error, translator)` gives its text in the form's language with
   the control's translated label (English when the translator has none); the DOM renderer shows them at their
   controls (`errors`).
+- **Preflight checks**: `preflightUiFunction` checks form values and the available role/scale/levels metadata before
+  a function is called. A read-only data adapter lets it inspect columns; `formatPreflightFinding` localizes findings
+  and remedies. Incomplete checks are reported as incomplete, not as proof that the call is valid.
 
 The functions are rStats.js's; this package does no statistics.
 
@@ -41,7 +44,7 @@ npm install @numero-uno-jpn/rstats @numero-uno-jpn/rstats-ui
 ```
 
 ESM only, Node.js 22 or later, or any current browser. `@numero-uno-jpn/rstats` is a peer dependency: use the version
-the metadata describes (`metadata/index.json`, `rstats.version`: 1.45.0).
+the metadata describes (`metadata/index.json`, `rstats.version`: 1.46.0).
 
 ## Example
 

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"Horizontal asymptote as the predictor increases.",
 "SSasymp:sig-01:Asym:label":"Asymptote",
 "SSasymp:sig-01:R0:help":"Model response at input equal to zero.",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"Penalty values",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"Ratio of the final to initial penalty in the automatic path.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"Lambda min ratio",
+"cvGlmnet:sig-01:options.levels:help":"The values of `y` in order, as R's `glmnet(x, factor(y, levels = ...))` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing, an error as any missing `y`): binomial `{ y: [<0 value>, <1\nvalue>] }` (exactly two), multinomial `{ y: [...] }` the order of the classes (that of `classes`, the\ncoefficients and the predictions). Any value not listed is an error. Without it, the classes are sorted (numbers\nin numeric order).",
+"cvGlmnet:sig-01:options.levels:label":"Class order",
 "cvGlmnet:sig-01:options.lowerLimits:help":"Lower bounds imposed on coefficient values (each at most 0: R's error \"Lower limits should be non-positive\").",
 "cvGlmnet:sig-01:options.lowerLimits:label":"Lower limits",
 "cvGlmnet:sig-01:options.maxit:help":"Maximum number of coordinate-descent passes over the data per penalty value (default 100000; R's glmnet counts\nthem over the whole path).",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"Response distribution",
 "geeglm:sig-01:options.id:help":"Cluster identifier column or values.",
 "geeglm:sig-01:options.id:label":"Cluster identifier",
+"geeglm:sig-01:options.levels:help":"The values of columns in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing; a value not listed is missing, its row dropped, as in R): the\nresponse of a binomial model `{ y: [<0 value>, <1 value>] }` (exactly two, R's `geeglm(factor(y, levels = ...) ~\n...)`), a factor of the mean model the order of its levels (the first the reference).",
+"geeglm:sig-01:options.levels:label":"Level order",
 "geeglm:sig-01:options.link:help":"Link function for the response mean.",
 "geeglm:sig-01:options.link:label":"Link function",
 "geeglm:sig-01:options.maxit:help":"Maximum number of fitting iterations.",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"Initial theta",
 "glmNb:sig-02:options.intercept:help":"Include an intercept (a column of ones before the columns of `x`). Default `true`.",
 "glmNb:sig-02:options.intercept:label":"Intercept",
+"glmNb:sig-02:options.levels:help":"Levels per factor, as in `modelMatrix`.",
+"glmNb:sig-02:options.levels:label":"Factor levels",
 "glmNb:sig-02:options.link:help":"The link (overrides the family object's): a name such as `\"logit\"` or `{ power: lambda }` (the quasi and\nnegative.binomial families only). As in R, any named link may be used with any family except `quasi`, which takes\nonly its own list.",
 "glmNb:sig-02:options.link:label":"Link",
 "glmNb:sig-02:options.maxit:help":"The maximum number of alternations between the coefficients and theta, and of iterations of each fit. Default `100`.",

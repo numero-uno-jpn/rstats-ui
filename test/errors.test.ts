@@ -161,9 +161,23 @@ describe("input error texts in the locale files", () => {
 
   it("the package's English (the fallback without a translator) is that of locales/en/renderer.json", () => {
     const english = createUiTranslator(createUiLocalizationCatalog(rendererFile("en")), "en");
+    const levelsDefinition: ResolvedUiDefinition = {
+      ...definition,
+      parameters: [
+        { name: "status", position: 1, required: true, rest: false, typeText: "string[]",
+          shape: { kind: "array", element: { kind: "string" } } },
+        ...definition.parameters.slice(1),
+      ],
+      controls: [
+        { path: "status", widget: "array-input", source: "test", label: "Status", help: "", required: true, order: 0 },
+        { path: "options.levels", widget: "record-input", source: "test", label: "Levels", help: "", required: false, order: 1,
+          levelLists: [{ key: "status", count: 2, meaning: "binary", valuesFrom: "status" }] },
+      ],
+    };
+    const levelErrors = errorsOf({ status: ["alive", "dead"], options: { levels: { status: ["alive", "lost"] } } }, levelsDefinition);
     const samples = [one({}), one({ x: "abc" }), one({ values: 5 }, restDefinition), one({ x: [1], "options.method": "c" }),
       one({ x: [1], "options.level": 2 }), one({ x: [1], "options.n": 0 }), one({ x: [1], "options.k": 1.5 }),
-      one({ x: [1], bogus: 1 }), one({ x: [1], "options.constructor": 1 })];
+      one({ x: [1], bogus: 1 }), one({ x: [1], "options.constructor": 1 }), ...levelErrors];
     expect(new Set(samples.map((error) => error.messageId))).toEqual(new Set(ERROR_IDS));
     for (const error of samples) expect(formatUiInputError(error)).toBe(formatUiInputError(error, english));
   });

@@ -49,6 +49,51 @@ function validateControlChoices(control: UiControlMetadata): void {
   }
 }
 
+
+function levelListDescriptors(
+  controlPath: string,
+  contractArguments: readonly import("./types.js").UiContractArgumentMetadata[] | undefined,
+): readonly import("./types.js").UiLevelListMetadata[] | undefined {
+  if (!contractArguments) return undefined;
+  const result: import("./types.js").UiLevelListMetadata[] = [];
+  const validCount = (count: unknown): count is import("./types.js").UiLevelListCount =>
+    typeof count === "number" ? Number.isInteger(count) && count >= 2
+      : count !== null && typeof count === "object" &&
+        Number.isInteger((count as { min?: unknown }).min) && (count as { min: number }).min >= 2;
+  const addList = (key: string | undefined, type: string, parameters: Readonly<Record<string, unknown>> | undefined,
+    keyMetadata?: import("./types.js").UiContractLevelKeyMetadata): void => {
+    if (type !== "level-list" || !parameters ||
+        !validCount(parameters.count) ||
+        !(parameters.meaning === "binary" || parameters.meaning === "ordered" || parameters.meaning === "reference-first")) return;
+    result.push({
+      ...(key !== undefined ? { key } : {}),
+      count: parameters.count,
+      meaning: parameters.meaning,
+      ...(typeof parameters.valuesFrom === "string" ? { valuesFrom: parameters.valuesFrom } : {}),
+      ...(typeof keyMetadata?.keysFrom === "string" ? { keysFrom: keyMetadata.keysFrom } : {}),
+      ...(typeof keyMetadata?.role === "string" ? { role: keyMetadata.role } : {}),
+    });
+  };
+  const addMapKeys = (keys: readonly import("./types.js").UiContractLevelKeyMetadata[] | undefined): void => {
+    for (const key of keys ?? []) {
+      // keysFrom (notably keysFrom: "data") is formula-column metadata; keep it with the app's record/formula adapter.
+      if (key.key) addList(key.key, key.type, key.typeParameters, key);
+    }
+  };
+  for (const argument of contractArguments) {
+    if (argument.id === controlPath) {
+      if (argument.type === "level-list") addList(undefined, argument.type, argument.typeParameters);
+      if (argument.type === "level-list-map") addMapKeys(argument.keys);
+    }
+    for (const option of argument.options ?? []) {
+      if (argument.id + "." + option.id !== controlPath) continue;
+      if (option.type === "level-list") addList(undefined, option.type, option.typeParameters);
+      if (option.type === "level-list-map") addMapKeys(option.keys);
+    }
+  }
+  return result.length ? result : undefined;
+}
+
 function compareControls(a: UiControlMetadata, b: UiControlMetadata): number {
   return a.order - b.order || a.path.localeCompare(b.path);
 }
@@ -92,9 +137,13 @@ export function resolveUiDefinition(
   const overload = overloads[0]!;
   const rawControls = [...overload.controls].sort(compareControls);
   for (const control of rawControls) validateControlChoices(control);
+  const controlsWithLevels = rawControls.map((control) => {
+    const levelLists = levelListDescriptors(control.path, overload.contractArguments);
+    return levelLists ? { ...control, levelLists } : control;
+  });
   const controls = translator
-    ? rawControls.map((control) => localizeUiControl(control, translator, { functionName: fn.name, overloadId: overload.id }))
-    : rawControls;
+    ? controlsWithLevels.map((control) => localizeUiControl(control, translator, { functionName: fn.name, overloadId: overload.id }))
+    : controlsWithLevels;
   const initialValues: Record<string, unknown> = {};
   for (const control of controls) {
     if (control.widget === "group" || control.widget === "non-input") continue;
@@ -114,6 +163,9 @@ export function resolveUiDefinition(
     ...(overload.returnType !== undefined ? { returnType: overload.returnType } : {}),
     parameters: overload.parameters,
     controls,
+    ...(overload.contractArguments ? { contractArguments: overload.contractArguments } : {}),
+    ...(overload.columnRoles ? { columnRoles: overload.columnRoles } : {}),
+    ...(overload.preflightConditions ? { preflightConditions: overload.preflightConditions } : {}),
     initialValues,
     ...(translator ? { locale: translator.locale } : {}),
   };

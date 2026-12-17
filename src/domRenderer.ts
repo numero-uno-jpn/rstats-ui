@@ -1,6 +1,7 @@
 import { formatUiInputError } from "./errors.js";
+import { defaultBinaryLevels, distinctLevelValues, levelValueKey } from "./levels.js";
 import { getVisibleUiControls, isUiControlEnabled } from "./resolve.js";
-import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext, UiInputError } from "./types.js";
+import type { ResolvedUiDefinition, UiControlMetadata, UiEvaluationContext, UiInputError, UiLevelListMetadata, UiScalar } from "./types.js";
 import type { UiTranslator } from "./i18n.js";
 import { splitUiInlineCode, uiPlainText } from "./text.js";
 
@@ -8,6 +9,7 @@ export interface UiWidgetAdapterContext {
   readonly document: Document;
   readonly control: UiControlMetadata;
   readonly value: unknown;
+  readonly formValues?: Readonly<Record<string, unknown>>;
   readonly disabled: boolean;
   readonly onChange: (value: unknown) => void;
 }
@@ -45,6 +47,11 @@ export const UI_RENDERER_MESSAGES = {
   adapterRequired: "ui.adapter.required",
   invalidInput: "ui.input.invalid",
   unsupportedWidget: "ui.widget.unsupported",
+  levelFirst: "ui.levels.first",
+  levelSecond: "ui.levels.second",
+  levelChoose: "ui.levels.choose",
+  levelMoveUp: "ui.levels.move-up",
+  levelMoveDown: "ui.levels.move-down",
 } as const;
 const RENDERER_DEFAULTS: Readonly<Record<string, string>> = {
   [UI_RENDERER_MESSAGES.selectPlaceholder]: "Choose...",
@@ -52,6 +59,42 @@ const RENDERER_DEFAULTS: Readonly<Record<string, string>> = {
   [UI_RENDERER_MESSAGES.invalidInput]: "Check the format of the input.",
   [UI_RENDERER_MESSAGES.unsupportedWidget]: "Unsupported widget: {widget}",
 };
+const LEVEL_PICKER_DEFAULTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  en: { [UI_RENDERER_MESSAGES.levelFirst]: "0 / first", [UI_RENDERER_MESSAGES.levelSecond]: "1 / second",
+    [UI_RENDERER_MESSAGES.levelChoose]: "Choose a value...", [UI_RENDERER_MESSAGES.levelMoveUp]: "Move up",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "Move down" },
+  ja: { [UI_RENDERER_MESSAGES.levelFirst]: "0 とする値", [UI_RENDERER_MESSAGES.levelSecond]: "1 とする値",
+    [UI_RENDERER_MESSAGES.levelChoose]: "値を選択…", [UI_RENDERER_MESSAGES.levelMoveUp]: "上へ",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "下へ" },
+  "zh-Hans": { [UI_RENDERER_MESSAGES.levelFirst]: "作为 0 的值", [UI_RENDERER_MESSAGES.levelSecond]: "作为 1 的值",
+    [UI_RENDERER_MESSAGES.levelChoose]: "选择一个值…", [UI_RENDERER_MESSAGES.levelMoveUp]: "上移",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "下移" },
+  ko: { [UI_RENDERER_MESSAGES.levelFirst]: "0으로 지정할 값", [UI_RENDERER_MESSAGES.levelSecond]: "1로 지정할 값",
+    [UI_RENDERER_MESSAGES.levelChoose]: "값 선택…", [UI_RENDERER_MESSAGES.levelMoveUp]: "위로",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "아래로" },
+  es: { [UI_RENDERER_MESSAGES.levelFirst]: "Valor para 0", [UI_RENDERER_MESSAGES.levelSecond]: "Valor para 1",
+    [UI_RENDERER_MESSAGES.levelChoose]: "Elija un valor…", [UI_RENDERER_MESSAGES.levelMoveUp]: "Subir",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "Bajar" },
+  de: { [UI_RENDERER_MESSAGES.levelFirst]: "Wert für 0", [UI_RENDERER_MESSAGES.levelSecond]: "Wert für 1",
+    [UI_RENDERER_MESSAGES.levelChoose]: "Wert auswählen…", [UI_RENDERER_MESSAGES.levelMoveUp]: "Nach oben",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "Nach unten" },
+  fr: { [UI_RENDERER_MESSAGES.levelFirst]: "Valeur pour 0", [UI_RENDERER_MESSAGES.levelSecond]: "Valeur pour 1",
+    [UI_RENDERER_MESSAGES.levelChoose]: "Choisir une valeur…", [UI_RENDERER_MESSAGES.levelMoveUp]: "Monter",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "Descendre" },
+  "pt-BR": { [UI_RENDERER_MESSAGES.levelFirst]: "Valor para 0", [UI_RENDERER_MESSAGES.levelSecond]: "Valor para 1",
+    [UI_RENDERER_MESSAGES.levelChoose]: "Escolha um valor…", [UI_RENDERER_MESSAGES.levelMoveUp]: "Mover para cima",
+    [UI_RENDERER_MESSAGES.levelMoveDown]: "Mover para baixo" },
+};
+function levelPickerText(translator: UiTranslator | undefined, id: string): string {
+  const translated = translator?.translate(id);
+  if (translated !== undefined) return translated;
+  const locale = translator?.locale ?? "en";
+  const key = locale === "zh" || locale.startsWith("zh-") ? "zh-Hans"
+    : locale === "pt" || locale.startsWith("pt-") ? "pt-BR"
+    : locale.split("-")[0]!;
+  return LEVEL_PICKER_DEFAULTS[key]?.[id] ?? LEVEL_PICKER_DEFAULTS.en![id]!;
+}
+
 function rendererText(translator: UiTranslator | undefined, id: string, params?: Readonly<Record<string, string>>): string {
   const text = translator?.translate(id, params);
   if (text !== undefined) return text;
@@ -167,6 +210,84 @@ function parentGroup(path: string, groups: ReadonlyMap<string, HTMLFieldSetEleme
   return null;
 }
 
+function readValuePath(values: Readonly<Record<string, unknown>>, path: string): unknown {
+  if (Object.hasOwn(values, path)) return values[path];
+  let current: unknown = values;
+  for (const part of path.split(".")) {
+    if (current === null || typeof current !== "object" || !Object.hasOwn(current, part)) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+function createLevelListEditor(document: Document, control: UiControlMetadata, value: unknown, disabled: boolean,
+  onChange: (value: unknown) => void, formValues: Readonly<Record<string, unknown>>, translator?: UiTranslator): HTMLElement {
+  const root = document.createElement("div"); root.className = "rstats-ui-level-list";
+  const configs: readonly UiLevelListMetadata[] = control.levelLists ?? [];
+  let latestValue: unknown = value;
+  const update = (key: string | undefined, next: readonly UiScalar[] | undefined): void => {
+    if (key === undefined) { latestValue = next; onChange(next); return; }
+    const record: Record<string, unknown> = latestValue !== null && typeof latestValue === "object" && !Array.isArray(latestValue)
+      ? { ...(latestValue as Record<string, unknown>) } : {};
+    if (next === undefined) delete record[key]; else record[key] = [...next];
+    latestValue = record;
+    onChange(record);
+  };
+  for (const config of configs) {
+    const candidates = config.valuesFrom ? distinctLevelValues(readValuePath(formValues, config.valuesFrom)) : [];
+    const current = config.key === undefined ? latestValue :
+      latestValue !== null && typeof latestValue === "object" && !Array.isArray(latestValue)
+        ? (latestValue as Record<string, unknown>)[config.key] : undefined;
+    const section = document.createElement("fieldset"), legend = document.createElement("legend");
+    legend.textContent = config.key ?? control.label; section.append(legend);
+    if (config.meaning === "binary") {
+      const defaults = Array.isArray(current) ? current : defaultBinaryLevels(candidates);
+      const selected = [defaults?.[0], defaults?.[1]], selects: HTMLSelectElement[] = [];
+      for (let slot = 0; slot < 2; slot++) {
+        const label = document.createElement("label"), select = document.createElement("select");
+        label.textContent = levelPickerText(translator, slot === 0 ? UI_RENDERER_MESSAGES.levelFirst : UI_RENDERER_MESSAGES.levelSecond);
+        select.disabled = disabled;
+        const empty = document.createElement("option"); empty.value = ""; empty.textContent = levelPickerText(translator, UI_RENDERER_MESSAGES.levelChoose); select.append(empty);
+        candidates.forEach((candidate, index) => {
+          const option = document.createElement("option"); option.value = String(index); option.textContent = String(candidate);
+          option.selected = levelValueKey(candidate) === levelValueKey(selected[slot]); select.append(option);
+        });
+        selects.push(select); label.append(select); section.append(label);
+      }
+      if (!Array.isArray(current) && defaults) update(config.key, defaults);
+      const changed = (): void => {
+        if (selects.some((select) => select.value === "")) { update(config.key, undefined); return; }
+        const first = candidates[Number(selects[0]!.value)]!, second = candidates[Number(selects[1]!.value)]!;
+        update(config.key, levelValueKey(first) === levelValueKey(second) ? undefined : [first, second]);
+      };
+      selects.forEach((select) => select.addEventListener("change", changed));
+    } else {
+      const ordered: UiScalar[] = Array.isArray(current) ? [...current] as UiScalar[] : [...candidates];
+      const list = document.createElement("ol");
+      const render = (): void => {
+        list.replaceChildren();
+        ordered.forEach((item, index) => {
+          const li = document.createElement("li"), label = document.createElement("span");
+          label.textContent = String(item); li.append(label);
+          for (const [messageId, delta] of [[UI_RENDERER_MESSAGES.levelMoveUp, -1], [UI_RENDERER_MESSAGES.levelMoveDown, 1]] as const) {
+            const button = document.createElement("button"); button.type = "button"; button.textContent = levelPickerText(translator, messageId);
+            button.disabled = disabled || index + delta < 0 || index + delta >= ordered.length;
+            button.addEventListener("click", () => {
+              const target = index + delta, moved = ordered.splice(index, 1)[0]!;
+              ordered.splice(target, 0, moved); update(config.key, ordered); render();
+            });
+            li.append(button);
+          }
+          list.append(li);
+        });
+      };
+      render(); section.append(list);
+      if (!Array.isArray(current) && candidates.length) update(config.key, ordered);
+    }
+    root.append(section);
+  }
+  return root;
+}
+
 function createWidget(
   document: Document,
   control: UiControlMetadata,
@@ -175,9 +296,13 @@ function createWidget(
   adapters: Readonly<Record<string, UiWidgetAdapter>>,
   onChange: (value: unknown) => void,
   translator?: UiTranslator,
+  formValues: Readonly<Record<string, unknown>> = {},
 ): HTMLElement {
   const adapter = adapters[control.widget];
-  if (adapter) return adapter({ document, control, value, disabled, onChange });
+  if (adapter) return adapter({ document, control, value, formValues, disabled, onChange });
+  if (control.levelLists?.length && control.levelLists.every((config) => Boolean(config.valuesFrom))) {
+    return createLevelListEditor(document, control, value, disabled, onChange, formValues, translator);
+  }
 
   if (control.requiresAdapter) {
     const placeholder = document.createElement("textarea");
@@ -338,6 +463,7 @@ export function renderUiForm(
     field.dataset.path = control.path;
     const id = idPrefix + encodeURIComponent(control.path);
     const label = document.createElement("label");
+    label.id = id + "-label";
     label.htmlFor = id;
     label.textContent = control.label;
     if (control.help) label.title = uiPlainText(control.help);
@@ -350,8 +476,15 @@ export function renderUiForm(
       options.adapters ?? {},
       (nextValue) => options.onChange(control.path, nextValue),
       options.translator,
+      values,
     );
     widget.id = id;
+    const nestedControls = widget.querySelectorAll("input, select, textarea, button");
+    if (nestedControls.length > 0) {
+      label.removeAttribute("for");
+      widget.setAttribute("role", "group");
+      widget.setAttribute("aria-labelledby", label.id);
+    }
     const booleanControl = widget.tagName === "INPUT" && (widget as HTMLInputElement).type === "checkbox";
     const nativeRequired = control.required && isVisible && !booleanControl;
     widget.setAttribute("aria-required", String(nativeRequired));
@@ -388,6 +521,11 @@ export function renderUiForm(
     }
     if (fieldErrors.length > 0) widget.setAttribute("aria-invalid", "true");
     if (describedBy.length > 0) widget.setAttribute("aria-describedby", describedBy.join(" "));
+    nestedControls.forEach((nested) => {
+      if (fieldErrors.length > 0) nested.setAttribute("aria-invalid", "true");
+      if (describedBy.length > 0) nested.setAttribute("aria-describedby", describedBy.join(" "));
+      if (nativeRequired && nested.tagName !== "BUTTON") nested.setAttribute("aria-required", "true");
+    });
     const parent = parentGroup(control.path, groups);
     (parent ?? form).append(field);
   }

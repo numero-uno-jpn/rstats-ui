@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"`emmeans` によるグリッド (または任意のグリッド)。",
 "contrast:sig-01:grid:label":"推定周辺平均",
 "contrast:sig-01:method:help":"方法、または名前で指定する係数です (`by` の群の平均ごとに 1 つ)。",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"対象の水準",
 "contrast:sig-01:options.interaction:help":"交互作用の対比です: 変数ごとに 1 つの方法を指定します (または全体で 1 つ)。",
 "contrast:sig-01:options.interaction:label":"交互作用の対比",
-"contrast:sig-01:options.ref:help":"trt.vs.ctrl の参照水準です (1 始まりの位置または水準の名前)。既定は 1。",
+"contrast:sig-01:options.ref:help":"trt.vs.ctrl・trt.vs.ctrl1・trt.vs.ctrlk・dunnett の参照水準です (1 始まりの位置または水準の名前)。与えると、emmeans と同じく\ntrt.vs.ctrl1 の最初の水準と trt.vs.ctrlk の最後の水準に代わります。既定は 1 (trt.vs.ctrlk では最後) です。",
 "contrast:sig-01:options.ref:label":"参照水準",
 "contrast:sig-01:options.reverse:help":"対比較の差の順序を逆にします (pairs と pairwise のみ)。",
 "contrast:sig-01:options.reverse:label":"対比較の差を反転",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"除外する水準",
 "pairs:sig-01:options.include:help":"対比に使う水準で、ほかは外します (R の `include`、`exclude` の補集合)。",
 "pairs:sig-01:options.include:label":"対象の水準",
-"pairs:sig-01:options.ref:help":"trt.vs.ctrl の参照水準です (1 始まりの位置または水準の名前)。既定は 1。",
+"pairs:sig-01:options.ref:help":"trt.vs.ctrl・trt.vs.ctrl1・trt.vs.ctrlk・dunnett の参照水準です (1 始まりの位置または水準の名前)。与えると、emmeans と同じく\ntrt.vs.ctrl1 の最初の水準と trt.vs.ctrlk の最後の水準に代わります。既定は 1 (trt.vs.ctrlk では最後) です。",
 "pairs:sig-01:options.ref:label":"参照水準",
 "pairs:sig-01:options.reverse:help":"対比較の差の順序を逆にします (pairs と pairwise のみ)。",
 "pairs:sig-01:options.reverse:label":"差の順序を逆にする",

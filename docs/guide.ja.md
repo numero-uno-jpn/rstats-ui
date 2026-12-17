@@ -1,8 +1,8 @@
 # rStats.js の設定画面を生成する
 
-`@numero-uno-jpn/rstats-ui` (0.1.1、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
+`@numero-uno-jpn/rstats-ui` (0.2.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
 
-メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.45.0)。[版](#版) を見てください。
+メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.46.0)。[版](#版) を見てください。
 
 ## 1. 入れ方と読み込み
 
@@ -21,7 +21,7 @@ import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction 
 const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
-bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.1.1/metadata/index.json`)。サンプルアプリはこの方法です。
+bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.2.0/metadata/index.json`)。サンプルアプリはこの方法です。
 
 ## 2. 関数と overload
 
@@ -343,3 +343,43 @@ const Help = ({ text }: { text: string }) => (
 - メタデータは TypeScript の API と、仕様の表示名・条件・範囲を表すものです。入力が統計的に妥当であることは保証しません。入力の検査は関数自身が行います。
 - `llm` の印がある条件と範囲は言語モデルが書いたもので、基本の呼び出しで確かめられた所だけ確かめています。目安として扱ってください。
 - 欄を隠しても関数は変わりません。値を呼び出しから外すだけです。
+
+## 11. 事前確認 (preflight)
+
+```ts
+import { preflightUiFunction, formatPreflightFinding } from "@numero-uno-jpn/rstats-ui";
+
+const checked = preflightUiFunction(definition, values, {
+  adapter: {
+    rowCount: () => data.time.length,
+    columnNames: () => Object.keys(data),
+    readColumn: (name) => data[name],
+  },
+});
+const messages = checked.findings.map((finding) => formatPreflightFinding(finding, translator));
+if (!checked.ok) {
+  // 実行を止める入力エラーが残っている間は、統計関数を呼び出さない
+}
+if (!checked.complete) {
+  // 実行前に確認できなかった条件があることを利用者に伝える
+}
+```
+
+preflight は、統計関数を呼び出さずに、選択した overload とフォームの値を確かめます。必須・型・選択肢・
+検証済みの範囲の検査はフォームと共通のものを再利用し、overload の `levels`・役割・尺度のメタデータと、
+アプリが渡す読み取り専用 data adapter で調べられることを追加します。`formatPreflightFinding` は finding と
+直し方を翻訳します。adapter が公開するのは行数・列名・列の値だけです。rstats-ui がデータを書き換えることは
+ありません。
+
+- `ok` は、実行した検査で実行を止めるエラーが見つからなかったという意味です。考えられるエラーをすべて
+  除外したという意味ではありません。
+- `complete` が `false` なら、確認できなかった条件があります。不完全な検査を「問題なし」と表示せず、
+  limitations も利用者に示してください。
+- warning と unknown は実行を止めません。blocking error は止めます。実際に関数を呼ぶときの
+  `invokeUiFunction` による検査も残ります。
+- `dataUsageEstimate` は、観測した欠測・非有限値の行のパターンを報告します。関数ごとの除外規則が分からない
+  場合、件数は `estimated` です。その行が必ず除外されるとは断定しません。
+
+preflight ですべてのエラーを予測することはできません。統計的な仮定、モデルの収束、メタデータにない関数固有の
+規則、adapter から読めないデータが必要な条件は、関数を実行して初めて分かることがあります。preflight を通過
+しても呼び出しの成功は保証されず、関数自身の入力検査の代わりにはなりません。

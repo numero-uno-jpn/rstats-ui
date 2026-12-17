@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"A fit returned by `glmer`.",
 "bootMerGlmer:sig-01:fit:label":"Fitted glmer model",
 "bootMerGlmer:sig-01:options.nsim:help":"The number of bootstrap replicates (R's `nsim`, its B). Default 1, as R's.",
@@ -139,6 +139,8 @@
 "coxme:sig-01:options.control.iterMax:label":"Maximum iterations",
 "coxme:sig-01:options.control:help":"Control of the inner Newton-Raphson iterations.",
 "coxme:sig-01:options.control:label":"Iteration control",
+"coxme:sig-01:options.levels:help":"The values of columns in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing): the event column of `Surv()` takes `[<censored value>, <event\nvalue>]` (exactly two, R's `Surv(time, status == <event value>)`; a value not listed is missing, its row dropped,\nas in R), a factor of the fixed part the order of its levels (the first the reference).",
+"coxme:sig-01:options.levels:label":"Factor level order",
 "coxme:sig-01:options.naAction:help":"The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`.",
 "coxme:sig-01:options.naAction:label":"Missing values",
 "coxme:sig-01:options.naAction=\"exclude\":help":"Drop rows and pad per-row outputs with NaN",

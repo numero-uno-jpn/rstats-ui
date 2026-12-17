@@ -1,7 +1,8 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"renderer","messages":{
 "ui.adapter.required":"この入力にはアプリ側の {widget} アダプターが必要です。",
 "ui.error.choice":"「{label}」は一覧の値から選んでください。",
 "ui.error.integer":"「{label}」は整数で指定してください。",
+"ui.error.levels.invalid":"「{label}」には、入力にある欠測でない異なる値を {expected} 個並べてください。",
 "ui.error.range":"「{label}」は {interval} の範囲で指定してください。",
 "ui.error.range.integer":"「{label}」は {interval} の範囲の整数で指定してください。",
 "ui.error.required":"「{label}」を指定してください。",

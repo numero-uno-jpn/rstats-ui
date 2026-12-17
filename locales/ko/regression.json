@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"예측변수가 증가할 때의 수평 점근선.",
 "SSasymp:sig-01:Asym:label":"점근선",
 "SSasymp:sig-01:R0:help":"입력이 0일 때의 모형 반응값.",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"벌점 값",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"자동 경로에서 마지막 벌점과 초기 벌점의 비율입니다.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"람다 최소 비율",
+"cvGlmnet:sig-01:options.levels:help":"`y`의 값을 순서대로 지정합니다. R의 `glmnet(x, factor(y, levels = ...))`와 같습니다(값은 텍스트로 대조하므로 `1`과 `\"1\"`은 같은 값이고, 빈 문자열은 결측값이며, 이는 결측 `y`와 마찬가지로 오류가 됩니다). 이항의 경우 `{ y: [<0 value>, <1 value>] }`(정확히 두 개), 다항의 경우 `{ y: [...] }`로 클래스의 순서(`classes`, 계수 및 예측값의 순서)를 지정합니다. 나열되지 않은 값은 오류입니다. 지정하지 않으면 클래스는 정렬됩니다(숫자는 수치 순서).",
+"cvGlmnet:sig-01:options.levels:label":"클래스 순서",
 "cvGlmnet:sig-01:options.lowerLimits:help":"계수 값에 부과하는 하한입니다(각각 0 이하여야 함: R의 오류 \"Lower limits should be non-positive\").",
 "cvGlmnet:sig-01:options.lowerLimits:label":"하한",
 "cvGlmnet:sig-01:options.maxit:help":"벌점 값마다 데이터에 대한 좌표하강 반복의 최대 횟수입니다(기본값 100000; R의 glmnet은 전체 경로에 걸쳐 이를 셉니다).",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"반응 분포",
 "geeglm:sig-01:options.id:help":"군집 식별자 열 또는 값입니다.",
 "geeglm:sig-01:options.id:label":"군집 식별자",
+"geeglm:sig-01:options.levels:help":"열의 값을 순서대로 지정합니다. R의 `factor(x, levels = ...)`와 같습니다(값은 텍스트로 대조하므로 `1`과 `\"1\"`은 같은 값이고, 빈 문자열은 결측값입니다. 나열되지 않은 값은 결측값이 되어 R에서와 같이 해당 행이 제외됩니다). 이항 모형의 반응변수는 `{ y: [<0 value>, <1 value>] }`(정확히 두 개; R의 `geeglm(factor(y, levels = ...) ~ ...)`)이며, 평균 모형의 요인은 그 수준의 순서를 따릅니다(첫 번째가 기준).",
+"geeglm:sig-01:options.levels:label":"수준 순서",
 "geeglm:sig-01:options.link:help":"반응 평균에 대한 연결함수입니다.",
 "geeglm:sig-01:options.link:label":"연결함수",
 "geeglm:sig-01:options.maxit:help":"최대 적합 반복 횟수입니다.",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"초기 theta",
 "glmNb:sig-02:options.intercept:help":"절편을 포함(`x`의 열 앞에 1로 이루어진 열 추가). 기본값 `true`.",
 "glmNb:sig-02:options.intercept:label":"절편",
+"glmNb:sig-02:options.levels:help":"요인별 수준. `modelMatrix`와 같습니다.",
+"glmNb:sig-02:options.levels:label":"요인 수준",
 "glmNb:sig-02:options.link:help":"연결함수입니다(분포족 객체의 연결함수를 대체합니다). `\"logit\"`과 같은 이름 또는 `{ power: lambda }`를 쓸 수 있습니다(quasi 및 negative.binomial 분포족에만 해당). R과 같이, `quasi`를 제외한 모든 분포족에는 임의의 명명된 연결함수를 사용할 수 있으며, `quasi`는 자신의 목록만 사용합니다.",
 "glmNb:sig-02:options.link:label":"연결함수",
 "glmNb:sig-02:options.maxit:help":"계수와 theta 사이의 최대 교대 횟수 및 각 적합의 최대 반복 횟수. 기본값 `100`.",

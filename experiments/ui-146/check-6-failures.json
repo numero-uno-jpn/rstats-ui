@@ -1,0 +1,14 @@
+[
+ {
+  "test": "preflight condition integration emits verified conditions as errors and other authored conditions as warnings",
+  "message": "AssertionError: expected [ 'error', 'error', 'warning', …(1) ] to deeply equal [ 'error', 'warning', 'warning' ]"
+ },
+ {
+  "test": "preflight condition integration omits false conditions and reports undecidable conditions as unknown",
+  "message": "AssertionError: expected [ { …(7) }, { …(7) } ] to have a length of 1 but got 2"
+ },
+ {
+  "test": "preflight condition integration treats omitted required inputs as not applicable and filters by overload",
+  "message": "AssertionError: expected [ { …(7) } ] to have a length of +0 but got 1"
+ }
+]

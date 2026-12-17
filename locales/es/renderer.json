@@ -1,7 +1,8 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
 "ui.adapter.required":"Esta entrada necesita un adaptador de aplicación para el control {widget}.",
 "ui.error.choice":"Elija uno de los valores de la lista para «{label}».",
 "ui.error.integer":"El valor de «{label}» debe ser un número entero.",
+"ui.error.levels.invalid":"{label} debe enumerar {expected} valores distintos y no ausentes de su entrada.",
 "ui.error.range":"El valor de «{label}» debe estar en {interval}.",
 "ui.error.range.integer":"El valor de «{label}» debe ser un número entero en {interval}.",
 "ui.error.required":"El campo «{label}» es obligatorio.",

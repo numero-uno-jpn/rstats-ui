@@ -1,0 +1,18 @@
+[
+ {
+  "test": "test/errors.test.ts > input error texts in the locale files every locale has every error text, with the placeholders of the English",
+  "message": "TypeError: .toMatch() expects to receive a string, but got undefined"
+ },
+ {
+  "test": "test/errors.test.ts > input error texts in the locale files the package's English (the fallback without a translator) is that of locales/en/renderer.json",
+  "message": "AssertionError: expected Set{ 'ui.error.required', …(8) } to deeply equal Set{ 'ui.error.required', …(9) }"
+ },
+ {
+  "test": "test/errors.test.ts > input error texts in the locale files scripts/build-metadata.mjs writes the same English and Japanese",
+  "message": "AssertionError: expected '#!/usr/bin/env node\\n/**\\n * Build th…' to contain '\"ui.error.levels.invalid\": [undefined…'"
+ },
+ {
+  "test": "test/preflight-ui146.test.ts > preflight UI-146 preserves the translated control-label reference in input findings",
+  "message": "ReferenceError: finding is not defined"
+ }
+]

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"説明変数が増加するときの水平漸近線。",
 "SSasymp:sig-01:Asym:label":"漸近値",
 "SSasymp:sig-01:R0:help":"入力が 0 のときのモデルの応答。",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"ペナルティ値",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"自動パスにおける最終ペナルティと初期ペナルティの比です。",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"lambda の最小比",
+"cvGlmnet:sig-01:options.levels:help":"`y` の値を順に並べたもので、R の `glmnet(x, factor(y, levels = ...))` と同じです (値は文字で照合するので、`1` と\n`\"1\"` は同じ値です。空文字は欠測で、ほかの欠測の `y` と同じくエラーです): binomial は `{ y: [<0 value>, <1\nvalue>] }` (ちょうど 2 つ)、multinomial は `{ y: [...] }` でクラスの順序です (`classes`、\n係数、予測の順序)。並べていない値はエラーです。与えないときは、クラスを並べ替えます (数値は\n数値の順)。",
+"cvGlmnet:sig-01:options.levels:label":"クラスの順序",
 "cvGlmnet:sig-01:options.lowerLimits:help":"係数値に課す下限です (どれも 0 以下: R のエラー \"Lower limits should be non-positive\")。",
 "cvGlmnet:sig-01:options.lowerLimits:label":"下限",
 "cvGlmnet:sig-01:options.maxit:help":"各ペナルティ値でのデータに対する座標降下の反復の最大回数です (既定は 100000。R の glmnet はこれをパス全体で数えます)。",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"応答分布",
 "geeglm:sig-01:options.id:help":"クラスター識別子の列または値です。",
 "geeglm:sig-01:options.id:label":"クラスター識別子",
+"geeglm:sig-01:options.levels:help":"列の値を順に並べたもので、R の `factor(x, levels = ...)` と同じです (値は文字で照合するので、`1` と `\"1\"`\nは同じ値です。空文字は欠測です。並べていない値は欠測で、その行を除きます。R と同じ): 二項モデルの\n応答は `{ y: [<0 value>, <1 value>] }` (ちょうど 2 つ。R の `geeglm(factor(y, levels = ...) ~\n...)`)、平均モデルの因子は水準の順序です (1 番目が基準)。",
+"geeglm:sig-01:options.levels:label":"水準の順序",
 "geeglm:sig-01:options.link:help":"応答平均のリンク関数です。",
 "geeglm:sig-01:options.link:label":"リンク関数",
 "geeglm:sig-01:options.maxit:help":"当てはめの反復回数の最大値です。",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"初期の theta",
 "glmNb:sig-02:options.intercept:help":"切片を含めます (`x` の列の前に 1 の列を加えます)。既定は `true`。",
 "glmNb:sig-02:options.intercept:label":"切片",
+"glmNb:sig-02:options.levels:help":"因子ごとの水準です。`modelMatrix` と同じです。",
+"glmNb:sig-02:options.levels:label":"因子の水準",
 "glmNb:sig-02:options.link:help":"リンクです (分布族のオブジェクトのリンクより優先されます)。`\"logit\"` などの名前、または `{ power: lambda }` (quasi と negative.binomial の分布族のみ) です。R と同じく、名前のリンクは `quasi` を除くどの分布族にも使えます。こちらは自身の一覧のものだけを受けます。",
 "glmNb:sig-02:options.link:label":"リンク",
 "glmNb:sig-02:options.maxit:help":"係数と theta を交互に当てはめる回数と、それぞれの当てはめの反復回数の上限です。既定は `100` です。",

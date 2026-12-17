@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Uma grade de `emmeans` (ou qualquer grade).",
 "contrast:sig-01:grid:label":"Médias marginais estimadas",
 "contrast:sig-01:method:help":"O método, ou coeficientes pelo nome (um por média de um grupo de `by`).",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"Níveis incluídos",
 "contrast:sig-01:options.interaction:help":"Contrastes de interação: um método por variável (ou um para todas).",
 "contrast:sig-01:options.interaction:label":"Contrastes de interação",
-"contrast:sig-01:options.ref:help":"O nível de referência de trt.vs.ctrl (posição baseada em 1 ou rótulo). Padrão 1.",
+"contrast:sig-01:options.ref:help":"O nível de referência de trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk e dunnett (posição com base 1 ou rótulo); quando fornecido, substitui o primeiro nível de trt.vs.ctrl1 e o último de trt.vs.ctrlk, como no emmeans. Padrão: 1 (em trt.vs.ctrlk, o último).",
 "contrast:sig-01:options.ref:label":"Nível de referência",
 "contrast:sig-01:options.reverse:help":"Inverte a ordem das diferenças pareadas (apenas para pairs e pairwise).",
 "contrast:sig-01:options.reverse:label":"Inverter diferenças pareadas",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"Excluir níveis",
 "pairs:sig-01:options.include:help":"Os níveis contrastados; os demais ficam de fora (`include` do R, o complemento de `exclude`).",
 "pairs:sig-01:options.include:label":"Incluir níveis",
-"pairs:sig-01:options.ref:help":"O nível de referência de trt.vs.ctrl (posição baseada em 1 ou rótulo). Padrão 1.",
+"pairs:sig-01:options.ref:help":"O nível de referência de trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk e dunnett (posição com base 1 ou rótulo); quando fornecido, substitui o primeiro nível de trt.vs.ctrl1 e o último de trt.vs.ctrlk, como no emmeans. Padrão: 1 (em trt.vs.ctrlk, o último).",
 "pairs:sig-01:options.ref:label":"Nível de referência",
 "pairs:sig-01:options.reverse:help":"Inverte a ordem das diferenças pareadas (apenas para pairs e pairwise).",
 "pairs:sig-01:options.reverse:label":"Inverter diferenças",

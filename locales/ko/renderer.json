@@ -1,7 +1,8 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"renderer","messages":{
 "ui.adapter.required":"이 입력에는 {widget} 위젯용 애플리케이션 어댑터가 필요합니다.",
 "ui.error.choice":"'{label}' 항목의 값을 목록에서 선택하십시오.",
 "ui.error.integer":"'{label}' 항목은 정수여야 합니다.",
+"ui.error.levels.invalid":"{label}에는 입력에 있는 서로 다른 결측이 아닌 값 {expected}개를 나열해야 합니다.",
 "ui.error.range":"'{label}' 항목은 {interval} 범위여야 합니다.",
 "ui.error.range.integer":"'{label}' 항목은 {interval} 범위의 정수여야 합니다.",
 "ui.error.required":"'{label}' 항목은 필수입니다.",

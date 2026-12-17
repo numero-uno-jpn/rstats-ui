@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"A grid from `emmeans` (or any grid).",
 "contrast:sig-01:grid:label":"Estimated marginal means",
 "contrast:sig-01:method:help":"The method, or coefficients by name (one per mean of a `by` group).",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"Included levels",
 "contrast:sig-01:options.interaction:help":"Interaction contrasts: one method per variable (or one for all).",
 "contrast:sig-01:options.interaction:label":"Interaction contrasts",
-"contrast:sig-01:options.ref:help":"The reference level of trt.vs.ctrl (1-based position or a label). Default 1.",
+"contrast:sig-01:options.ref:help":"The reference level of trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk and dunnett (1-based position or a label); given, it\noverrides trt.vs.ctrl1's first level and trt.vs.ctrlk's last, as emmeans. Default 1 (trt.vs.ctrlk: the last).",
 "contrast:sig-01:options.ref:label":"Reference level",
 "contrast:sig-01:options.reverse:help":"Reverse the order of pairwise differences (pairs and pairwise only).",
 "contrast:sig-01:options.reverse:label":"Reverse pairwise differences",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"Exclude levels",
 "pairs:sig-01:options.include:help":"The levels contrasted, the others left out (R's `include`, the complement of `exclude`).",
 "pairs:sig-01:options.include:label":"Include levels",
-"pairs:sig-01:options.ref:help":"The reference level of trt.vs.ctrl (1-based position or a label). Default 1.",
+"pairs:sig-01:options.ref:help":"The reference level of trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk and dunnett (1-based position or a label); given, it\noverrides trt.vs.ctrl1's first level and trt.vs.ctrlk's last, as emmeans. Default 1 (trt.vs.ctrlk: the last).",
 "pairs:sig-01:options.ref:label":"Reference level",
 "pairs:sig-01:options.reverse:help":"Reverse the order of pairwise differences (pairs and pairwise only).",
 "pairs:sig-01:options.reverse:label":"Reverse differences",

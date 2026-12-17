@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"distributions","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"distributions","messages":{
 "RNGkind:sig-01:options.kind:help":"Generador uniforme: `\"Mersenne-Twister\"` (por defecto en R), `\"L'Ecuyer-CMRG\"` o `\"default\"`.",
 "RNGkind:sig-01:options.kind:label":"Tipo de generador",
 "RNGkind:sig-01:options.kind=\"L'Ecuyer-CMRG\":help":"MRG32k3a con flujos paralelos independientes",
