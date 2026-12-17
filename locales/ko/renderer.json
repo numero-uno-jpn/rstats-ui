@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"renderer","messages":{
 "ui.adapter.required":"이 입력에는 {widget} 위젯용 애플리케이션 어댑터가 필요합니다.",
 "ui.error.choice":"'{label}' 항목의 값을 목록에서 선택하십시오.",
 "ui.error.integer":"'{label}' 항목은 정수여야 합니다.",
@@ -11,17 +11,6 @@
 "ui.error.unknown-control":"'{path}'은(는) 이 양식의 설정 항목이 아닙니다.",
 "ui.error.unknown-control.reserved":"'{path}' 이름은 사용할 수 없습니다.",
 "ui.input.invalid":"입력 형식을 확인하십시오.",
-"ui.levels.choose":"값 선택…",
-"ui.levels.first":"0으로 지정할 값",
-"ui.levels.move-down":"아래로",
-"ui.levels.move-up":"위로",
-"ui.levels.second":"1으로 지정할 값",
-"ui.preflight.condition":"메타데이터에 정의된 조건이 입력 오류를 나타낼 수 있습니다: {condition}.",
-"ui.preflight.levels.notListed":"{column} 열의 {count}개 행은 선택한 수준에 없는 값이므로 제외됩니다.",
-"ui.preflight.scale.mismatch":"{column} 열의 추정 척도는 {role} 역할에 허용되지 않습니다.",
-"ui.preflight.scale.mismatch.remedy":"허용되는 척도의 열을 선택하거나 의미를 확인한 뒤 척도 재정의를 지정하세요.",
-"ui.preflight.scale.unknown.remedy":"열의 의미를 직접 확인하고, 알고 있다면 척도 재정의를 제공하세요.",
-"ui.preflight.unknown":"사용 가능한 입력 데이터로는 이 조건을 확인할 수 없습니다.",
 "ui.select.placeholder":"선택...",
 "ui.widget.unsupported":"지원되지 않는 위젯: {widget}"
 }}

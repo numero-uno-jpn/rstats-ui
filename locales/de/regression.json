@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"Horizontale Asymptote bei steigendem Prädiktor.",
 "SSasymp:sig-01:Asym:label":"Asymptote",
 "SSasymp:sig-01:R0:help":"Modellantwort bei einer Eingabe von null.",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"Strafwerte",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"Verhältnis von finalem zu initialem Strafwert im automatischen Pfad.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"Lambda-Minimum-Verhältnis",
+"cvGlmnet:sig-01:options.levels:help":"Die Werte von `y` in der Reihenfolge, wie `glmnet(x, factor(y, levels = ...))` in R (Werte werden über ihren Text zugeordnet, sodass `1` und `\"1\"` ein Wert sind; die leere Zeichenkette gilt als fehlend, was wie jedes fehlende `y` ein Fehler ist): binomial `{ y: [<0 value>, <1 value>] }` (genau zwei), multinomial `{ y: [...] }` die Reihenfolge der Klassen (die von `classes`, der Koeffizienten und der Vorhersagen). Jeder nicht aufgeführte Wert ist ein Fehler. Ohne Angabe werden die Klassen sortiert (Zahlen in numerischer Reihenfolge).",
+"cvGlmnet:sig-01:options.levels:label":"Klassenreihenfolge",
 "cvGlmnet:sig-01:options.lowerLimits:help":"Untergrenzen für die Koeffizientenwerte (jede höchstens 0: R-Fehlermeldung \"Lower limits should be non-positive\").",
 "cvGlmnet:sig-01:options.lowerLimits:label":"Untere Grenzen",
 "cvGlmnet:sig-01:options.maxit:help":"Maximale Anzahl der Durchgänge des Koordinatenabstiegs über die Daten je Strafwert (Standard 100000; R's glmnet zählt sie über den gesamten Pfad).",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"Antwortverteilung",
 "geeglm:sig-01:options.id:help":"Cluster-Kennung: Spalte oder Werte.",
 "geeglm:sig-01:options.id:label":"Cluster-Kennung",
+"geeglm:sig-01:options.levels:help":"Die Werte der Spalten in der Reihenfolge, wie `factor(x, levels = ...)` in R (Werte werden über ihren Text zugeordnet, sodass `1` und `\"1\"` ein Wert sind; die leere Zeichenkette gilt als fehlend; ein nicht aufgeführter Wert gilt als fehlend, seine Zeile wird wie in R entfernt): die Antwortvariable eines binomialen Modells `{ y: [<0 value>, <1 value>] }` (genau zwei, wie `geeglm(factor(y, levels = ...) ~ ...)` in R), ein Faktor des Mittelwertmodells die Reihenfolge seiner Stufen (die erste ist die Referenz).",
+"geeglm:sig-01:options.levels:label":"Stufenreihenfolge",
 "geeglm:sig-01:options.link:help":"Linkfunktion für den Antwortmittelwert.",
 "geeglm:sig-01:options.link:label":"Linkfunktion",
 "geeglm:sig-01:options.maxit:help":"Maximale Anzahl an Anpassungsiterationen.",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"Initiales theta",
 "glmNb:sig-02:options.intercept:help":"Achsenabschnitt einschließen (eine Spalte mit Einsen vor den Spalten von `x`). Standard `true`.",
 "glmNb:sig-02:options.intercept:label":"Achsenabschnitt",
+"glmNb:sig-02:options.levels:help":"Stufen je Faktor, wie in `modelMatrix`.",
+"glmNb:sig-02:options.levels:label":"Faktorstufen",
 "glmNb:sig-02:options.link:help":"Die Linkfunktion (überschreibt die des Familienobjekts): ein Name wie `\"logit\"` oder `{ power: lambda }` (nur für die Familien quasi und negative.binomial). Wie in R kann jede benannte Linkfunktion mit jeder Familie verwendet werden, außer `quasi`, die nur ihre eigene Liste akzeptiert.",
 "glmNb:sig-02:options.link:label":"Linkfunktion",
 "glmNb:sig-02:options.maxit:help":"Die maximale Anzahl von Wechseln zwischen Koeffizienten und theta sowie von Iterationen jeder Anpassung. Standard `100`.",

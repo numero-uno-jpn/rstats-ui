@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"Pour `\"constant\"` : la valeur du pas vaut (1 - f) y_gauche + f y_droite, avec f dans [0, 1] (sinon une erreur, comme dans R). Valeur par défaut `0`.",
 "approx:sig-01:options.f:label":"Fraction de pas f",
 "approx:sig-01:options.method:help":"`\"linear\"` (par défaut) ou `\"constant\"` (fonction en escalier). Un préfixe unique est accepté et toute autre valeur produit une erreur, comme dans R.",

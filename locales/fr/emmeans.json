@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Une grille issue de `emmeans` (ou de toute grille).",
 "contrast:sig-01:grid:label":"Grille des moyennes marginales estimées",
 "contrast:sig-01:method:help":"La méthode, ou des coefficients par nom (un par moyenne d'un groupe `by`).",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"Modalités incluses",
 "contrast:sig-01:options.interaction:help":"Contrastes d'interaction : une méthode par variable (ou une pour toutes).",
 "contrast:sig-01:options.interaction:label":"Contrastes d'interaction",
-"contrast:sig-01:options.ref:help":"Le niveau de référence de trt.vs.ctrl (position à partir de 1 ou étiquette). Par défaut 1.",
+"contrast:sig-01:options.ref:help":"Le niveau de référence de trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk et dunnett (position à partir de 1 ou étiquette) ; s'il est donné, il remplace le premier niveau de trt.vs.ctrl1 et le dernier de trt.vs.ctrlk, comme dans emmeans. Par défaut 1 (trt.vs.ctrlk : le dernier).",
 "contrast:sig-01:options.ref:label":"Niveau de référence",
 "contrast:sig-01:options.reverse:help":"Inverse l'ordre des différences deux à deux (pairs et pairwise uniquement).",
 "contrast:sig-01:options.reverse:label":"Inverser les différences deux à deux",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"Exclure les niveaux",
 "pairs:sig-01:options.include:help":"Les modalités comparées, les autres étant exclues (`include` de R, complémentaire de `exclude`).",
 "pairs:sig-01:options.include:label":"Inclure les niveaux",
-"pairs:sig-01:options.ref:help":"Le niveau de référence de trt.vs.ctrl (position à partir de 1 ou étiquette). Par défaut 1.",
+"pairs:sig-01:options.ref:help":"Le niveau de référence de trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk et dunnett (position à partir de 1 ou étiquette) ; s'il est donné, il remplace le premier niveau de trt.vs.ctrl1 et le dernier de trt.vs.ctrlk, comme dans emmeans. Par défaut 1 (trt.vs.ctrlk : le dernier).",
 "pairs:sig-01:options.ref:label":"Niveau de référence",
 "pairs:sig-01:options.reverse:help":"Inverse l'ordre des différences deux à deux (pairs et pairwise uniquement).",
 "pairs:sig-01:options.reverse:label":"Inverser les différences",

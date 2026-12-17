@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"Um ajuste retornado por `glmer`.",
 "bootMerGlmer:sig-01:fit:label":"Modelo glmer ajustado",
 "bootMerGlmer:sig-01:options.nsim:help":"O número de repetições bootstrap (`nsim` do R, seu B). Padrão 1, como no R.",
@@ -139,6 +139,8 @@
 "coxme:sig-01:options.control.iterMax:label":"Máximo de iterações",
 "coxme:sig-01:options.control:help":"Controle das iterações internas de Newton-Raphson.",
 "coxme:sig-01:options.control:label":"Controle de iterações",
+"coxme:sig-01:options.levels:help":"Os valores das colunas na ordem, como `factor(x, levels = ...)` do R (valores comparados pelo texto, de modo que `1` e `\"1\"` são um mesmo valor; a string vazia é ausente): a coluna de evento de `Surv()` recebe `[<censored value>, <event value>]` (exatamente dois, como `Surv(time, status == <event value>)` do R; um valor não listado é ausente e sua linha é descartada, como no R); para um fator da parte fixa, a ordem de seus níveis (o primeiro é a referência).",
+"coxme:sig-01:options.levels:label":"Ordem dos níveis do fator",
 "coxme:sig-01:options.naAction:help":"As linhas com valor ausente (NaN, ou null em um data frame) em uma variável do modelo: `\"omit\"` (padrão) as exclui, `\"exclude\"` as exclui e completa as saídas por linha dos extratores (resíduos, valores ajustados, medidas de influência, predições sem novos dados) com NaN nessas linhas, `\"fail\"` lança o erro \"missing values in object\". Equivale a `na.action = na.omit`, `na.exclude` e `na.fail` do R.",
 "coxme:sig-01:options.naAction:label":"Valores ausentes",
 "coxme:sig-01:options.naAction=\"exclude\":help":"Descartar linhas e completar as saídas por linha com NaN",

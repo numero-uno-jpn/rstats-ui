@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"special","messages":{
 "besselI:sig-01:nu:help":"- Ordem, qualquer número real. Para `nu < 0`, `I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)`\n(A&S 9.6.2, como no R).",
 "besselI:sig-01:nu:label":"Ordem nu",
 "besselI:sig-01:options.exponScaled:help":"Se `true`, retorna `exp(-x) I(x, nu)` (para `besselI`) ou `exp(x) K(x, nu)` (para `besselK`). Padrão `false`.",

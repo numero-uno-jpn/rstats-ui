@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"renderer","messages":{
 "ui.adapter.required":"Cette entrée nécessite un adaptateur d'application pour le widget {widget}.",
 "ui.error.choice":"Choisissez l'une des valeurs proposées pour « {label} ».",
 "ui.error.integer":"La valeur de « {label} » doit être un entier.",
@@ -11,17 +11,6 @@
 "ui.error.unknown-control":"« {path} » n'est pas un paramètre de ce formulaire.",
 "ui.error.unknown-control.reserved":"Le nom « {path} » n'est pas accepté.",
 "ui.input.invalid":"Vérifiez le format de l'entrée.",
-"ui.levels.choose":"Choisir une valeur…",
-"ui.levels.first":"Valeur pour 0",
-"ui.levels.move-down":"Descendre",
-"ui.levels.move-up":"Monter",
-"ui.levels.second":"Valeur pour 1",
-"ui.preflight.condition":"Une condition définie dans les métadonnées peut indiquer une entrée invalide : {condition}.",
-"ui.preflight.levels.notListed":"{count} lignes de la colonne {column} ont une valeur qui ne figure pas parmi les niveaux choisis ; elles seront exclues.",
-"ui.preflight.scale.mismatch":"L’échelle estimée de la colonne {column} n’est pas acceptée pour {role}.",
-"ui.preflight.scale.mismatch.remedy":"Choisissez une colonne avec une échelle acceptée ou confirmez et définissez une substitution explicite.",
-"ui.preflight.scale.unknown.remedy":"Vérifiez manuellement le sens de la colonne ; si vous le connaissez, indiquez une substitution d’échelle.",
-"ui.preflight.unknown":"Cette condition ne peut pas être vérifiée avec les données disponibles.",
 "ui.select.placeholder":"Choisir...",
 "ui.widget.unsupported":"Widget non pris en charge : {widget}"
 }}

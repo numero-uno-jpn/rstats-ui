@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"由 `emmeans` 生成的网格(或任意网格)。",
 "contrast:sig-01:grid:label":"估计边际均值",
 "contrast:sig-01:method:help":"对比方法，或按名称指定的系数(每个 `by` 组的均值各一个)。",
@@ -13,7 +13,7 @@
 "contrast:sig-01:options.include:label":"纳入的水平",
 "contrast:sig-01:options.interaction:help":"交互对比: 每个变量一个方法(或对所有变量使用同一个方法)。",
 "contrast:sig-01:options.interaction:label":"交互对比",
-"contrast:sig-01:options.ref:help":"trt.vs.ctrl 的参照水平(1 起始位置或标签)。默认 1。",
+"contrast:sig-01:options.ref:help":"trt.vs.ctrl、trt.vs.ctrl1、trt.vs.ctrlk 和 dunnett 的参考水平（从 1 开始的位置或标签）；若给出，则覆盖 trt.vs.ctrl1 的第一个水平和 trt.vs.ctrlk 的最后一个水平，与 emmeans 相同。默认为 1（trt.vs.ctrlk：最后一个）。",
 "contrast:sig-01:options.ref:label":"参照水平",
 "contrast:sig-01:options.reverse:help":"反转两两差值的顺序(仅适用于 pairs 和 pairwise)。",
 "contrast:sig-01:options.reverse:label":"反转两两差值",
@@ -628,7 +628,7 @@
 "pairs:sig-01:options.exclude:label":"排除水平",
 "pairs:sig-01:options.include:help":"参与对比的水平，其余水平不参与(对应 R 的 `include`，即 `exclude` 的补集)。",
 "pairs:sig-01:options.include:label":"包含水平",
-"pairs:sig-01:options.ref:help":"trt.vs.ctrl 的参照水平(1 起始位置或标签)。默认 1。",
+"pairs:sig-01:options.ref:help":"trt.vs.ctrl、trt.vs.ctrl1、trt.vs.ctrlk 和 dunnett 的参考水平（从 1 开始的位置或标签）；若给出，则覆盖 trt.vs.ctrl1 的第一个水平和 trt.vs.ctrlk 的最后一个水平，与 emmeans 相同。默认为 1（trt.vs.ctrlk：最后一个）。",
 "pairs:sig-01:options.ref:label":"参照水平",
 "pairs:sig-01:options.reverse:help":"反转两两差值的顺序(仅适用于 pairs 和 pairwise)。",
 "pairs:sig-01:options.reverse:label":"反转差值",

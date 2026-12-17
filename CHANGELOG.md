@@ -4,18 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
 breaking changes.
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-12-17
 
 ### Added
 
+- Metadata from rStats.js 1.46.0 (923 functions): the roles and accepted scales of the data inputs (`semanticRole`,
+  `acceptedScales` of a control), the roles of a formula's columns (`columnRoles`), the preflight rules of the error
+  conditions (`preflightConditions`, 906 rules, 752 verified by rStats.js) and the level lists of `levels`
+  (`contractArguments`); `scripts/build-metadata.mjs` keeps them.
+- `levels` inputs: `level-pair-picker` (which value is the event, the case, the 1) and `level-order-picker` (the order of
+  the levels) in the DOM renderer, their candidates from the input they code (`valuesFrom`), the values' types kept;
+  a list that does not fit (count, duplicates, a value not among the input's) is the input error `ui.error.levels.invalid`
+  (8 languages). The default pair is offered only for 0/1 and FALSE/TRUE. A level list whose keys are a formula's
+  columns (`keysFrom: "data"`) is left to the application, which knows the formula (the sample shows how).
+- Column scales: `inferColumnScales` suggests the scales of a data column with a certainty (the application may
+  override them), and `columnCandidates` marks each column compatible, incompatible (only on high-certainty evidence)
+  or unknown for a control; an unknown column stays selectable.
 - Preflight checks before invocation: `preflightUiFunction` reuses form validation and checks metadata-backed
   levels, roles and scales that can be inspected through an application's read-only data adapter.
-  `formatPreflightFinding` formats findings and remedies in the selected language.
+  `formatPreflightFinding` formats findings and remedies in the selected language. The preflight rules are evaluated
+  by a port of rStats-CS's expression evaluator (`evaluatePreflightExpression`, no `eval`); only verified deterministic
+  rules block. Values of a formula column outside its chosen levels give a warning and the estimate's `notInLevels`
+  (rStats.js's formula forms leave those rows out). Each data column is read once per call.
 - The sample includes a formula `survfit` workflow with a data-backed event-level pair picker and a visible preflight
   report before the survival function is called.
 
 ### Changed
 
+- Requires `@numero-uno-jpn/rstats` 1.46.0 (peer `^1.46.0`).
+- 28 messages (help texts of `levels`) in zh-Hans and 33 in fr fall back to English (their machine translation failed the checks
+  of inline code).
 - The guide and README document preflight's result semantics and limits: `ok` means no blocking issue was found by
   the checks that ran; `complete` distinguishes an incomplete check. Preflight cannot predict every runtime or
   statistical error and does not replace the function's own validation.

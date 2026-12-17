@@ -37,9 +37,9 @@ const userFacing = manifest.functions.filter((fn) => fn.uiRole === "analysis" ||
 
 describe("metadata files", () => {
   it("record the rStats.js release whose src they describe", () => {
-    expect(metadataIndex.rstats?.version).toBe("1.45.0");
+    expect(metadataIndex.rstats?.version).toBe("1.46.0");
     expect(metadataIndex.rstats?.srcEqualsTag).toBe(true);
-    expect(metadataIndex.rstats?.tag).toBe("v1.45.0");
+    expect(metadataIndex.rstats?.tag).toBe("v1.46.0");
     for (const area of Object.values(metadataIndex.areas)) {
       expect(areaMetadata(area.file).rstats).toEqual(metadataIndex.rstats);
     }

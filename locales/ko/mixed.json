@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"`glmer`가 반환한 적합 결과입니다.",
 "bootMerGlmer:sig-01:fit:label":"적합된 glmer 모형",
 "bootMerGlmer:sig-01:options.nsim:help":"부트스트랩 반복 횟수(R의 `nsim`, 즉 B)입니다. R과 같이 기본값은 1입니다.",
@@ -139,6 +139,8 @@
 "coxme:sig-01:options.control.iterMax:label":"최대 반복 횟수",
 "coxme:sig-01:options.control:help":"내부 Newton-Raphson 반복의 제어.",
 "coxme:sig-01:options.control:label":"반복 제어",
+"coxme:sig-01:options.levels:help":"열의 값을 순서대로 지정합니다. R의 `factor(x, levels = ...)`와 같습니다(값은 텍스트로 대조하므로 `1`과 `\"1\"`은 같은 값이고, 빈 문자열은 결측값입니다). `Surv()`의 사건 열은 `[<censored value>, <event value>]`(정확히 두 개; R의 `Surv(time, status == <event value>)`)를 받으며, 나열되지 않은 값은 결측값이 되어 R에서와 같이 해당 행이 제외됩니다. 고정 부분의 요인은 그 수준의 순서를 따릅니다(첫 번째가 기준).",
+"coxme:sig-01:options.levels:label":"요인 수준 순서",
 "coxme:sig-01:options.naAction:help":"모형의 변수 중 결측값(NaN, 또는 데이터 프레임에서는 null)이 있는 행: `\"omit\"` (기본값)은 이러한 행을 제외하고, `\"exclude\"`는 이러한 행을 제외하되 추출 함수(잔차, 적합값, 영향 측도, 새 데이터가 없는 경우의 예측값)의 행별 출력을 해당 행에서 NaN으로 채우며, `\"fail\"`은 \"missing values in object\"를 발생시킴. R의 `na.action = na.omit`, `na.exclude`, `na.fail`에 해당.",
 "coxme:sig-01:options.naAction:label":"결측값",
 "coxme:sig-01:options.naAction=\"exclude\":help":"행을 제외하고 행별 출력을 NaN으로 채움",

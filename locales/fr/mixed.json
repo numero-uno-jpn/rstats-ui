@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"Un ajustement renvoyé par `glmer`.",
 "bootMerGlmer:sig-01:fit:label":"Modèle glmer ajusté",
 "bootMerGlmer:sig-01:options.nsim:help":"Le nombre de répétitions bootstrap (B de `nsim` dans R). Par défaut 1, comme dans R.",
@@ -139,6 +139,7 @@
 "coxme:sig-01:options.control.iterMax:label":"Nombre maximal d'itérations",
 "coxme:sig-01:options.control:help":"Contrôle des itérations internes de Newton-Raphson.",
 "coxme:sig-01:options.control:label":"Contrôle des itérations",
+"coxme:sig-01:options.levels:label":"Ordre des modalités des facteurs",
 "coxme:sig-01:options.naAction:help":"Les lignes comportant une valeur manquante (NaN, ou null dans un data frame) dans une variable du modèle : `\"omit\"` (par défaut) les exclut, `\"exclude\"` les exclut et complète par NaN, à ces lignes, les sorties par observation des extracteurs (résidus, valeurs ajustées, mesures d'influence, prédictions sans nouvelles données), `\"fail\"` lève l'erreur \"missing values in object\". Équivalents R : `na.action = na.omit`, `na.exclude`, `na.fail`.",
 "coxme:sig-01:options.naAction:label":"Valeurs manquantes",
 "coxme:sig-01:options.naAction=\"exclude\":help":"Écarter les lignes et compléter les sorties par ligne avec NaN",

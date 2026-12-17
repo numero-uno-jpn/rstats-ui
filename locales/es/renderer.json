@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"renderer","messages":{
 "ui.adapter.required":"Esta entrada necesita un adaptador de aplicación para el control {widget}.",
 "ui.error.choice":"Elija uno de los valores de la lista para «{label}».",
 "ui.error.integer":"El valor de «{label}» debe ser un número entero.",
@@ -11,17 +11,6 @@
 "ui.error.unknown-control":"«{path}» no es un ajuste de este formulario.",
 "ui.error.unknown-control.reserved":"No se acepta el nombre «{path}».",
 "ui.input.invalid":"Compruebe el formato de la entrada.",
-"ui.levels.choose":"Elija un valor…",
-"ui.levels.first":"Valor para 0",
-"ui.levels.move-down":"Bajar",
-"ui.levels.move-up":"Subir",
-"ui.levels.second":"Valor para 1",
-"ui.preflight.condition":"Una condición definida en los metadatos puede indicar una entrada no válida: {condition}.",
-"ui.preflight.levels.notListed":"{count} filas de la columna {column} tienen un valor que no está entre los niveles elegidos; se excluirán.",
-"ui.preflight.scale.mismatch":"La escala inferida de la columna {column} no se acepta para {role}.",
-"ui.preflight.scale.mismatch.remedy":"Elija una columna con una escala aceptada o confirme y establezca una sobrescritura explícita.",
-"ui.preflight.scale.unknown.remedy":"Compruebe manualmente el significado de la columna; si lo conoce, indique una sobrescritura.",
-"ui.preflight.unknown":"Esta condición no se puede comprobar con los datos disponibles.",
 "ui.select.placeholder":"Elija...",
 "ui.widget.unsupported":"Control no compatible: {widget}"
 }}

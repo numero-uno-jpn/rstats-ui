@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"Asíntota horizontal cuando el predictor aumenta.",
 "SSasymp:sig-01:Asym:label":"Asíntota",
 "SSasymp:sig-01:R0:help":"Respuesta del modelo con entrada igual a cero.",
@@ -310,6 +310,8 @@
 "cvGlmnet:sig-01:options.lambda:label":"Valores de penalización",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"Razón entre la penalización final y la inicial en la trayectoria automática.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"Razón lambda mínima",
+"cvGlmnet:sig-01:options.levels:help":"Los valores de `y` en orden, como `glmnet(x, factor(y, levels = ...))` de R (los valores se comparan por su texto, de modo que `1` y `\"1\"` son un mismo valor; la cadena vacía es faltante, lo que produce un error como cualquier `y` faltante): binomial `{ y: [<0 value>, <1 value>] }` (exactamente dos); multinomial `{ y: [...] }`, el orden de las clases (el de `classes`, los coeficientes y las predicciones). Cualquier valor no listado es un error. Sin este parámetro, las clases se ordenan (los números en orden numérico).",
+"cvGlmnet:sig-01:options.levels:label":"Orden de las clases",
 "cvGlmnet:sig-01:options.lowerLimits:help":"Límites inferiores impuestos a los valores de los coeficientes (cada uno como máximo 0: el error de R \"Lower limits should be non-positive\").",
 "cvGlmnet:sig-01:options.lowerLimits:label":"Límites inferiores",
 "cvGlmnet:sig-01:options.maxit:help":"Número máximo de pasadas de descenso por coordenadas sobre los datos por valor de penalización (por defecto 100000; glmnet de R las cuenta en toda la trayectoria).",
@@ -407,6 +409,8 @@
 "geeglm:sig-01:options.family:label":"Distribución de la respuesta",
 "geeglm:sig-01:options.id:help":"Columna o valores del identificador de conglomerado.",
 "geeglm:sig-01:options.id:label":"Identificador de conglomerado",
+"geeglm:sig-01:options.levels:help":"Los valores de las columnas en orden, como `factor(x, levels = ...)` de R (los valores se comparan por su texto, de modo que `1` y `\"1\"` son un mismo valor; la cadena vacía es faltante; un valor no listado es faltante y su fila se elimina, como en R): la respuesta de un modelo binomial `{ y: [<0 value>, <1 value>] }` (exactamente dos, como `geeglm(factor(y, levels = ...) ~ ...)` de R); un factor del modelo de la media toma el orden de sus niveles (el primero es la referencia).",
+"geeglm:sig-01:options.levels:label":"Orden de los niveles",
 "geeglm:sig-01:options.link:help":"Función de enlace para la media de la respuesta.",
 "geeglm:sig-01:options.link:label":"Función de enlace",
 "geeglm:sig-01:options.maxit:help":"Número máximo de iteraciones de ajuste.",
@@ -468,6 +472,8 @@
 "glmNb:sig-02:options.initTheta:label":"theta inicial",
 "glmNb:sig-02:options.intercept:help":"Incluir un intercepto (una columna de unos antes de las columnas de `x`). Por defecto `true`.",
 "glmNb:sig-02:options.intercept:label":"Intercepto",
+"glmNb:sig-02:options.levels:help":"Niveles por factor, como en `modelMatrix`.",
+"glmNb:sig-02:options.levels:label":"Niveles del factor",
 "glmNb:sig-02:options.link:help":"El enlace (sustituye al del objeto de familia): un nombre como `\"logit\"` o `{ power: lambda }` (solo para las familias quasi y negative.binomial). Como en R, cualquier enlace con nombre puede usarse con cualquier familia excepto `quasi`, que solo admite el suyo propio.",
 "glmNb:sig-02:options.link:label":"Enlace",
 "glmNb:sig-02:options.maxit:help":"El número máximo de alternancias entre los coeficientes y theta, y de iteraciones de cada ajuste. Por defecto `100`.",

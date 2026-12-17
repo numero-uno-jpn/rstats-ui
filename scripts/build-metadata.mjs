@@ -141,7 +141,35 @@ function slimShape(shape, depth = 0) {
 const CONTROL_KEYS = ["path", "widget", "requiresAdapter", "label", "help", "labelMessageId", "helpMessageId", "required",
   "defaultValue", "defaultExpression", "semanticType", "acceptedValues", "group", "order", "visibleWhen",
   "visibleWhenSource", "enabledWhen", "advanced", "options", "min", "max", "exclusiveMin", "exclusiveMax", "integer",
-  "constraintSource"];
+  "constraintSource", "semanticRole", "acceptedScales"];
+/**
+ * The parts of an overload's contract arguments that the forms read (rStats.js 1.46.0): the level lists and the maps
+ * of level lists (type, typeParameters and the keys with key or keysFrom and role) of the arguments and their options.
+ * Undefined when the overload has none.
+ */
+function slimContractArguments(contractArguments) {
+  const LEVEL_TYPES = new Set(["level-list", "level-list-map", "level-list-or-map"]);
+  const slimKey = (key) => {
+    const out = {};
+    for (const k of ["key", "keysFrom", "role", "type", "typeParameters"]) if (key[k] !== undefined) out[k] = key[k];
+    return out;
+  };
+  const slimNode = (node) => {
+    if (!LEVEL_TYPES.has(node.type)) return undefined;
+    const out = { id: node.id, type: node.type };
+    if (node.typeParameters !== undefined) out.typeParameters = node.typeParameters;
+    if (Array.isArray(node.keys)) out.keys = node.keys.map(slimKey);
+    return out;
+  };
+  const result = [];
+  for (const argument of contractArguments ?? []) {
+    const own = slimNode(argument);
+    const options = (argument.options ?? []).map(slimNode).filter(Boolean);
+    if (own === undefined && options.length === 0) continue;
+    result.push({ ...(own ?? { id: argument.id, type: argument.type }), ...(options.length ? { options } : {}) });
+  }
+  return result.length ? result : undefined;
+}
 function slimControl(control) {
   const out = {};
   for (const key of CONTROL_KEYS) if (Object.hasOwn(control, key)) out[key] = control[key];
@@ -204,6 +232,10 @@ for (const fn of manifest.functions) {
         ...(Object.hasOwn(parameter, "defaultValue") ? { defaultValue: parameter.defaultValue } : {}),
       })),
       controls: overload.controls.map(slimControl),
+      // rStats.js 1.46.0: the roles of the formula's columns, the preflight rules and the level lists of the contract
+      ...(overload.columnRoles?.length ? { columnRoles: overload.columnRoles } : {}),
+      ...(overload.preflightConditions?.length ? { preflightConditions: overload.preflightConditions } : {}),
+      ...((contract) => contract ? { contractArguments: contract } : {})(slimContractArguments(overload.contractArguments)),
     };
   });
   const slim = {

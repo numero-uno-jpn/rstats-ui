@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"`glmer` が返した当てはめです。",
 "bootMerGlmer:sig-01:fit:label":"glmer の当てはめ結果",
 "bootMerGlmer:sig-01:options.nsim:help":"ブートストラップの反復回数です (R の `nsim`、つまり B)。既定は R と同じく 1 です。",
@@ -139,6 +139,8 @@
 "coxme:sig-01:options.control.iterMax:label":"最大反復回数",
 "coxme:sig-01:options.control:help":"内側の Newton-Raphson 法の反復の制御です。",
 "coxme:sig-01:options.control:label":"反復の制御",
+"coxme:sig-01:options.levels:help":"列の値を順に並べたもので、R の `factor(x, levels = ...)` と同じです (値は文字で照合するので、`1` と `\"1\"`\nは同じ値です。空文字は欠測です): `Surv()` のイベントの列は `[<censored value>, <event\nvalue>]` を取り (ちょうど 2 つ。R の `Surv(time, status == <event value>)`。並べていない値は欠測で、その行を除きます。\nR と同じです)、固定部分の因子は水準の順序を取ります (1 番目が基準)。",
+"coxme:sig-01:options.levels:label":"水準の順序",
 "coxme:sig-01:options.naAction:help":"モデルの変数に欠測値 (NaN、データフレームでは null) のある行の扱いです。`\"omit\"` (既定) はその行を除きます。`\"exclude\"` はその行を除いたうえで、取り出しの関数の行ごとの出力 (残差、当てはめ値、影響の指標、新しいデータなしの予測) のその行に NaN を詰めます。`\"fail\"` は \"missing values in object\" のエラーにします。R の `na.action = na.omit`、`na.exclude`、`na.fail` です。",
 "coxme:sig-01:options.naAction:label":"欠測値の扱い",
 "coxme:sig-01:options.naAction=\"exclude\":help":"行を除き、行ごとの出力を NaN で埋める",

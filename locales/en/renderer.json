@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"renderer","messages":{
 "ui.adapter.required":"This input needs an application adapter for the {widget} widget.",
 "ui.error.choice":"Choose one of the listed values for {label}.",
 "ui.error.integer":"{label} must be an integer.",
@@ -11,17 +11,6 @@
 "ui.error.unknown-control":"{path} is not a setting of this form.",
 "ui.error.unknown-control.reserved":"The name {path} is not accepted.",
 "ui.input.invalid":"Check the format of the input.",
-"ui.levels.choose":"Choose a value...",
-"ui.levels.first":"0 / first",
-"ui.levels.move-down":"Move down",
-"ui.levels.move-up":"Move up",
-"ui.levels.second":"1 / second",
-"ui.preflight.condition":"A metadata-defined condition may indicate an invalid input: {condition}.",
-"ui.preflight.levels.notListed":"{count} rows of the column {column} have a value that is not among the chosen levels; they will be left out.",
-"ui.preflight.scale.mismatch":"Column {column} has an inferred scale that is not accepted for {role}.",
-"ui.preflight.scale.mismatch.remedy":"Choose a column with an accepted scale, or confirm and set an explicit scale override.",
-"ui.preflight.scale.unknown.remedy":"Check the column's meaning manually; if known, provide a scale override.",
-"ui.preflight.unknown":"This condition cannot be checked with the available input data.",
 "ui.select.placeholder":"Choose...",
 "ui.widget.unsupported":"Unsupported widget: {widget}"
 }}

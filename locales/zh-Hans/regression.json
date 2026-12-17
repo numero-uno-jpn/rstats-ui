@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"预测变量增大时的水平渐近线。",
 "SSasymp:sig-01:Asym:label":"渐近线",
 "SSasymp:sig-01:R0:help":"输入为零时的模型响应。",
@@ -310,6 +310,7 @@
 "cvGlmnet:sig-01:options.lambda:label":"惩罚值",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"自动路径中最终惩罚与初始惩罚之比。",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"lambda 最小比值",
+"cvGlmnet:sig-01:options.levels:label":"类别顺序",
 "cvGlmnet:sig-01:options.lowerLimits:help":"施加于系数值的下界（每个都不大于 0：R 的错误信息为 \"Lower limits should be non-positive\"）。",
 "cvGlmnet:sig-01:options.lowerLimits:label":"下限",
 "cvGlmnet:sig-01:options.maxit:help":"每个惩罚值下，坐标下降对数据的最大遍历次数（默认 100000；R 的 glmnet 是在整个路径上计数）。",
@@ -407,6 +408,7 @@
 "geeglm:sig-01:options.family:label":"响应变量分布",
 "geeglm:sig-01:options.id:help":"聚类标识列或取值。",
 "geeglm:sig-01:options.id:label":"聚类标识",
+"geeglm:sig-01:options.levels:label":"水平顺序",
 "geeglm:sig-01:options.link:help":"响应均值的连接函数。",
 "geeglm:sig-01:options.link:label":"连接函数",
 "geeglm:sig-01:options.maxit:help":"最大拟合迭代次数。",
@@ -468,6 +470,8 @@
 "glmNb:sig-02:options.initTheta:label":"初始 theta",
 "glmNb:sig-02:options.intercept:help":"是否包含截距（在 `x` 的列之前加一列 1）。默认值 `true`。",
 "glmNb:sig-02:options.intercept:label":"截距",
+"glmNb:sig-02:options.levels:help":"每个因子的水平，同 `modelMatrix`。",
+"glmNb:sig-02:options.levels:label":"因子水平",
 "glmNb:sig-02:options.link:help":"连接函数（覆盖分布族对象中的设置）：可以是如 `\"logit\"` 这样的名称，或 `{ power: lambda }`（仅限 quasi 和 negative.binomial 分布族）。与 R 中一样，除 `quasi` 只能使用其自身的列表外，任何命名连接函数都可以与任何分布族搭配使用。",
 "glmNb:sig-02:options.link:label":"连接函数",
 "glmNb:sig-02:options.maxit:help":"系数与 theta 交替更新的最大次数，以及每次拟合的最大迭代次数。默认值 `100`。",

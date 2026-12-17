@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"Eine von `glmer` zurückgegebene Anpassung.",
 "bootMerGlmer:sig-01:fit:label":"Angepasstes glmer-Modell",
 "bootMerGlmer:sig-01:options.nsim:help":"Die Anzahl der Bootstrap-Wiederholungen (R-`nsim`, dessen B). Standard 1, wie in R.",
@@ -139,6 +139,8 @@
 "coxme:sig-01:options.control.iterMax:label":"Maximale Iterationen",
 "coxme:sig-01:options.control:help":"Steuerung der inneren Newton-Raphson-Iterationen.",
 "coxme:sig-01:options.control:label":"Iterationssteuerung",
+"coxme:sig-01:options.levels:help":"Die Werte der Spalten in der Reihenfolge, wie `factor(x, levels = ...)` in R (Werte werden über ihren Text zugeordnet, sodass `1` und `\"1\"` ein Wert sind; die leere Zeichenkette gilt als fehlend): die Ereignisspalte von `Surv()` erhält `[<censored value>, <event value>]` (genau zwei, wie `Surv(time, status == <event value>)` in R; ein nicht aufgeführter Wert gilt als fehlend, seine Zeile wird wie in R entfernt), ein Faktor des festen Teils die Reihenfolge seiner Stufen (die erste ist die Referenz).",
+"coxme:sig-01:options.levels:label":"Reihenfolge der Faktorstufen",
 "coxme:sig-01:options.naAction:help":"Die Zeilen mit einem fehlenden Wert (NaN bzw. null in einem Datenrahmen) in einer Variable des Modells: `\"omit\"` (Standard) schließt sie aus, `\"exclude\"` schließt sie aus und füllt die zeilenweisen Ausgaben der Extraktoren (Residuen, angepasste Werte, Einflussmaße, Vorhersagen ohne neue Daten) an diesen Zeilen mit NaN auf, `\"fail\"` wirft \"missing values in object\". R-Entsprechungen: `na.action = na.omit`, `na.exclude`, `na.fail`.",
 "coxme:sig-01:options.naAction:label":"Fehlende Werte",
 "coxme:sig-01:options.naAction=\"exclude\":help":"Zeilen entfernen und zeilenweise Ausgaben mit NaN auffüllen",

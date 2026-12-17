@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"Asymptote horizontale lorsque le prédicteur augmente.",
 "SSasymp:sig-01:Asym:label":"Asymptote",
 "SSasymp:sig-01:R0:help":"Réponse du modèle pour une entrée égale à zéro.",
@@ -310,6 +310,7 @@
 "cvGlmnet:sig-01:options.lambda:label":"Valeurs de pénalité",
 "cvGlmnet:sig-01:options.lambdaMinRatio:help":"Rapport entre la pénalité finale et la pénalité initiale dans le chemin automatique.",
 "cvGlmnet:sig-01:options.lambdaMinRatio:label":"Rapport minimal des lambdas",
+"cvGlmnet:sig-01:options.levels:label":"Ordre des classes",
 "cvGlmnet:sig-01:options.lowerLimits:help":"Bornes inférieures imposées aux valeurs des coefficients (chacune au plus égale à 0 : erreur de R « Lower limits should be non-positive »).",
 "cvGlmnet:sig-01:options.lowerLimits:label":"Bornes inférieures",
 "cvGlmnet:sig-01:options.maxit:help":"Nombre maximal de passes de descente par coordonnées sur les données pour chaque valeur de pénalité (par défaut 100000 ; glmnet dans R les compte sur l'ensemble du chemin).",
@@ -407,6 +408,7 @@
 "geeglm:sig-01:options.family:label":"Loi de la réponse",
 "geeglm:sig-01:options.id:help":"Colonne ou valeurs identifiant les clusters.",
 "geeglm:sig-01:options.id:label":"Identifiant de cluster",
+"geeglm:sig-01:options.levels:label":"Ordre des modalités",
 "geeglm:sig-01:options.link:help":"Fonction de lien pour la moyenne de la réponse.",
 "geeglm:sig-01:options.link:label":"Fonction de lien",
 "geeglm:sig-01:options.maxit:help":"Nombre maximal d'itérations d'ajustement.",
@@ -468,6 +470,8 @@
 "glmNb:sig-02:options.initTheta:label":"Theta initial",
 "glmNb:sig-02:options.intercept:help":"Inclure une ordonnée à l'origine (une colonne de uns avant les colonnes de `x`). Par défaut `true`.",
 "glmNb:sig-02:options.intercept:label":"Ordonnée à l'origine",
+"glmNb:sig-02:options.levels:help":"Modalités par facteur, comme dans `modelMatrix`.",
+"glmNb:sig-02:options.levels:label":"Niveaux du facteur",
 "glmNb:sig-02:options.link:help":"Le lien (remplace celui de l'objet famille) : un nom tel que `\"logit\"` ou `{ power: lambda }` (familles quasi et negative.binomial uniquement). Comme dans R, tout lien nommé peut être utilisé avec n'importe quelle famille, sauf `quasi`, qui n'accepte que sa propre liste.",
 "glmNb:sig-02:options.link:label":"Lien",
 "glmNb:sig-02:options.maxit:help":"Nombre maximal d'alternances entre les coefficients et theta, et d'itérations de chaque ajustement. Par défaut `100`.",

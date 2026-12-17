@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"special","messages":{
 "besselI:sig-01:nu:help":"- 阶数，可为任意实数。当 `nu < 0` 时，`I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)`（A&S 9.6.2，与 R 一致）。",
 "besselI:sig-01:nu:label":"阶数 nu",
 "besselI:sig-01:options.exponScaled:help":"若为 `true`，则返回 `exp(-x) I(x, nu)`（对 `besselI`）或 `exp(x) K(x, nu)`（对 `besselK`）。默认 `false`。",

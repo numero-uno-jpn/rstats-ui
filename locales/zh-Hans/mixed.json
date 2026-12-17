@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.45.0","ref":"100fc15e3","commit":"100fc15e351f935fae96d81ffdeb3596dab9da3d","tag":"v1.45.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"mixed","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.46.0","ref":"v1.46.0","commit":"6c927d8bc716b1feda16566366c8e9cc40e3ceb2","tag":"v1.46.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"mixed","messages":{
 "bootMerGlmer:sig-01:fit:help":"由 `glmer` 返回的拟合结果。",
 "bootMerGlmer:sig-01:fit:label":"拟合的 glmer 模型",
 "bootMerGlmer:sig-01:options.nsim:help":"自助法重复次数（R 中的 `nsim`，即 B）。默认值为 1，与 R 一致。",
@@ -139,6 +139,7 @@
 "coxme:sig-01:options.control.iterMax:label":"最大迭代次数",
 "coxme:sig-01:options.control:help":"内部 Newton-Raphson 迭代的控制。",
 "coxme:sig-01:options.control:label":"迭代控制",
+"coxme:sig-01:options.levels:label":"因子水平顺序",
 "coxme:sig-01:options.naAction:help":"模型变量中存在缺失值（NaN，或数据框中的 null）的行：`\"omit\"`（默认）将其剔除，`\"exclude\"` 将其剔除，并在提取器的逐行输出（残差、拟合值、影响度量、不含新数据的预测）对应这些行处以 NaN 填充，`\"fail\"` 则抛出 \"missing values in object\"（对象中存在缺失值）。对应 R 的 `na.action = na.omit`、`na.exclude`、`na.fail`。",
 "coxme:sig-01:options.naAction:label":"缺失值",
 "coxme:sig-01:options.naAction=\"exclude\":help":"删除行，并用 NaN 填充每行的输出",
