@@ -139,6 +139,7 @@
 "coxme:sig-01:options.control.iterMax:label":"Nombre maximal d'itérations",
 "coxme:sig-01:options.control:help":"Contrôle des itérations internes de Newton-Raphson.",
 "coxme:sig-01:options.control:label":"Contrôle des itérations",
+"coxme:sig-01:options.levels:help":"Les valeurs des colonnes dans l'ordre, comme `factor(x, levels = ...)` de R (valeurs appariées selon leur texte, donc `1` et `\"1\"` correspondent à une seule valeur ; la chaîne vide désigne une donnée manquante) : la colonne d'événement de `Surv()` prend `[<censored value>, <event\nvalue>]` (exactement deux, `Surv(time, status == <event value>)` de R ; une valeur non listée est manquante et sa ligne est supprimée, comme dans R), pour un facteur de la partie fixe, l'ordre de ses modalités (la première étant la référence).",
 "coxme:sig-01:options.levels:label":"Ordre des modalités des facteurs",
 "coxme:sig-01:options.naAction:help":"Les lignes comportant une valeur manquante (NaN, ou null dans un data frame) dans une variable du modèle : `\"omit\"` (par défaut) les exclut, `\"exclude\"` les exclut et complète par NaN, à ces lignes, les sorties par observation des extracteurs (résidus, valeurs ajustées, mesures d'influence, prédictions sans nouvelles données), `\"fail\"` lève l'erreur \"missing values in object\". Équivalents R : `na.action = na.omit`, `na.exclude`, `na.fail`.",
 "coxme:sig-01:options.naAction:label":"Valeurs manquantes",

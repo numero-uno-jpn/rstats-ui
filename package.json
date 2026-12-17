@@ -1,6 +1,6 @@
 {
   "name": "@numero-uno-jpn/rstats-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Experimental, framework-neutral helpers that generate settings forms for the statistical functions of rStats.js from machine-readable metadata.",
   "type": "module",
   "license": "MIT",

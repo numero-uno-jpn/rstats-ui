@@ -20,6 +20,9 @@
  *   remain. A rejected text is sent once more with the problem; what still fails is not written (the runtime shows the
  *   English) and is listed in the report.
  * - --limit n sends only the first n texts of each language (a pilot).
+ * - --mask-code sends the {@link ...} tags, inline code and {placeholders} as numbered markers (⟦1⟧, ⟦2⟧, ...) and puts
+ *   them back in the answer, for the texts whose code the model keeps changing (`"1"` written as “1”, code that wraps
+ *   lines); the checks run on the text with the code put back.
  * - --apply-only rebuilds the locale files from the memories without calling the model (after editing a memory by hand).
  * - --prune removes memory entries whose English is no longer in the locale files.
  * - The English of the locale files is presented (scripts/lib/locales.mjs presentMarkup: {@link X} as `X`), the memory
@@ -44,6 +47,19 @@ const targets = flag("locales") ? flag("locales").split(",") : TARGETS;
 for (const tag of targets) if (!TARGETS.includes(tag)) throw new Error(`unknown locale ${tag}; one of ${TARGETS.join(", ")}`);
 const budget = Number(flag("budget", "6"));
 const batchSize = Number(flag("batch", "60"));
+const maskCode = has("mask-code");
+/** The text with its tokens (TOKEN: links, inline code, placeholders) as markers ⟦1⟧, ⟦2⟧, ..., and the tokens */
+function masked(text) {
+  const tokens = [];
+  const out = text.replace(TOKEN, (token) => { tokens.push(token); return "⟦" + tokens.length + "⟧"; });
+  return { text: out, tokens };
+}
+/** The answer with the markers replaced by their tokens; unchanged (so that the checks reject it) when a marker is lost or repeated */
+function unmasked(answer, tokens) {
+  if (typeof answer !== "string") return answer;
+  for (let i = 1; i <= tokens.length; i++) if (answer.split("⟦" + i + "⟧").length !== 2) return answer;
+  return answer.replace(/⟦(\d+)⟧/g, (marker, n) => tokens[Number(n) - 1] ?? marker);
+}
 const workers = Number(flag("workers", "8"));
 const WORK = resolve(flag("work", join(tmpdir(), "rstats-ui-translate")));
 mkdirSync(WORK, { recursive: true });
@@ -238,7 +254,7 @@ Rules:
 - Keep a "- " at the very start of the English (it starts a list item) at the start of the translation.
 - Clean room: use only the English text given; do not use or recall the source code of R or of any R package.
 ${tag === "ja" ? "\n" + JAPANESE_STYLE + "\n" : ""}${tag === "zh-Hans" ? "\n" + CHINESE_STYLE + "\n" : ""}
-Input: {"items": {"<key>": {"kind": "...", "en": "..."}, ...}} (a retried item also has "previous" and "problem": fix
+${maskCode ? "- Markers such as ⟦1⟧ stand for code; keep every marker exactly once, unchanged, where the code belongs in your sentence.\n" : ""}Input: {"items": {"<key>": {"kind": "...", "en": "..."}, ...}} (a retried item also has "previous" and "problem": fix
 that problem). Answer with strict JSON only: {"t": {"<key>": "<translation>", ...}} with exactly the same keys.
 
 === Terminology examples (English => ${NAMES[tag]}) ===
@@ -279,8 +295,9 @@ async function runQueue(queue) {
         for (const item of batch) rejected.get(tag).push({ ...item, why: "not sent: the budget is reached" });
         continue;
       }
+      const masks = batch.map((item) => (maskCode ? masked(item.en) : { text: item.en, tokens: [] }));
       const items = Object.fromEntries(batch.map((item, i) => [String(i + 1), {
-        kind: item.kind, en: item.en, ...(retry ? { previous: item.previous ?? "", problem: item.why } : {}),
+        kind: item.kind, en: masks[i].text, ...(retry ? { previous: item.previous ?? "", problem: item.why } : {}),
       }]));
       try {
         const answer = await chatJson({
@@ -290,7 +307,7 @@ async function runQueue(queue) {
         spent += answer.cost ?? 0;
         calls++;
         batch.forEach((item, i) => {
-          const translated = answer.json?.t?.[String(i + 1)];
+          const translated = unmasked(answer.json?.t?.[String(i + 1)], masks[i].tokens);
           const why = problem(tag, item, translated);
           if (why) rejected.get(tag).push({ ...item, previous: typeof translated === "string" ? translated : "", why });
           else results.get(tag).set(item.en, translated.trim());

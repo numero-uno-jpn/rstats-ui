@@ -29,9 +29,9 @@
   "zh-Hans": {
    "name": "简体中文",
    "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
-   "messages": 12638,
-   "machineTranslated": 12638,
-   "missing": 28
+   "messages": 12666,
+   "machineTranslated": 12666,
+   "missing": 0
   },
   "ko": {
    "name": "한국어",
@@ -57,9 +57,9 @@
   "fr": {
    "name": "Français",
    "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs), samples reviewed",
-   "messages": 12633,
-   "machineTranslated": 12633,
-   "missing": 33
+   "messages": 12666,
+   "machineTranslated": 12666,
+   "missing": 0
   },
   "pt-BR": {
    "name": "Português (Brasil)",

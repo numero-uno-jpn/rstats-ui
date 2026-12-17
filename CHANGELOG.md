@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
 breaking changes.
 
+## 0.2.1 - 2026-12-17
+
+### Fixed
+
+- The 28 messages in zh-Hans and 33 in fr (help texts of `levels`) that 0.2.0 showed in English are translated: the
+  machine translation kept changing their inline code (`"1"`), so `scripts/translate-locales.mjs` has `--mask-code`,
+  which sends the code as numbered markers and puts it back before the usual checks.
+
 ## 0.2.0 - 2026-12-17
 
 ### Added

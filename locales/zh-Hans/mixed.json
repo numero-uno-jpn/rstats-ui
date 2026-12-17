@@ -139,6 +139,7 @@
 "coxme:sig-01:options.control.iterMax:label":"最大迭代次数",
 "coxme:sig-01:options.control:help":"内部 Newton-Raphson 迭代的控制。",
 "coxme:sig-01:options.control:label":"迭代控制",
+"coxme:sig-01:options.levels:help":"列取值的顺序为 `factor(x, levels = ...)`（按文本匹配取值，因此 `1` 与 `\"1\"` 视为同一取值；空字符串表示缺失）：`Surv()` 的事件列取 `[<censored value>, <event\nvalue>]`（恰好两个，即 R 的 `Surv(time, status == <event value>)`；未列出的取值视为缺失，该行被删除，与 R 一致）；固定部分中的因子按其水平顺序排列（第一个为参照水平）。",
 "coxme:sig-01:options.levels:label":"因子水平顺序",
 "coxme:sig-01:options.naAction:help":"模型变量中存在缺失值（NaN，或数据框中的 null）的行：`\"omit\"`（默认）将其剔除，`\"exclude\"` 将其剔除，并在提取器的逐行输出（残差、拟合值、影响度量、不含新数据的预测）对应这些行处以 NaN 填充，`\"fail\"` 则抛出 \"missing values in object\"（对象中存在缺失值）。对应 R 的 `na.action = na.omit`、`na.exclude`、`na.fail`。",
 "coxme:sig-01:options.naAction:label":"缺失值",
