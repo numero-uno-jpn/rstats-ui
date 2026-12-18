@@ -20,3 +20,14 @@
 - `tamhaneT2Test` の既知失敗は維持しました。typecheck / vitest はこの環境から実行できないため、Claude の再検査が必要です。
 
 クリーンルーム確認: R / R パッケージ / GPL ソースは参照していません。rstats-ui の既存 metadata・fixture・試験と依頼文だけを確認しました。
+
+## check-5 対応
+
+- `test/roundtrip.test.ts` の `ranks` ソートで `undefined` を除外相当（正の無限大として末尾）に扱い、TS18048 を解消しました。
+- `coxZph` の `$call: coxph` はデータ3引数だけにし、誤った `tolerChol: 2` を含む control / nocenter / confLevel を除去しました。`coxZph` 自体の既定値指定は維持しています。
+- `confintRmaMv` は `{ sigma2: 1 }`、`profileRmaMv` は `{ sigma2: 1, steps: 20 }` に変更しました。`random: ["~ 1 | study"]` の fit が持つのは sigma2 成分です。
+- `holtWinters` は `frequency: 1`, `gamma: false`, `seasonal: "additive"`, `startPeriods: 2` とし、季節成分を切った非季節系列に変更しました。既定値の3項目を明示しています。
+- 1.46.0 metadata の追加誤りは、`rmaMh`・`rmaPeto` の `add` (1/2 を 1 と誤読) と `coxph`・`survfitCoxph` の `control.tolerChol` (2^-39 を 2 と誤読) です。結果不一致／fit 失敗を既知扱いにし、`KNOWN_FAILURES` に登録しました。いずれも rStats.js 1.47.0 の抽出で修正済みで、0.3.0 の metadata 再生成時に Claude が外すようコメントしました。`escalc` はこの fixture の SMD 呼び出しでは `add` が条件により適用されないため、既知失敗には加えていません。
+- `lmerAnova`・`glmerAnova` の同一 data object 制約に関する除外は check-4 の報告どおりです。typecheck / vitest はこの環境では実行できず、Claude による再検査が必要です。
+
+クリーンルーム確認: R / R パッケージ / GPL ソースは参照していません。
