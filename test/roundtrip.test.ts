@@ -1,6 +1,6 @@
-// The round trip over every function with a recorded base call (test/fixtures/calls.json, written by rStats.js's
-// scripts/rstats-cs/export-base-calls.mjs through scripts/build-metadata.mjs --calls): the call's arguments become form
-// values (argumentsToFormValues), the form values become arguments again (buildFunctionArguments), and
+// The round trip over the recorded base calls (test/fixtures/calls.json) and the manual calls for functions the
+// exporter skipped (test/fixtures/calls-extra.json): the call's arguments become form values
+// (argumentsToFormValues), the form values become arguments again (buildFunctionArguments), and
 // - the rebuilt arguments equal the original ones without the values equal to a documented default;
 // - calling the function with them gives the same result as the direct call (for a random function: both succeed).
 // Calls that do not make the round trip are sorted by reason; a reason outside KNOWN_REASONS fails the test.
