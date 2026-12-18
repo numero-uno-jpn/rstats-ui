@@ -234,7 +234,7 @@ describe("manual round-trip fixture integrity", () => {
   });
 });
 
-describe("round trip of the recorded base calls", () => {
+describe("round trip of the recorded and manual calls", () => {
   const outcomes: { name: string; outcome: Outcome }[] = [];
   for (const entry of allCalls) {
     const fn = manifest.functions.find((item) => item.name === entry.name &&
