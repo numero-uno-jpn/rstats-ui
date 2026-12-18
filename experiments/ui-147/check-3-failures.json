@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test/roundtrip.test.ts > manual round-trip fixture integrity matches the base fixture version, skipped functions, and declared counts",
+  "message": "AssertionError: expected 'manual T3 calls for rStats.js 1.46.0' to be 'rStats.js scripts/rstats-cs/export-ba…' // Object.is equality"
+ },
+ {
+  "test": "test/roundtrip.test.ts > round trip of the recorded and manual calls covers the functions of the fixture",
+  "message": "AssertionError: expected [ 'metabin/sig-01', …(14) ] to deeply equal []"
+ }
+]
