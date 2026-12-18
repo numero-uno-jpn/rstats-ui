@@ -33,6 +33,8 @@ interface CallsFixture {
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/calls.json", import.meta.url), "utf8")) as CallsFixture;
 const extraFixture = JSON.parse(readFileSync(new URL("./fixtures/calls-extra.json", import.meta.url), "utf8")) as CallsFixture;
 const allCalls = [...fixture.functions, ...extraFixture.functions];
+const extraNames = new Set(extraFixture.functions.map((item) => item.name));
+const remainingSkipped = fixture.skipped.filter((item) => !extraNames.has(item.name));
 const manifest = allMetadata();
 
 function decode(value: unknown): unknown {
@@ -243,7 +245,8 @@ describe("round trip of the recorded base calls", () => {
     console.log(JSON.stringify({
       rstats: fixture.rstats.version,
       fixtureFunctions: allCalls.length,
-      fixtureSkipped: fixture.skipped.length,
+      manualFixtureFunctions: extraFixture.functions.length,
+      fixtureSkipped: remainingSkipped.length,
       calls: outcomes.length,
       coveredCalls: outcomes.length - failed.length,
       resultComparedCalls: outcomes.filter((item) => item.outcome.kind === "covered" && item.outcome.resultCompared).length,
