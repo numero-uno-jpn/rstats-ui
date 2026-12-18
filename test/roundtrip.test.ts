@@ -229,6 +229,9 @@ describe("manual round-trip fixture integrity", () => {
     expect(new Set(extraNamesList).size).toBe(extraNamesList.length);
     expect(extraNamesList.filter((name) => baseNames.has(name))).toEqual([]);
     expect(extraNamesList.filter((name) => !skippedNames.has(name))).toEqual([]);
+    const metadataByName = new Map(manifest.functions.map((item) => [item.name, item]));
+    expect(extraFixture.functions.every((item) =>
+      JSON.stringify(item.subpaths) === JSON.stringify(metadataByName.get(item.name)?.subpaths))).toBe(true);
     expect(extraFixture.functions.every((item) => item.calls.length > 0 &&
       item.calls.every((call) => call.source === "manual" && typeof call.deterministic === "boolean"))).toBe(true);
     const areaByName = new Map(metadataIndex.functions.map((item) => [item.name, item.file.replace(/\.json$/, "")]));
