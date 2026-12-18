@@ -1,6 +1,6 @@
 import { localeJa, resolveText, type Block, type FormatLocale, type Text } from "@numero-uno-jpn/rstats/format";
 import { localeDe, localeEs, localeFr, localeKo, localePt, localeZh } from "@numero-uno-jpn/rstats/locales";
-import { formatUiInputError, splitUiInlineCode, type UiInputError, type UiTranslator } from "@numero-uno-jpn/rstats-ui";
+import { formatUiInputError, splitUiInlineCode, type UiInputError, type UiTranslator } from "../../src/index.js";
 import { sampleText } from "./sample-texts.js";
 
 /**
