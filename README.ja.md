@@ -53,6 +53,21 @@ else console.log(result.errors.map((error) => formatUiInputError(error))); // �
 
 当てはめ結果・データフレーム・行列・record の欄には、アプリのアダプター (アプリが持つ object を選ぶ部品) が要ります。書き方、アダプターが要る欄の一覧、条件、値の範囲、言語の切り替えは [案内](docs/guide.ja.md) にあります。
 
+## 結果の警告を利用者の言語で (rStats.js 1.47.0 から)
+
+`toBlocks(result, { locale })` または `format(result, { locale })` に rStats.js の locale を渡すと、警告一覧がその言語に訳されます。個々の文は `translateWarning(message, locale)` で訳せます。カタログにない文は英語のまま返ります。`result.warnings` に入っている原文は変更されません。
+
+| UI の言語 | rStats.js の locale |
+|---|---|
+| en | なし (`undefined`) |
+| ja | `/format` の `localeJa` |
+| zh-Hans | `/locales` の `localeZh` |
+| ko | `/locales` の `localeKo` |
+| es | `/locales` の `localeEs` |
+| de | `/locales` の `localeDe` |
+| fr | `/locales` の `localeFr` |
+| pt-BR | `/locales` の `localePt` |
+
 ## サンプルアプリ
 
 `examples/ui-generated-app/` は mean・tTest・lmer・glmer・emmeans・nls・princomp・varimax のフォームを、データフレーム・行列・record・当てはめ結果のアダプターと言語の選択 (8 言語) つきで作ります。画面は既定で英語です。画面自体の文 (見出し・ボタン・メッセージ) は英語と日本語があり、他の 6 言語では英語で出ます (フォームは訳されます)。rStats.js は jsDelivr から読みます。
