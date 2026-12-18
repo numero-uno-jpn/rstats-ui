@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 27,
-    "calls": 27
+    "functions": 44,
+    "calls": 44
   },
   "functions": [
     {
@@ -1398,6 +1398,676 @@
           ],
           "source": "manual",
           "deterministic": false
+        }
+      ]
+    },
+    {
+      "name": "heterogeneityIntervals",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            5,
+            5,
+            0.95
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "genqInterval",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.1,
+              0.2,
+              0.3
+            ],
+            [
+              0.04,
+              0.05,
+              0.06
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            0.95
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "pWeightedChisq",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            1,
+            [
+              1,
+              0.5,
+              0.2
+            ]
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metabin",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              100,
+              110,
+              90,
+              120,
+              95
+            ],
+            [
+              15,
+              10,
+              9,
+              12,
+              11
+            ],
+            [
+              100,
+              105,
+              95,
+              115,
+              100
+            ],
+            {
+              "sm": "RR",
+              "method": "MH",
+              "incr": 0.5,
+              "allstudies": false,
+              "MHexact": false,
+              "QCochrane": true,
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacont",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              30,
+              40,
+              35,
+              28,
+              32
+            ],
+            [
+              10,
+              12,
+              11,
+              9,
+              13
+            ],
+            [
+              3,
+              4,
+              3.5,
+              2.8,
+              4.1
+            ],
+            [
+              28,
+              39,
+              32,
+              30,
+              34
+            ],
+            [
+              8,
+              10,
+              9,
+              8.5,
+              11
+            ],
+            [
+              3,
+              3.5,
+              3,
+              2.9,
+              3.8
+            ],
+            {
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacor",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.2,
+              0.35,
+              0.1,
+              0.4,
+              0.25
+            ],
+            [
+              30,
+              40,
+              35,
+              45,
+              38
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metainc",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              1000,
+              1100,
+              900,
+              1200,
+              950
+            ],
+            [
+              15,
+              10,
+              9,
+              12,
+              11
+            ],
+            [
+              1000,
+              1050,
+              950,
+              1150,
+              1000
+            ],
+            {
+              "incr": 0.5,
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metamean",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              30,
+              40,
+              35,
+              28,
+              32
+            ],
+            [
+              10,
+              12,
+              11,
+              9,
+              13
+            ],
+            [
+              3,
+              4,
+              3.5,
+              2.8,
+              4.1
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metaprop",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              100,
+              110,
+              90,
+              120,
+              95
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metarate",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              1000,
+              1100,
+              900,
+              1200,
+              950
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metagen",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.12,
+              0.18,
+              0.25,
+              0.31,
+              0.22,
+              0.16,
+              0.28,
+              0.35,
+              0.19,
+              0.27
+            ],
+            [
+              0.1,
+              0.11,
+              0.12,
+              0.1,
+              0.09,
+              0.13,
+              0.11,
+              0.12,
+              0.1,
+              0.11
+            ],
+            {
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metabias",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacum",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metainf",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "trimfill",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "pageTest",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                5,
+                6,
+                7
+              ],
+              [
+                3,
+                4,
+                5
+              ],
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            {
+              "alternative": "two.sided",
+              "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "erfc",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            0.5
+          ],
+          "source": "manual",
+          "deterministic": true
         }
       ]
     }
