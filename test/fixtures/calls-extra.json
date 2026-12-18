@@ -18,7 +18,8 @@
     {
       "name": "heterogeneityIntervals",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -35,7 +36,8 @@
     {
       "name": "genqInterval",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -65,7 +67,8 @@
     {
       "name": "pWeightedChisq",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -85,7 +88,8 @@
     {
       "name": "metabin",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -141,7 +145,8 @@
     {
       "name": "metacont",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -205,7 +210,8 @@
     {
       "name": "metacor",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -234,7 +240,8 @@
     {
       "name": "metainc",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -285,7 +292,8 @@
     {
       "name": "metamean",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -321,7 +329,8 @@
     {
       "name": "metaprop",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -350,7 +359,8 @@
     {
       "name": "metarate",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -379,7 +389,8 @@
     {
       "name": "metagen",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -425,7 +436,8 @@
     {
       "name": "metabias",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -477,7 +489,8 @@
     {
       "name": "metacum",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -529,7 +542,8 @@
     {
       "name": "metainf",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -581,7 +595,8 @@
     {
       "name": "trimfill",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -633,7 +648,8 @@
     {
       "name": "pageTest",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -673,7 +689,8 @@
     {
       "name": "predictRma",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -718,7 +735,8 @@
     {
       "name": "regtest",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -775,7 +793,8 @@
     {
       "name": "coxZph",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -870,7 +889,8 @@
     {
       "name": "anova",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -938,7 +958,8 @@
     {
       "name": "timeROCAucDiff",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -1059,7 +1080,8 @@
     {
       "name": "confintRmaMv",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -1160,7 +1182,8 @@
     {
       "name": "profileRmaMv",
       "subpaths": [
-        "."
+        ".",
+        "./tests"
       ],
       "calls": [
         {
@@ -1262,7 +1285,7 @@
     {
       "name": "adfTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1321,7 +1344,7 @@
     {
       "name": "ar",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1380,7 +1403,7 @@
     {
       "name": "autoArima",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1461,7 +1484,7 @@
     {
       "name": "croston",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1494,7 +1517,7 @@
     {
       "name": "decompose",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1554,7 +1577,7 @@
     {
       "name": "easterSunday",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1569,7 +1592,7 @@
     {
       "name": "forecastFromArima",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1640,7 +1663,7 @@
     {
       "name": "forecastStlm",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1707,7 +1730,7 @@
     {
       "name": "forecast",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1766,7 +1789,7 @@
     {
       "name": "fourier",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1785,7 +1808,7 @@
     {
       "name": "holtWinters",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1846,7 +1869,7 @@
     {
       "name": "hw",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1908,7 +1931,7 @@
     {
       "name": "jarqueBeraTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1964,7 +1987,7 @@
     {
       "name": "kpssPValue",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -1980,7 +2003,7 @@
     {
       "name": "kpssStatistic",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2038,7 +2061,7 @@
     {
       "name": "minRootModulus",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2056,7 +2079,7 @@
     {
       "name": "ocsbCritical",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2071,7 +2094,7 @@
     {
       "name": "ocsbTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2131,7 +2154,7 @@
     {
       "name": "pacf",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2190,7 +2213,7 @@
     {
       "name": "ppTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2249,7 +2272,7 @@
     {
       "name": "seasonaldummy",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2268,7 +2291,7 @@
     {
       "name": "stl",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2333,7 +2356,7 @@
     {
       "name": "stlf",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2393,7 +2416,7 @@
     {
       "name": "stlm",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2452,7 +2475,7 @@
     {
       "name": "terasvirtaTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2512,7 +2535,7 @@
     {
       "name": "thetaf",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2571,7 +2594,7 @@
     {
       "name": "whiteTest",
       "subpaths": [
-        "."
+        "./timeseries"
       ],
       "calls": [
         {
@@ -2630,7 +2653,7 @@
     {
       "name": "multinomAnova",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -2782,7 +2805,7 @@
     {
       "name": "multinomConfint",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -2868,7 +2891,7 @@
     {
       "name": "multinomPredict",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -2954,7 +2977,7 @@
     {
       "name": "multinomSummary",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3037,7 +3060,7 @@
     {
       "name": "multinomVcov",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3120,7 +3143,7 @@
     {
       "name": "glmnetCoef",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3204,7 +3227,7 @@
     {
       "name": "glmnetPredict",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3299,7 +3322,7 @@
     {
       "name": "cvGlmnet",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3442,7 +3465,7 @@
     {
       "name": "polrSummary",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3505,7 +3528,7 @@
     {
       "name": "polrVcov",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3568,7 +3591,7 @@
     {
       "name": "btm",
       "subpaths": [
-        "."
+        "./regression"
       ],
       "calls": [
         {
@@ -3632,7 +3655,8 @@
     {
       "name": "ewma",
       "subpaths": [
-        "."
+        ".",
+        "./descriptive"
       ],
       "calls": [
         {
@@ -3658,7 +3682,8 @@
     {
       "name": "medianChart",
       "subpaths": [
-        "."
+        ".",
+        "./descriptive"
       ],
       "calls": [
         {
@@ -3688,7 +3713,7 @@
     {
       "name": "lda",
       "subpaths": [
-        "."
+        "./multivariate"
       ],
       "calls": [
         {
@@ -3772,7 +3797,7 @@
     {
       "name": "manova",
       "subpaths": [
-        "."
+        "./multivariate"
       ],
       "calls": [
         {
@@ -3835,7 +3860,7 @@
     {
       "name": "naiveBayesPredict",
       "subpaths": [
-        "."
+        "./multivariate"
       ],
       "calls": [
         {
@@ -3904,7 +3929,7 @@
     {
       "name": "kmeans",
       "subpaths": [
-        "."
+        "./multivariate"
       ],
       "calls": [
         {
@@ -3946,7 +3971,7 @@
     {
       "name": "baujatPlotData",
       "subpaths": [
-        "."
+        "./plot"
       ],
       "calls": [
         {
@@ -3991,7 +4016,8 @@
     {
       "name": "erfc",
       "subpaths": [
-        "."
+        ".",
+        "./special"
       ],
       "calls": [
         {
@@ -4006,7 +4032,7 @@
     {
       "name": "lmerAnova",
       "subpaths": [
-        "."
+        "./mixed"
       ],
       "calls": [
         {
@@ -4074,7 +4100,7 @@
     {
       "name": "lmerContest",
       "subpaths": [
-        "."
+        "./mixed"
       ],
       "calls": [
         {
@@ -4152,7 +4178,7 @@
     {
       "name": "glmerAnova",
       "subpaths": [
-        "."
+        "./mixed"
       ],
       "calls": [
         {
@@ -4221,7 +4247,7 @@
     {
       "name": "confintLmer",
       "subpaths": [
-        "."
+        "./mixed"
       ],
       "calls": [
         {
@@ -4295,7 +4321,7 @@
     {
       "name": "confintGlmer",
       "subpaths": [
-        "."
+        "./mixed"
       ],
       "calls": [
         {
@@ -4370,7 +4396,7 @@
     {
       "name": "readTable",
       "subpaths": [
-        "."
+        "./io"
       ],
       "calls": [
         {
@@ -4398,7 +4424,7 @@
     {
       "name": "emmConfint",
       "subpaths": [
-        "."
+        "./emmeans"
       ],
       "calls": [
         {
@@ -4502,7 +4528,7 @@
     {
       "name": "emmSummary",
       "subpaths": [
-        "."
+        "./emmeans"
       ],
       "calls": [
         {
@@ -4606,7 +4632,7 @@
     {
       "name": "emmTest",
       "subpaths": [
-        "."
+        "./emmeans"
       ],
       "calls": [
         {
@@ -4710,7 +4736,7 @@
     {
       "name": "regrid",
       "subpaths": [
-        "."
+        "./emmeans"
       ],
       "calls": [
         {
@@ -4812,7 +4838,7 @@
     {
       "name": "print",
       "subpaths": [
-        "."
+        "./format"
       ],
       "calls": [
         {
@@ -4837,7 +4863,7 @@
     {
       "name": "toBlocks",
       "subpaths": [
-        "."
+        "./format"
       ],
       "calls": [
         {
