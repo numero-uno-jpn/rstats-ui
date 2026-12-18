@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 44,
-    "calls": 44
+    "functions": 51,
+    "calls": 51
   },
   "functions": [
     {
@@ -2065,6 +2065,287 @@
         {
           "args": [
             0.5
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "ewma",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              11,
+              12,
+              9,
+              11,
+              10
+            ],
+            {
+              "lambda": 0.2,
+              "nsigmas": 3
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "medianChart",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              11,
+              14,
+              13,
+              15
+            ],
+            [
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "readTable",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            "x,y\n1,2\n3,4\n5,6",
+            {
+              "header": true,
+              "sep": ",",
+              "numerals": "allow.loss",
+              "checkNames": true,
+              "stripWhite": false,
+              "blankLinesSkip": true,
+              "allowEscapes": false,
+              "flush": false,
+              "stringsAsFactors": false,
+              "tryLogical": true,
+              "strict": false
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "print",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "estimate": 1.25,
+              "pValue": 0.03
+            },
+            {
+              "as": "text",
+              "digits": 4,
+              "full": false,
+              "explain": false,
+              "backtransf": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "toBlocks",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "estimate": 1.25,
+              "pValue": 0.03
+            },
+            {
+              "as": "text",
+              "digits": 4,
+              "full": false,
+              "explain": false,
+              "backtransf": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "lda",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1.5,
+                2.2
+              ],
+              [
+                2.2,
+                1.7
+              ],
+              [
+                0.8,
+                1.5
+              ],
+              [
+                1.7,
+                0.8
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                5.5,
+                6.2
+              ],
+              [
+                6.2,
+                5.7
+              ],
+              [
+                4.8,
+                5.5
+              ],
+              [
+                5.7,
+                4.8
+              ]
+            ],
+            [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            {
+              "method": "moment",
+              "tol": 0.0001,
+              "CV": false,
+              "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "manova",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            "cbind(y1, y2) ~ group",
+            {
+              "y1": [
+                1,
+                2,
+                1.5,
+                2.2,
+                0.8,
+                1.7,
+                5,
+                6,
+                5.5,
+                6.2,
+                4.8,
+                5.7
+              ],
+              "y2": [
+                2,
+                1,
+                2.2,
+                1.7,
+                1.5,
+                0.8,
+                6,
+                5,
+                6.2,
+                5.7,
+                5.5,
+                4.8
+              ],
+              "group": [
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "B",
+                "B",
+                "B",
+                "B",
+                "B",
+                "B"
+              ]
+            },
+            {
+              "tol": 1e-7,
+              "naAction": "omit"
+            }
           ],
           "source": "manual",
           "deterministic": true
