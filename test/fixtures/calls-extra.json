@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 80,
-    "calls": 80
+    "functions": 81,
+    "calls": 81
   },
   "functions": [
     {
@@ -4839,6 +4839,51 @@
           ],
           "source": "manual",
           "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "kmeans",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1.2,
+                0.9
+              ],
+              [
+                0.8,
+                1.1
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                8.2,
+                7.9
+              ],
+              [
+                7.8,
+                8.1
+              ]
+            ],
+            2,
+            {
+              "iterMax": 100,
+              "nstart": 1
+            }
+          ],
+          "source": "manual",
+          "deterministic": false
         }
       ]
     }
