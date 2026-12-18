@@ -11,7 +11,8 @@ All notable changes to this project are documented in this file.
   remain unchanged.
 - The README documents warning localization through `toBlocks`, `format` and `translateWarning`, including the
   supported UI-language to locale mapping and the English fallback for messages outside the catalog.
-- Manual round-trip calls for 27 time-series functions, including calls that construct fitted-model inputs with
+- Manual round-trip calls for 81 functions across the time-series, tests, regression, mixed-model, multivariate,
+  emmeans, descriptive, format, IO, plotting and special-function areas, including fitted-model inputs built with
   the fixture's `$call` encoding. The round-trip test includes the additional fixture alongside the recorded calls.
 
 ### Changed
@@ -28,7 +29,6 @@ All notable changes to this project are documented in this file.
 - Locale selection in the sample accepts case-insensitive BCP 47 language tags, including regional variants.
 
 ## 0.2.1 - 2026-12-17
-
 
 ### Fixed
 
