@@ -30,7 +30,7 @@
 - 除外: 実ファイルのバイト列が必要 — excelSheets, readDta, readPor, readSas, readSav, readXlsx, readXpt。リポジトリ内に利用可能な該当バイナリ fixture はない。readTable は文字列入力で追加済み。
 - 適用可能なモデル fit は `$call` で生成。合計 40 個の入れ子 `$call` を再帰的に照合し、producer 名の欠落なし。
 - 静的監査: 81 件すべてで関数名重複なし、必須引数あり、メタデータ上の引数形状と整合、すべての `defaultValue` を明示。入れ子 producer を含む監査エラー 0 件。元 fixture との関数重複も 0 件。
-- `roundtrip.test.ts` は base と追加 fixture の双方を検査し、ログの skipped 数は追加 fixture で覆った後の残数を表示する。 追加 fixture の rStats.js 版一致・件数集計・関数名の重複なし・base の skipped 由来・全 call の `source` / `deterministic` もテストで検証する。
+- `roundtrip.test.ts` は base と追加 fixture の双方を検査し、ログの skipped 数は追加 fixture で覆った後の残数を表示する。追加 fixture の rStats.js 版一致・件数集計・関数名の重複なし・base の skipped 由来・全 call の `source` / `deterministic` もテストで検証する。
 - 判断: `kmeans` は行列入力に変更し、乱数を使うため `deterministic: false`。`readTable` は JSON で表現できる文字列入力を採用。fit を引数に取る関数は可能な範囲で producer の `$call` を使った。
 - 変更: `test/fixtures/calls-extra.json`、`test/roundtrip.test.ts`。
 - クリーンルーム確認: rstats-ui の metadata / tests と rStats.js 1.46.x の公開 TSDoc を参照。確認中、forecastArima.ts の表示に実装本体の抜粋が含まれたため、その本体は使わず、TSDoc のみで fit producer を修正。R、R パッケージ、GPL ソースは参照・転記していない。
