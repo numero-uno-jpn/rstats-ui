@@ -7,6 +7,7 @@
 - `main.ts` から `toBlocks` に選択中の locale を渡すよう変更。NLS summary の独自ブロック生成にも同じ locale を渡す。1.46.0 にない `translateWarning` は import していない。
 - 警告一覧は title が文字列の `warnings` または `{ label: "warnings" }` のどちらでも検出して `result-warnings` class を付与し、サンプル CSS で区別。初回レビューで後者を見落としていたため修正。
 - 変更: `result-view.ts`, `main.ts`, `index.html`、`test/result-view.test.ts`。
+- `test/result-view.test.ts` で locale の地域タグ・大文字小文字・キャッシュと、文字列 / `{ label: "warnings" }` の警告一覧 class を確認するテストを追加。実ブラウザ試験の代替とは扱わない。
 - 品質見直し: list block の title は locale lookup 用の `{ label: "warnings" }` になり得るため、両形式を判定。NLS summary の `toBlocks` 呼び出しにも locale を追加。
 - 追加の品質見直し: BCP 47 の言語タグは大文字・小文字を区別しないため、言語コードを小文字化してから判定。`zh-Hans` / `zh-hans` のような表記差でも同じ locale を選ぶ。
 - 判断: `ja-` / `zh-` 等と同様に各言語コードの後ろにハイフンが続く地域タグを許容。英語の locale オブジェクトは作らず、既存どおり `undefined`。
@@ -29,7 +30,7 @@
 - 除外: 関数引数が必要 — metaSubgroup (refit), tsCV (forecastFun)。mleConfint / mleProfile は、唯一の生成元 mle が関数引数を要求するため fit を作れない。
 - 除外: 実ファイルのバイト列が必要 — excelSheets, readDta, readPor, readSas, readSav, readXlsx, readXpt。リポジトリ内に利用可能な該当バイナリ fixture はない。readTable は文字列入力で追加済み。
 - 適用可能なモデル fit は `$call` で生成。合計 45 個の入れ子 `$call` を再帰的に照合し、producer 名の欠落なし。
-- 静的監査: 81 件すべてで関数名重複なし、必須引数あり、メタデータ上の引数形状と整合、すべての `defaultValue` を明示。単一 fit / 複数 fit の両 overload を持つ `lmerAnova`・`glmerAnova` は複数 fit の呼び出しも追加し、`options.refit: true` を明示。`naiveBayesPredict` も `raw` / `class` の両 overload を呼び、`threshold: 0.001` と `eps: 0` を明示。`pageTest` は3つの入力 overload すべてを呼び、各既定値を明示。入れ子 producer を含む監査エラー 0 件。元 fixture との関数重複も 0 件。fixture の `subpaths` も全81関数で metadata の公開エントリと一致するよう修正し、テストで一致を検証する。
+- 静的監査: 81 件すべてで関数名重複なし、必須引数あり、メタデータ上の引数形状と整合、既定値を持つ47 overload の150項目すべてで、`defaultValue` と同値の引数を明示。単一 fit / 複数 fit の両 overload を持つ `lmerAnova`・`glmerAnova` は複数 fit の呼び出しも追加し、`options.refit: true` を明示。`naiveBayesPredict` も `raw` / `class` の両 overload を呼び、`threshold: 0.001` と `eps: 0` を明示。`pageTest` は3つの入力 overload すべてを呼び、各既定値を明示。入れ子 producer を含む監査エラー 0 件。元 fixture との関数重複も 0 件。fixture の `subpaths` も全81関数で metadata の公開エントリと一致するよう修正し、テストで一致を検証する。
 - `roundtrip.test.ts` は base と追加 fixture の双方を検査し、ログの skipped 数は追加 fixture で覆った後の残数を表示する。追加 fixture の rStats.js 版一致・件数集計・関数名の重複なし・base の skipped 由来・全 call の `source` / `deterministic` と、metadata の分野別関数数に従う fixture の順序、公開 `subpaths` の一致、手動 fixture の既定値明示、既定値を持つ47 overloadすべての被覆もテストで検証する。複数 overload に隠れる既定値付き overload は、明示的に overload を指定して往復を検証する。
 - 判断: `kmeans` は行列入力に変更し、乱数を使うため `deterministic: false`。`readTable` は JSON で表現できる文字列入力を採用。fit を引数に取る関数は可能な範囲で producer の `$call` を使った。
 - 変更: `test/fixtures/calls-extra.json`、`test/roundtrip.test.ts`。
