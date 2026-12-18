@@ -31,6 +31,8 @@ interface CallsFixture {
 }
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/calls.json", import.meta.url), "utf8")) as CallsFixture;
+const extraFixture = JSON.parse(readFileSync(new URL("./fixtures/calls-extra.json", import.meta.url), "utf8")) as CallsFixture;
+const allCalls = [...fixture.functions, ...extraFixture.functions];
 const manifest = allMetadata();
 
 function decode(value: unknown): unknown {
@@ -215,7 +217,7 @@ const KNOWN_FAILURES = new Map([["tamhaneT2Test", "no overload rebuilds the call
 
 describe("round trip of the recorded base calls", () => {
   const outcomes: { name: string; outcome: Outcome }[] = [];
-  for (const entry of fixture.functions) {
+  for (const entry of allCalls) {
     const fn = manifest.functions.find((item) => item.name === entry.name &&
       (item.subpaths ?? []).some((subpath) => entry.subpaths.includes(subpath)))
       ?? manifest.functions.find((item) => item.name === entry.name);
@@ -237,10 +239,10 @@ describe("round trip of the recorded base calls", () => {
     const failed = outcomes.filter((item) => item.outcome.kind === "failed") as { name: string; outcome: Extract<Outcome, { kind: "failed" }> }[];
     const byReason = new Map<string, string[]>();
     for (const item of failed) byReason.set(item.outcome.reason, [...(byReason.get(item.outcome.reason) ?? []), item.name + " [" + item.outcome.detail.slice(0, 160) + "]"]);
-    const notCovered = new Set(fixture.functions.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
+    const notCovered = new Set(allCalls.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
     console.log(JSON.stringify({
       rstats: fixture.rstats.version,
-      fixtureFunctions: fixture.functions.length,
+      fixtureFunctions: allCalls.length,
       fixtureSkipped: fixture.skipped.length,
       calls: outcomes.length,
       coveredCalls: outcomes.length - failed.length,
