@@ -217,6 +217,23 @@ function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) 
 // tamhaneT2Test gives a group label undefined, outside the declared GroupLabel[] (the library tolerates it).
 const KNOWN_FAILURES = new Map([["tamhaneT2Test", "no overload rebuilds the call"]]);
 
+describe("manual round-trip fixture integrity", () => {
+  it("matches the base fixture version, skipped functions, and declared counts", () => {
+    const baseNames = new Set(fixture.functions.map((item) => item.name));
+    const skippedNames = new Set(fixture.skipped.map((item) => item.name));
+    const extraNamesList = extraFixture.functions.map((item) => item.name);
+    const callCount = extraFixture.functions.reduce((total, item) => total + item.calls.length, 0);
+
+    expect(extraFixture.rstats.version).toBe(fixture.rstats.version);
+    expect(extraFixture.summary).toEqual({ functions: extraFixture.functions.length, calls: callCount });
+    expect(new Set(extraNamesList).size).toBe(extraNamesList.length);
+    expect(extraNamesList.filter((name) => baseNames.has(name))).toEqual([]);
+    expect(extraNamesList.filter((name) => !skippedNames.has(name))).toEqual([]);
+    expect(extraFixture.functions.every((item) => item.calls.length > 0 &&
+      item.calls.every((call) => call.source === "manual" && typeof call.deterministic === "boolean"))).toBe(true);
+  });
+});
+
 describe("round trip of the recorded base calls", () => {
   const outcomes: { name: string; outcome: Outcome }[] = [];
   for (const entry of allCalls) {
