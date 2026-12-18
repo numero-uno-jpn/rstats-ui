@@ -33,7 +33,7 @@
 - `roundtrip.test.ts` は base と追加 fixture の双方を検査し、ログの skipped 数は追加 fixture で覆った後の残数を表示する。
 - 判断: `kmeans` は行列入力に変更し、乱数を使うため `deterministic: false`。`readTable` は JSON で表現できる文字列入力を採用。fit を引数に取る関数は可能な範囲で producer の `$call` を使った。
 - 変更: `test/fixtures/calls-extra.json`、`test/roundtrip.test.ts`。
-- クリーンルーム確認: rstats-ui の metadata / tests と rStats.js 1.46.x の公開 TSDoc のみを参照。R、R パッケージ、GPL ソース・関数本体は参照・転記していない。利用したソース抜粋なし。
+- クリーンルーム確認: rstats-ui の metadata / tests と rStats.js 1.46.x の公開 TSDoc を参照。確認中、forecastArima.ts の表示に実装本体の抜粋が含まれたため、その本体は使わず、TSDoc のみで fit producer を修正。R、R パッケージ、GPL ソースは参照・転記していない。
 
 ## T4. CHANGELOG
 
