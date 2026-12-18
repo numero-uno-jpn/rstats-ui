@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 75,
-    "calls": 75
+    "functions": 79,
+    "calls": 79
   },
   "functions": [
     {
@@ -4496,6 +4496,281 @@
             {
               "tau2": 1,
               "steps": 20
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "polrSummary",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "polr",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    "low",
+                    "low",
+                    "mid",
+                    "low",
+                    "mid",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid"
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ]
+                },
+                {
+                  "method": "logistic",
+                  "levels": {
+                    "y": [
+                      "low",
+                      "mid",
+                      "high"
+                    ]
+                  },
+                  "maxit": 2000,
+                  "reltol": 1e-15,
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "polrVcov",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "polr",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    "low",
+                    "low",
+                    "mid",
+                    "low",
+                    "mid",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid"
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ]
+                },
+                {
+                  "method": "logistic",
+                  "levels": {
+                    "y": [
+                      "low",
+                      "mid",
+                      "high"
+                    ]
+                  },
+                  "maxit": 2000,
+                  "reltol": 1e-15,
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "confintLmer",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "lmer",
+              "args": [
+                "y ~ x + (1 | id)",
+                {
+                  "y": [
+                    1.1,
+                    1.4,
+                    1.8,
+                    2,
+                    2.3,
+                    2.7,
+                    3,
+                    3.2,
+                    3.6,
+                    3.9,
+                    4.1,
+                    4.5
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ],
+                  "id": [
+                    "s1",
+                    "s1",
+                    "s2",
+                    "s2",
+                    "s3",
+                    "s3",
+                    "s4",
+                    "s4",
+                    "s5",
+                    "s5",
+                    "s6",
+                    "s6"
+                  ]
+                },
+                {
+                  "REML": true,
+                  "naAction": "omit"
+                }
+              ]
+            },
+            {
+              "level": 0.95,
+              "method": "profile",
+              "nsim": 500,
+              "bootType": "perc"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "confintGlmer",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "glmer",
+              "args": [
+                "y ~ x + (1 | id)",
+                {
+                  "y": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ],
+                  "id": [
+                    "s1",
+                    "s1",
+                    "s2",
+                    "s2",
+                    "s3",
+                    "s3",
+                    "s4",
+                    "s4",
+                    "s5",
+                    "s5",
+                    "s6",
+                    "s6"
+                  ]
+                },
+                {
+                  "family": "gaussian",
+                  "link": "inverse",
+                  "naAction": "omit"
+                }
+              ]
+            },
+            {
+              "level": 0.95,
+              "method": "profile",
+              "nsim": 500,
+              "bootType": "perc"
             }
           ],
           "source": "manual",
