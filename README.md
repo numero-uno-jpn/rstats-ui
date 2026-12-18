@@ -77,6 +77,21 @@ Fitted models, data frames, matrices and records need an adapter from the applic
 the [guide](docs/guide.md) shows how, lists the controls that need one, and covers conditions, value ranges and
 language switching.
 
+## Result warnings in the user's language (rStats.js 1.47.0+)
+
+Pass an rStats.js format locale to `toBlocks(result, { locale })` or `format(result, { locale })` to translate the warning list. Individual warning messages can be translated with `translateWarning(message, locale)`; the original strings in `result.warnings` are not changed. Messages absent from the warning catalog are returned in English.
+
+| UI language | rStats.js locale |
+|---|---|
+| en | none (`undefined`) |
+| ja | `localeJa` from `/format` |
+| zh-Hans | `localeZh` from `/locales` |
+| ko | `localeKo` from `/locales` |
+| es | `localeEs` from `/locales` |
+| de | `localeDe` from `/locales` |
+| fr | `localeFr` from `/locales` |
+| pt-BR | `localePt` from `/locales` |
+
 ## Sample app
 
 `examples/ui-generated-app/` builds forms for mean, tTest, lmer, glmer, emmeans, nls, princomp and varimax, with
