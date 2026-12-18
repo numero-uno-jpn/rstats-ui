@@ -331,7 +331,7 @@
         {
           "args": [
             {
-              "$call": "autoArima",
+              "$call": "forecastArima",
               "args": [
                 [
                   20.4,
@@ -377,28 +377,10 @@
                 ],
                 {
                   "frequency": 1,
-                  "maxP": 5,
-                  "maxQ": 5,
-                  "maxSeasonalP": 2,
-                  "maxSeasonalQ": 2,
-                  "maxOrder": 5,
-                  "maxD": 2,
-                  "maxSeasonalD": 1,
-                  "startP": 2,
-                  "startQ": 2,
-                  "startSeasonalP": 1,
-                  "startSeasonalQ": 1,
-                  "stationary": false,
-                  "seasonal": true,
-                  "ic": "aicc",
-                  "stepwise": true,
-                  "nmodels": 94,
-                  "allowdrift": true,
-                  "allowmean": true,
+                  "includeMean": true,
+                  "includeDrift": false,
                   "biasadj": false,
-                  "test": "kpss",
-                  "seasonalTest": "seas",
-                  "alpha": 0.05
+                  "method": "CSS-ML"
                 }
               ]
             },
