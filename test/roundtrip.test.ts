@@ -119,6 +119,22 @@ function withoutDefaults(definition: ResolvedUiDefinition, args: readonly unknow
   return out;
 }
 
+/** Whether every optional control default is explicitly present in the recorded call. */
+function hasExplicitDefaults(definition: ResolvedUiDefinition, args: readonly unknown[]): boolean {
+  return definition.controls.filter((control) => !control.required && control.widget !== "group" &&
+    Object.hasOwn(control, "defaultValue")).every((control) => {
+    const [parameterName, ...keys] = control.path.split(".");
+    const parameter = definition.parameters.find((item) => item.name === parameterName);
+    if (!parameter) return false;
+    let value = args[parameter.position - 1];
+    for (const key of keys) {
+      if (!isPlainObject(value) || !Object.hasOwn(value, key)) return false;
+      value = value[key];
+    }
+    return isDeepStrictEqual(value, control.defaultValue);
+  });
+}
+
 /** The arguments without the values at these control paths (copies along the paths). */
 function withoutPaths(definition: ResolvedUiDefinition, args: readonly unknown[], paths: readonly string[]): unknown[] {
   const out = [...args];
@@ -147,7 +163,7 @@ type Outcome =
   | { readonly kind: "covered"; readonly overloadId: string; readonly resultCompared: boolean; readonly echo?: boolean; readonly hidden?: string }
   | { readonly kind: "failed"; readonly reason: string; readonly detail: string };
 
-function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) => unknown, call: RecordedCall): Outcome {
+function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) => unknown, call: RecordedCall, requireExplicitDefaults = false): Outcome {
   let args: unknown[];
   try {
     args = decode(call.args) as unknown[];
@@ -158,6 +174,10 @@ function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) 
   const attempts: string[] = [];
   for (const overload of fn.overloads) {
     const definition = resolveUiDefinition(manifest, fn.id, overload.id);
+    if (requireExplicitDefaults && !hasExplicitDefaults(definition, args)) {
+      attempts.push(overload.id + ": documented default value is not explicit");
+      continue;
+    }
     let values: Record<string, unknown>;
     try {
       values = argumentsToFormValues(definition, args);
@@ -259,7 +279,7 @@ describe("round trip of the recorded and manual calls", () => {
       // a function that gave two results for one call is random: two runs of its other calls may agree by chance
       // (r2dtable with a nearly fixed table), so none of its results is compared
       const random = entry.calls.some((item) => !item.deterministic);
-      outcomes.push({ name: entry.name, outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call) });
+      outcomes.push({ name: entry.name, outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, extraNames.has(entry.name)) });
     }
   }
 
