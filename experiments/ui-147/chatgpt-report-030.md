@@ -19,3 +19,13 @@
 - 変更: `README.md`、`README.ja.md`。
 - 判断: README の節では利用者向け API の使い方と locale 対応に限定し、rStats.js 1.47.0 未満では利用できないことを明示。
 - クリーンルーム確認: 本ブランチの README と指示書のみを参照。R、R パッケージ、GPL ソースは参照していない。利用したソース抜粋なし。
+
+## T3. 文書既定値の往復確認 — timeseries
+
+- check: check-3 待ち。試験は実行していない。
+- `test/fixtures/calls-extra.json` に timeseries 分野の 27 関数・27 呼び出しを追加し、`test/roundtrip.test.ts` が既存 fixture と追加 fixture の両方を読むようにした。
+- `tsCV` は第 2 引数に関数を必須とし、指定された JSON encoding では関数値を表現できないため作成対象外。これを JSON で偽装してはいない。
+- 任意欄のうちメタデータに `defaultValue` がある項目は、各呼び出しでその値を明示していることをメタデータと照合し、欠落 0 件を確認。適用可能なモデル結果は `$call` で生成する形にした。乱数を使う `whiteTest` は `deterministic: false`。
+- 変更: `test/fixtures/calls-extra.json`、`test/roundtrip.test.ts`。
+- 判断: `forecastFromArima` と `forecastStlm` の fit 引数は、fixture の仕様にある `$call` でそれぞれ `autoArima` / `stlm` の結果を作る。入力 series は有限値の 40 観測とし、季節モデルには周期 4 の構造を持たせた。
+- クリーンルーム確認: rstats-ui の metadata と test、および rStats.js 1.46.0 の公開 TSDoc のみを参照。R、R パッケージ、GPL ソースおよび関数本体は参照・転記していない。ソース抜粋の利用なし。
