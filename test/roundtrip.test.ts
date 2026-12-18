@@ -313,10 +313,11 @@ describe("round trip of the recorded and manual calls", () => {
       .filter((item) => !coveredDefaultOverloads.has(item.id))
       .map(({ id, entry, fn, overload }) => {
         const implementation = rstatsFunction(entry.name, entry.subpaths);
+        if (!implementation) return { id, covered: false };
         const random = entry.calls.some((call) => !call.deterministic);
-        const covered = implementation && entry.calls.some((call) =>
+        const covered = entry.calls.some((call) =>
           roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, true, overload.id).kind === "covered");
-        return { id, covered: Boolean(covered) };
+        return { id, covered };
       });
     expect(forcedDefaultOverloads.filter((item) => !item.covered).map((item) => item.id)).toEqual([]);
     console.log(JSON.stringify({
