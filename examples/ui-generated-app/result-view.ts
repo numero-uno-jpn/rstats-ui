@@ -22,13 +22,15 @@ const formatLocaleFactories = {
 
 /** The words of the tables for a language: its rStats.js locale, created once; English (undefined) otherwise. */
 export function formatLocaleFor(locale: string): FormatLocale | undefined {
-  const language = locale === "ja" || locale.startsWith("ja-") ? "ja"
-    : locale === "zh" || locale.startsWith("zh-") ? "zh"
-    : locale === "ko" || locale.startsWith("ko-") ? "ko"
-    : locale === "es" || locale.startsWith("es-") ? "es"
-    : locale === "de" || locale.startsWith("de-") ? "de"
-    : locale === "fr" || locale.startsWith("fr-") ? "fr"
-    : locale === "pt" || locale.startsWith("pt-") ? "pt"
+  // BCP 47 language tags are case-insensitive (for example, zh-Hans and zh-hans).
+  const tag = locale.toLowerCase();
+  const language = tag === "ja" || tag.startsWith("ja-") ? "ja"
+    : tag === "zh" || tag.startsWith("zh-") ? "zh"
+    : tag === "ko" || tag.startsWith("ko-") ? "ko"
+    : tag === "es" || tag.startsWith("es-") ? "es"
+    : tag === "de" || tag.startsWith("de-") ? "de"
+    : tag === "fr" || tag.startsWith("fr-") ? "fr"
+    : tag === "pt" || tag.startsWith("pt-") ? "pt"
     : undefined;
   if (!language) return undefined;
   return formatLocales[language] ??= formatLocaleFactories[language]();
