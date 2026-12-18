@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 73,
-    "calls": 73
+    "functions": 75,
+    "calls": 75
   },
   "functions": [
     {
@@ -4293,6 +4293,209 @@
             ],
             {
               "maxit": 100000
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "confintRmaMv",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rmaMv",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16
+                ],
+                [
+                  [
+                    0.01,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0.012,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0.014,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0.011,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.013,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.015
+                  ]
+                ],
+                {
+                  "data": {
+                    "study": [
+                      "A",
+                      "A",
+                      "B",
+                      "B",
+                      "C",
+                      "C"
+                    ]
+                  },
+                  "random": "~1 | study",
+                  "intercept": true,
+                  "struct": "CS",
+                  "method": "REML",
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "maxiter": 1000
+                  }
+                }
+              ]
+            },
+            {
+              "tau2": 1
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "profileRmaMv",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rmaMv",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16
+                ],
+                [
+                  [
+                    0.01,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0.012,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0.014,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0.011,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.013,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.015
+                  ]
+                ],
+                {
+                  "data": {
+                    "study": [
+                      "A",
+                      "A",
+                      "B",
+                      "B",
+                      "C",
+                      "C"
+                    ]
+                  },
+                  "random": "~1 | study",
+                  "intercept": true,
+                  "struct": "CS",
+                  "method": "REML",
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "maxiter": 1000
+                  }
+                }
+              ]
+            },
+            {
+              "tau2": 1,
+              "steps": 20
             }
           ],
           "source": "manual",
