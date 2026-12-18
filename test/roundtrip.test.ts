@@ -251,6 +251,10 @@ describe("manual round-trip fixture integrity", () => {
     const callCount = extraFixture.functions.reduce((total, item) => total + item.calls.length, 0);
 
     expect(extraFixture.rstats.version).toBe(fixture.rstats.version);
+    expect(extraFixture.formatVersion).toBe(fixture.formatVersion);
+    expect(extraFixture.generatedBy).toBe(fixture.generatedBy);
+    expect(extraFixture.encoding).toEqual(fixture.encoding);
+    expect(extraFixture.skipped).toEqual([]);
     expect(extraFixture.summary).toEqual({ functions: extraFixture.functions.length, calls: callCount });
     expect(new Set(extraNamesList).size).toBe(extraNamesList.length);
     expect(extraNamesList.filter((name) => baseNames.has(name))).toEqual([]);
@@ -259,7 +263,8 @@ describe("manual round-trip fixture integrity", () => {
     expect(extraFixture.functions.every((item) =>
       JSON.stringify(item.subpaths) === JSON.stringify(metadataByName.get(item.name)?.subpaths))).toBe(true);
     expect(extraFixture.functions.every((item) => item.calls.length > 0 &&
-      item.calls.every((call) => call.source === "manual" && typeof call.deterministic === "boolean"))).toBe(true);
+      item.calls.every((call) => Array.isArray(call.args) && call.source === "manual" &&
+        typeof call.deterministic === "boolean"))).toBe(true);
     const areaByName = new Map(metadataIndex.functions.map((item) => [item.name, item.file.replace(/\.json$/, "")]));
     const areaOrder = Object.entries(metadataIndex.areas)
       .sort(([, a], [, b]) => b.functions - a.functions)
