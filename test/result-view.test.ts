@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@numero-uno-jpn/rstats-ui", () => import("../src/index.js"));
 import { formatLocaleFor, renderBlocks } from "../examples/ui-generated-app/result-view.js";
 
 describe("sample result formatting", () => {
@@ -25,7 +27,7 @@ describe("sample result formatting", () => {
       readonly tagName: string;
       textContent: string;
       className: string;
-      readonly children: FakeElement[];
+      children: FakeElement[];
       append(...nodes: FakeElement[]): void;
     };
     const fakeDocument = {
