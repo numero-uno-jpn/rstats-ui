@@ -1,4 +1,5 @@
 import { localeJa, resolveText, type Block, type FormatLocale, type Text } from "@numero-uno-jpn/rstats/format";
+import { localeDe, localeEs, localeFr, localeKo, localePt, localeZh } from "@numero-uno-jpn/rstats/locales";
 import { formatUiInputError, splitUiInlineCode, type UiInputError, type UiTranslator } from "@numero-uno-jpn/rstats-ui";
 import { sampleText } from "./sample-texts.js";
 
@@ -9,12 +10,29 @@ import { sampleText } from "./sample-texts.js";
  * collapsible <details>. Everything is built from text (textContent), never innerHTML.
  */
 
-let japanese: FormatLocale | undefined;
-/** The words of the tables for a language: rStats.js's localeJa() for Japanese, English (undefined) otherwise. */
+const formatLocales: Partial<Record<"ja" | "zh" | "ko" | "es" | "de" | "fr" | "pt", FormatLocale>> = {};
+const formatLocaleFactories = {
+  ja: localeJa,
+  zh: localeZh,
+  ko: localeKo,
+  es: localeEs,
+  de: localeDe,
+  fr: localeFr,
+  pt: localePt,
+};
+
+/** The words of the tables for a language: its rStats.js locale, created once; English (undefined) otherwise. */
 export function formatLocaleFor(locale: string): FormatLocale | undefined {
-  if (locale !== "ja" && !locale.startsWith("ja-")) return undefined;
-  japanese ??= localeJa();
-  return japanese;
+  const language = locale === "ja" || locale.startsWith("ja-") ? "ja"
+    : locale === "zh" || locale.startsWith("zh-") ? "zh"
+    : locale === "ko" || locale.startsWith("ko-") ? "ko"
+    : locale === "es" || locale.startsWith("es-") ? "es"
+    : locale === "de" || locale.startsWith("de-") ? "de"
+    : locale === "fr" || locale.startsWith("fr-") ? "fr"
+    : locale === "pt" || locale.startsWith("pt-") ? "pt"
+    : undefined;
+  if (!language) return undefined;
+  return formatLocales[language] ??= formatLocaleFactories[language]();
 }
 
 // a cell that is a number (right-aligned): 1.234, -5e-08, < 0.0001, NaN, NA, Inf
@@ -78,6 +96,7 @@ export function renderBlocks(blocks: readonly Block[], locale?: FormatLocale): H
       const title = document.createElement("p");
       title.textContent = text(block.title);
       const list = document.createElement("ul");
+      if (block.title === "warnings") list.className = "result-warnings";
       for (const item of block.items) list.append(Object.assign(document.createElement("li"), { textContent: item }));
       out.push(title, list);
     } else if (block.type === "note" && !block.developer) {
