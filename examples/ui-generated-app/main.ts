@@ -336,8 +336,10 @@ async function main(): Promise<void> {
     return result;
   };
   /** The result's tables (rStats.js's toBlocks) in the chosen language, and its JSON. */
-  const show = (output: HTMLElement, value: unknown, blocks: readonly Block[] = toBlocks(value)): void =>
-    showResult(output, blocks, value, formatLocaleFor(translator.locale));
+  const show = (output: HTMLElement, value: unknown, blocks?: readonly Block[]): void => {
+    const locale = formatLocaleFor(translator.locale);
+    showResult(output, blocks ?? toBlocks(value, locale ? { locale } : {}), value, locale);
+  };
 
   const sections: FormSection[] = [];
   /** A form in a container: rendered again on each change and on a change of language; input errors at the controls. */
