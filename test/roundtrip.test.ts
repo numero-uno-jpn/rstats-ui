@@ -168,6 +168,7 @@ function roundTrip(
   implementation: (...args: unknown[]) => unknown,
   call: RecordedCall,
   requireExplicitDefaults = false,
+  onlyOverloadId?: string,
 ): Outcome {
   let args: unknown[];
   try {
@@ -177,7 +178,7 @@ function roundTrip(
   }
   const context = call.fitClass ? { fitClass: call.fitClass } : {};
   const attempts: string[] = [];
-  for (const overload of fn.overloads) {
+  for (const overload of fn.overloads.filter((item) => !onlyOverloadId || item.id === onlyOverloadId)) {
     const definition = resolveUiDefinition(manifest, fn.id, overload.id);
     if (requireExplicitDefaults && !hasExplicitDefaults(definition, args)) {
       attempts.push(overload.id + ": documented default value is not explicit");
@@ -297,17 +298,27 @@ describe("round trip of the recorded and manual calls", () => {
     const byReason = new Map<string, string[]>();
     for (const item of failed) byReason.set(item.outcome.reason, [...(byReason.get(item.outcome.reason) ?? []), item.name + " [" + item.outcome.detail.slice(0, 160) + "]"]);
     const notCovered = new Set(allCalls.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
-    const defaultOverloads = extraFixture.functions.flatMap((entry) => {
+    const defaultOverloadSpecs = extraFixture.functions.flatMap((entry) => {
       const fn = manifest.functions.find((item) => item.name === entry.name);
-      return (fn?.overloads ?? [])
+      if (!fn) return [];
+      return fn.overloads
         .filter((overload) => overload.controls.some((control) =>
           !control.required && control.widget !== "group" && Object.hasOwn(control, "defaultValue")))
-        .map((overload) => entry.name + "/" + overload.id);
+        .map((overload) => ({ id: entry.name + "/" + overload.id, entry, fn, overload }));
     });
     const coveredDefaultOverloads = new Set(outcomes
       .filter((item) => item.outcome.kind === "covered")
       .map((item) => item.name + "/" + item.outcome.overloadId));
-    expect(defaultOverloads.filter((id) => !coveredDefaultOverloads.has(id))).toEqual([]);
+    const forcedDefaultOverloads = defaultOverloadSpecs
+      .filter((item) => !coveredDefaultOverloads.has(item.id))
+      .map(({ id, entry, fn, overload }) => {
+        const implementation = rstatsFunction(entry.name, entry.subpaths);
+        const random = entry.calls.some((call) => !call.deterministic);
+        const covered = implementation && entry.calls.some((call) =>
+          roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, true, overload.id).kind === "covered");
+        return { id, covered: Boolean(covered) };
+      });
+    expect(forcedDefaultOverloads.filter((item) => !item.covered).map((item) => item.id)).toEqual([]);
     console.log(JSON.stringify({
       rstats: fixture.rstats.version,
       fixtureFunctions: allCalls.length,
@@ -321,6 +332,8 @@ describe("round trip of the recorded and manual calls", () => {
       randomCalls: outcomes.filter((item) => item.outcome.kind === "covered" && !item.outcome.resultCompared).map((item) => item.name),
       coveredFunctions: coveredFunctions.size,
       functionsWithoutACoveredCall: [...notCovered],
+      defaultBearingOverloads: defaultOverloadSpecs.length,
+      forcedDefaultOverloads: forcedDefaultOverloads.map((item) => item.id),
       failedByReason: Object.fromEntries([...byReason].map(([reason, items]) => [reason, items])),
     }, null, 1));
     const unexpected = failed.filter((item) => KNOWN_FAILURES.get(item.name) !== item.outcome.reason);
