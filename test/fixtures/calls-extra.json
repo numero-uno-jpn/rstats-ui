@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 51,
-    "calls": 51
+    "functions": 57,
+    "calls": 57
   },
   "functions": [
     {
@@ -2345,6 +2345,404 @@
             {
               "tol": 1e-7,
               "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "predictRma",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "regtest",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            },
+            null,
+            {
+              "model": "rma",
+              "predictor": "sei",
+              "level": 95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "baujatPlotData",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "coxZph",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "coxph",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  [
+                    1
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    1.5
+                  ],
+                  [
+                    2.5
+                  ],
+                  [
+                    3
+                  ],
+                  [
+                    2.2
+                  ],
+                  [
+                    3.5
+                  ],
+                  [
+                    4
+                  ],
+                  [
+                    3.2
+                  ],
+                  [
+                    4.5
+                  ]
+                ],
+                {
+                  "ties": "efron",
+                  "control": {
+                    "eps": 1e-9,
+                    "iterMax": 20,
+                    "tolerChol": 2,
+                    "timefix": true
+                  },
+                  "nocenter": [
+                    -1,
+                    0,
+                    1
+                  ],
+                  "confLevel": 0.95
+                }
+              ]
+            },
+            {
+              "transform": "km",
+              "collapseTerms": true,
+              "global": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "anova",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "lm",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    1.2,
+                    1.8,
+                    2.4,
+                    2.9,
+                    3.5,
+                    4.1
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "timeROCAucDiff",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "timeROC",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0.2,
+                  0.3,
+                  0.1,
+                  0.5,
+                  0.4,
+                  0.6,
+                  0.2,
+                  0.7,
+                  0.8,
+                  0.5
+                ],
+                {
+                  "times": [
+                    2,
+                    4,
+                    6
+                  ],
+                  "cause": 1,
+                  "weighting": "marginal",
+                  "iid": false,
+                  "roc": true
+                }
+              ]
+            },
+            {
+              "$call": "timeROC",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0.2,
+                  0.3,
+                  0.1,
+                  0.5,
+                  0.4,
+                  0.6,
+                  0.2,
+                  0.7,
+                  0.8,
+                  0.5
+                ],
+                {
+                  "times": [
+                    2,
+                    4,
+                    6
+                  ],
+                  "cause": 1,
+                  "weighting": "marginal",
+                  "iid": false,
+                  "roc": true
+                }
+              ]
+            },
+            {
+              "level": 0.95
             }
           ],
           "source": "manual",
