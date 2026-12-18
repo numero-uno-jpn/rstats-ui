@@ -163,7 +163,12 @@ type Outcome =
   | { readonly kind: "covered"; readonly overloadId: string; readonly resultCompared: boolean; readonly echo?: boolean; readonly hidden?: string }
   | { readonly kind: "failed"; readonly reason: string; readonly detail: string };
 
-function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) => unknown, call: RecordedCall, requireExplicitDefaults = false): Outcome {
+function roundTrip(
+  fn: UiFunctionMetadata,
+  implementation: (...args: unknown[]) => unknown,
+  call: RecordedCall,
+  requireExplicitDefaults = false,
+): Outcome {
   let args: unknown[];
   try {
     args = decode(call.args) as unknown[];
@@ -279,7 +284,10 @@ describe("round trip of the recorded and manual calls", () => {
       // a function that gave two results for one call is random: two runs of its other calls may agree by chance
       // (r2dtable with a nearly fixed table), so none of its results is compared
       const random = entry.calls.some((item) => !item.deterministic);
-      outcomes.push({ name: entry.name, outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, extraNames.has(entry.name)) });
+      outcomes.push({
+        name: entry.name,
+        outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, extraNames.has(entry.name)),
+      });
     }
   }
 
