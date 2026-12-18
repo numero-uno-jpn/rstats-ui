@@ -297,6 +297,17 @@ describe("round trip of the recorded and manual calls", () => {
     const byReason = new Map<string, string[]>();
     for (const item of failed) byReason.set(item.outcome.reason, [...(byReason.get(item.outcome.reason) ?? []), item.name + " [" + item.outcome.detail.slice(0, 160) + "]"]);
     const notCovered = new Set(allCalls.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
+    const defaultOverloads = extraFixture.functions.flatMap((entry) => {
+      const fn = manifest.functions.find((item) => item.name === entry.name);
+      return (fn?.overloads ?? [])
+        .filter((overload) => overload.controls.some((control) =>
+          !control.required && control.widget !== "group" && Object.hasOwn(control, "defaultValue")))
+        .map((overload) => entry.name + "/" + overload.id);
+    });
+    const coveredDefaultOverloads = new Set(outcomes
+      .filter((item) => item.outcome.kind === "covered")
+      .map((item) => item.name + "/" + item.outcome.overloadId));
+    expect(defaultOverloads.filter((id) => !coveredDefaultOverloads.has(id))).toEqual([]);
     console.log(JSON.stringify({
       rstats: fixture.rstats.version,
       fixtureFunctions: allCalls.length,
