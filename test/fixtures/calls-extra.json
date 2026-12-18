@@ -974,22 +974,7 @@
                   [
                     0.5
                   ]
-                ],
-                {
-                  "ties": "efron",
-                  "control": {
-                    "eps": 1e-9,
-                    "iterMax": 20,
-                    "tolerChol": 2,
-                    "timefix": true
-                  },
-                  "nocenter": [
-                    -1,
-                    0,
-                    1
-                  ],
-                  "confLevel": 0.95
-                }
+                ]
               ]
             },
             {
@@ -1290,7 +1275,7 @@
               ]
             },
             {
-              "tau2": 1
+              "sigma2": 1
             }
           ],
           "source": "manual",
@@ -1394,7 +1379,7 @@
               ]
             },
             {
-              "tau2": 1,
+              "sigma2": 1,
               "steps": 20
             }
           ],
@@ -1977,7 +1962,8 @@
               43.93961245283903
             ],
             {
-              "frequency": 4,
+              "frequency": 1,
+              "gamma": false,
               "seasonal": "additive",
               "startPeriods": 2
             }
