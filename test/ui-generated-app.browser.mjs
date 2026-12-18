@@ -90,6 +90,7 @@ try {
     .filter((value) => typeof value === "number" && Number.isFinite(value));
   check("emmeans consumes a registered LmerResult",
     lmerEmmeans.columns?.length > 0 && lmerEmmeansNumbers.length > 0, lmerEmmeansText);
+  const englishResultTable = await page.locator("#emmeans-result table").innerText();
   const lmerPicker = page.locator('#lmer-anova-settings [data-path="fits"] select');
   await lmerPicker.waitFor();
   await lmerPicker.selectOption([]);
@@ -264,6 +265,10 @@ try {
     await page.evaluate(() => { document.querySelector("#emmeans-result").textContent = ""; });
     await page.click("#run-emmeans");
     await page.waitForFunction(() => document.querySelector("#emmeans-result")?.textContent !== "");
+    const localizedResultTable = await page.locator("#emmeans-result table").innerText();
+    check(`${locale}: result table uses the selected rStats.js format locale`,
+      localizedResultTable !== englishResultTable,
+      `${englishResultTable.slice(0, 100)} => ${localizedResultTable.slice(0, 100)}`);
     const text = await resultText("#emmeans-result") ?? "";
     let numbers = [];
     try {
