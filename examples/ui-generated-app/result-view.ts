@@ -5,9 +5,8 @@ import { sampleText } from "./sample-texts.js";
 
 /**
  * How the sample shows a result: its main numbers as small tables, from rStats.js's toBlocks (the blocks that format
- * prints: headings, lines, label-value fields, tables, lists) with the words of the chosen language (resolveText;
- * Japanese for ja, English for the other languages, as the sample's own texts), and the whole result as JSON in a
- * collapsible <details>. Everything is built from text (textContent), never innerHTML.
+ * prints: headings, lines, label-value fields, tables, lists) with the words of the chosen language (resolveText),
+ * and the whole result as JSON in a collapsible <details>. Everything is built from text (textContent), never innerHTML.
  */
 
 const formatLocales: Partial<Record<"ja" | "zh" | "ko" | "es" | "de" | "fr" | "pt", FormatLocale>> = {};
@@ -96,7 +95,9 @@ export function renderBlocks(blocks: readonly Block[], locale?: FormatLocale): H
       const title = document.createElement("p");
       title.textContent = text(block.title);
       const list = document.createElement("ul");
-      if (block.title === "warnings") list.className = "result-warnings";
+      const warningTitle = typeof block.title === "string" ? block.title === "warnings"
+        : "label" in block.title && block.title.label === "warnings";
+      if (warningTitle) list.className = "result-warnings";
       for (const item of block.items) list.append(Object.assign(document.createElement("li"), { textContent: item }));
       out.push(title, list);
     } else if (block.type === "note" && !block.developer) {
