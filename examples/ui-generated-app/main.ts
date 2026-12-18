@@ -888,7 +888,8 @@ async function main(): Promise<void> {
       rowNames: summary.coefficients.rows,
       cells: summary.coefficients.values.map((row) => row.map((value) => format(value))),
     };
-    show(nlsSummaryResultOutput, summary, [coefficients, ...toBlocks(summary)]);
+    const locale = formatLocaleFor(translator.locale);
+    show(nlsSummaryResultOutput, summary, [coefficients, ...toBlocks(summary, locale ? { locale } : {})]);
   });
 
   addSafeClickHandler(runEmmeansButton, emmeansResultOutput, () => {
