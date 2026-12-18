@@ -1,0 +1,82 @@
+site/: the sample app with rStats.js 1.46.0 from https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.46.0/dist/
+PASS the page is in English by default
+PASS help texts show inline code as <code>, without TSDoc links or backticks
+PASS emmeans hides the ordinal mode for an lmer fit
+PASS emmeans shows lmerDf for an lmer fit
+PASS emmeans consumes a registered LmerResult
+PASS LMM multi-fit picker rejects fewer than two selected fits
+PASS LMM comparison action rejects fewer than two fits
+PASS LMM multi-fit picker accepts two selected fits
+PASS LMM comparison returns a finite likelihood-ratio statistic
+PASS emmeans consumes a registered GlmerResult
+PASS GLMM multi-fit picker rejects fewer than two selected fits
+PASS GLMM comparison action rejects fewer than two fits
+PASS GLMM multi-fit picker accepts two selected fits
+PASS GLMM comparison returns a finite likelihood-ratio statistic
+PASS NLS single-fit model-result picker invokes nlsSummary
+PASS NLS multi-fit picker rejects fewer than two selected fits
+PASS NLS comparison action rejects fewer than two fits
+PASS NLS multi-fit picker accepts two selected fits
+PASS NLS comparison returns a finite nested-model F statistic
+PASS zh-Hans: result table uses the selected rStats.js format locale
+PASS zh-Hans: the emmeans form on the lmer fit is translated and runs
+PASS ko: result table uses the selected rStats.js format locale
+PASS ko: the emmeans form on the lmer fit is translated and runs
+PASS es: result table uses the selected rStats.js format locale
+PASS es: the emmeans form on the lmer fit is translated and runs
+PASS de: result table uses the selected rStats.js format locale
+PASS de: the emmeans form on the lmer fit is translated and runs
+PASS fr: result table uses the selected rStats.js format locale
+PASS fr: the emmeans form on the lmer fit is translated and runs
+PASS pt-BR: result table uses the selected rStats.js format locale
+PASS pt-BR: the emmeans form on the lmer fit is translated and runs
+PASS ja: result table uses the selected rStats.js format locale
+PASS ja: the emmeans form on the lmer fit is translated and runs
+PASS ja: the page's own texts are Japanese
+PASS a message of the page follows the language, a result stays
+PASS ko: the page's own texts fall back to English
+PASS en: the page fits a phone's width (360 px)
+PASS ja: the page fits a phone's width (360 px)
+PASS sample page has no uncaught browser errors
+PASS R14: two forms on one page have unique element IDs
+PASS R14: each label points at the control of its own form
+PASS R14: idPrefix sets the start of the IDs
+PASS R1: clearing a number input with a default does not throw, the dependent control stays shown
+PASS R2: a vector as numbers separated by commas
+PASS R2: a matrix as one row per line
+PASS R2: a matrix as a JSON array of rows
+PASS R2: text that is not numbers is an input error at the control (no value passed)
+PASS R2: rows of different lengths are an input error
+PASS R2: a valid text clears the input error
+PASS R2: empty text clears the control (required)
+PASS R2: a matrix value is shown one row per line
+PASS 0.1.1: an input error is shown at its control in the translator's language
+PASS 0.1.1: an error of no control is listed at the top of the form
+PASS no uncaught browser errors
+PASS en, page order: all 13 buttons give a table on a first click, no error
+PASS en: the check box is at the start of its field, beside its label (1280 px)
+PASS en: at 360 px the check box is beside its label and the page does not scroll sideways
+PASS en: an input error is shown in the page's language with the control's label
+PASS en, reverse order: all 13 buttons give a table on a first click, no error
+PASS ja, page order: all 13 buttons give a table on a first click, no error
+PASS ja: the check box is at the start of its field, beside its label (1280 px)
+PASS ja: at 360 px the check box is beside its label and the page does not scroll sideways
+PASS ja: an input error is shown in the page's language with the control's label
+PASS ja, reverse order: all 13 buttons give a table on a first click, no error
+PASS de, page order: all 13 buttons give a table on a first click, no error
+PASS de: the check box is at the start of its field, beside its label (1280 px)
+PASS de: at 360 px the check box is beside its label and the page does not scroll sideways
+PASS de, reverse order: all 13 buttons give a table on a first click, no error
+PASS en: alive is censored and dead is the event
+PASS en: preflight displays its summary
+PASS en: preflight displays the 12-row exclusion estimate
+PASS en: survfit runs after preflight
+PASS en: reversing the selected event level changes the fitted result
+PASS ja: alive is censored and dead is the event
+PASS ja: preflight displays its summary
+PASS ja: preflight displays the 12-row exclusion estimate
+PASS ja: survfit runs after preflight
+PASS ja: reversing the selected event level changes the fitted result
+PASS en: the sample page has no horizontal overflow at 360 px
+PASS ja: the sample page has no horizontal overflow at 360 px
+PASS sample page has no uncaught browser errors
