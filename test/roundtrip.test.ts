@@ -252,6 +252,13 @@ const KNOWN_FAILURES = new Map([
   ["metainc", "result differs"],
   ["metagen", "result differs"],
   ["stl", "result differs"],
+  // 1.46.0 metadata misread "default 1/2" as 1 for add (actual 0.5),
+  // and 2^-39 as 2 for Cox tolerChol. Fixed by rStats.js 1.47.0 extraction;
+  // Claude should remove these when regenerating metadata for 0.3.0.
+  ["rmaMh", "result differs"],
+  ["rmaPeto", "result differs"],
+  ["coxph", "the recorded call throws here"],
+  ["survfitCoxph", "the recorded call throws here"],
   ["tamhaneT2Test", "no overload rebuilds the call"],
 ]);
 
@@ -284,7 +291,7 @@ describe("manual round-trip fixture integrity", () => {
       .map(([area]) => area);
     const areaRank = new Map(areaOrder.map((area, index) => [area, index]));
     const ranks = extraFixture.functions.map((item) => areaRank.get(areaByName.get(item.name) ?? ""));
-    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    expect(ranks).toEqual([...ranks].sort((a, b) => (a ?? Number.POSITIVE_INFINITY) - (b ?? Number.POSITIVE_INFINITY)));
   });
 });
 
