@@ -12,7 +12,7 @@
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
     "functions": 81,
-    "calls": 83
+    "calls": 84
   },
   "functions": [
     {
@@ -3917,6 +3917,67 @@
             ],
             {
               "type": "raw",
+              "threshold": 0.001,
+              "eps": 0
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        },
+        {
+          "args": [
+            {
+              "$call": "naiveBayes",
+              "args": [
+                "cls ~ x",
+                {
+                  "cls": [
+                    "A",
+                    "A",
+                    "A",
+                    "A",
+                    "A",
+                    "A",
+                    "B",
+                    "B",
+                    "B",
+                    "B",
+                    "B",
+                    "B"
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ]
+                },
+                {
+                  "laplace": 0,
+                  "naAction": "omit"
+                }
+              ]
+            },
+            [
+              [
+                2,
+                3
+              ],
+              [
+                8,
+                7
+              ]
+            ],
+            {
+              "type": "class",
               "threshold": 0.001,
               "eps": 0
             }
