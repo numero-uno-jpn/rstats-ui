@@ -14,7 +14,7 @@ import {
   resolveUiDefinition,
 } from "../src/index.js";
 import type { ResolvedUiDefinition, UiFunctionMetadata } from "../src/index.js";
-import { allMetadata } from "./helpers/metadata.js";
+import { allMetadata, metadataIndex } from "./helpers/metadata.js";
 import { rstatsFunction } from "./helpers/rstats.js";
 
 interface RecordedCall {
@@ -231,6 +231,13 @@ describe("manual round-trip fixture integrity", () => {
     expect(extraNamesList.filter((name) => !skippedNames.has(name))).toEqual([]);
     expect(extraFixture.functions.every((item) => item.calls.length > 0 &&
       item.calls.every((call) => call.source === "manual" && typeof call.deterministic === "boolean"))).toBe(true);
+    const areaByName = new Map(metadataIndex.functions.map((item) => [item.name, item.file.replace(/\.json$/, "")]));
+    const areaOrder = Object.entries(metadataIndex.areas)
+      .sort(([, a], [, b]) => b.functions - a.functions)
+      .map(([area]) => area);
+    const areaRank = new Map(areaOrder.map((area, index) => [area, index]));
+    const ranks = extraFixture.functions.map((item) => areaRank.get(areaByName.get(item.name) ?? ""));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
 });
 
