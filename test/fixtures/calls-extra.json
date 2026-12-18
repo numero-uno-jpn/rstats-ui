@@ -16,6 +16,1250 @@
   },
   "functions": [
     {
+      "name": "heterogeneityIntervals",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            5,
+            5,
+            0.95
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "genqInterval",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.1,
+              0.2,
+              0.3
+            ],
+            [
+              0.04,
+              0.05,
+              0.06
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            0.95
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "pWeightedChisq",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            1,
+            [
+              1,
+              0.5,
+              0.2
+            ]
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metabin",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              100,
+              110,
+              90,
+              120,
+              95
+            ],
+            [
+              15,
+              10,
+              9,
+              12,
+              11
+            ],
+            [
+              100,
+              105,
+              95,
+              115,
+              100
+            ],
+            {
+              "sm": "RR",
+              "method": "MH",
+              "incr": 0.5,
+              "allstudies": false,
+              "MHexact": false,
+              "QCochrane": true,
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacont",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              30,
+              40,
+              35,
+              28,
+              32
+            ],
+            [
+              10,
+              12,
+              11,
+              9,
+              13
+            ],
+            [
+              3,
+              4,
+              3.5,
+              2.8,
+              4.1
+            ],
+            [
+              28,
+              39,
+              32,
+              30,
+              34
+            ],
+            [
+              8,
+              10,
+              9,
+              8.5,
+              11
+            ],
+            [
+              3,
+              3.5,
+              3,
+              2.9,
+              3.8
+            ],
+            {
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacor",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.2,
+              0.35,
+              0.1,
+              0.4,
+              0.25
+            ],
+            [
+              30,
+              40,
+              35,
+              45,
+              38
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metainc",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              1000,
+              1100,
+              900,
+              1200,
+              950
+            ],
+            [
+              15,
+              10,
+              9,
+              12,
+              11
+            ],
+            [
+              1000,
+              1050,
+              950,
+              1150,
+              1000
+            ],
+            {
+              "incr": 0.5,
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metamean",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              30,
+              40,
+              35,
+              28,
+              32
+            ],
+            [
+              10,
+              12,
+              11,
+              9,
+              13
+            ],
+            [
+              3,
+              4,
+              3.5,
+              2.8,
+              4.1
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metaprop",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              100,
+              110,
+              90,
+              120,
+              95
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metarate",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              8,
+              15,
+              9
+            ],
+            [
+              1000,
+              1100,
+              900,
+              1200,
+              950
+            ],
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metagen",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              0.12,
+              0.18,
+              0.25,
+              0.31,
+              0.22,
+              0.16,
+              0.28,
+              0.35,
+              0.19,
+              0.27
+            ],
+            [
+              0.1,
+              0.11,
+              0.12,
+              0.1,
+              0.09,
+              0.13,
+              0.11,
+              0.12,
+              0.1,
+              0.11
+            ],
+            {
+              "methodTau": "REML",
+              "methodTauCi": "J",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metabias",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metacum",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "metainf",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "trimfill",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "metagen",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16,
+                  0.28,
+                  0.35,
+                  0.19,
+                  0.27
+                ],
+                [
+                  0.1,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.09,
+                  0.13,
+                  0.11,
+                  0.12,
+                  0.1,
+                  0.11
+                ],
+                {
+                  "methodTau": "REML",
+                  "methodTauCi": "J",
+                  "level": 0.95,
+                  "levelMa": 0.95,
+                  "levelPredict": 0.95,
+                  "levelHetstat": 0.95
+                }
+              ]
+            },
+            {}
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "pageTest",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                5,
+                6,
+                7
+              ],
+              [
+                3,
+                4,
+                5
+              ],
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            {
+              "alternative": "two.sided",
+              "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "predictRma",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "regtest",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            },
+            [
+              0.01,
+              0.012,
+              0.014,
+              0.011,
+              0.013
+            ],
+            {
+              "model": "rma",
+              "predictor": "sei",
+              "level": 95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "coxZph",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "coxph",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  [
+                    1
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    1.5
+                  ],
+                  [
+                    2.5
+                  ],
+                  [
+                    3
+                  ],
+                  [
+                    2.2
+                  ],
+                  [
+                    3.5
+                  ],
+                  [
+                    4
+                  ],
+                  [
+                    3.2
+                  ],
+                  [
+                    4.5
+                  ]
+                ],
+                {
+                  "ties": "efron",
+                  "control": {
+                    "eps": 1e-9,
+                    "iterMax": 20,
+                    "tolerChol": 2,
+                    "timefix": true
+                  },
+                  "nocenter": [
+                    -1,
+                    0,
+                    1
+                  ],
+                  "confLevel": 0.95
+                }
+              ]
+            },
+            {
+              "transform": "km",
+              "collapseTerms": true,
+              "global": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "anova",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "lm",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    1.2,
+                    1.8,
+                    2.4,
+                    2.9,
+                    3.5,
+                    4.1
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "naAction": "omit"
+                }
+              ]
+            },
+            {
+              "$call": "lm",
+              "args": [
+                "y ~ 1",
+                {
+                  "y": [
+                    1.2,
+                    1.8,
+                    2.4,
+                    2.9,
+                    3.5,
+                    4.1
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "timeROCAucDiff",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "timeROC",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0.2,
+                  0.3,
+                  0.1,
+                  0.5,
+                  0.4,
+                  0.6,
+                  0.2,
+                  0.7,
+                  0.8,
+                  0.5
+                ],
+                {
+                  "times": [
+                    2,
+                    4,
+                    6
+                  ],
+                  "cause": 1,
+                  "weighting": "marginal",
+                  "iid": false,
+                  "roc": true
+                }
+              ]
+            },
+            {
+              "$call": "timeROC",
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0.2,
+                  0.3,
+                  0.1,
+                  0.5,
+                  0.4,
+                  0.6,
+                  0.2,
+                  0.7,
+                  0.8,
+                  0.5
+                ],
+                {
+                  "times": [
+                    2,
+                    4,
+                    6
+                  ],
+                  "cause": 1,
+                  "weighting": "marginal",
+                  "iid": false,
+                  "roc": true
+                }
+              ]
+            },
+            {
+              "level": 0.95
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "confintRmaMv",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rmaMv",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16
+                ],
+                [
+                  [
+                    0.01,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0.012,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0.014,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0.011,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.013,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.015
+                  ]
+                ],
+                {
+                  "data": {
+                    "study": [
+                      "A",
+                      "A",
+                      "B",
+                      "B",
+                      "C",
+                      "C"
+                    ]
+                  },
+                  "random": "~1 | study",
+                  "intercept": true,
+                  "struct": "CS",
+                  "method": "REML",
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "maxiter": 1000
+                  }
+                }
+              ]
+            },
+            {
+              "tau2": 1
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "profileRmaMv",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rmaMv",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22,
+                  0.16
+                ],
+                [
+                  [
+                    0.01,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0.012,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0.014,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0.011,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.013,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.015
+                  ]
+                ],
+                {
+                  "data": {
+                    "study": [
+                      "A",
+                      "A",
+                      "B",
+                      "B",
+                      "C",
+                      "C"
+                    ]
+                  },
+                  "random": "~1 | study",
+                  "intercept": true,
+                  "struct": "CS",
+                  "method": "REML",
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "maxiter": 1000
+                  }
+                }
+              ]
+            },
+            {
+              "tau2": 1,
+              "steps": 20
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
       "name": "adfTest",
       "subpaths": [
         "."
@@ -1384,1802 +2628,6 @@
       ]
     },
     {
-      "name": "heterogeneityIntervals",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            5,
-            5,
-            0.95
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "genqInterval",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              0.1,
-              0.2,
-              0.3
-            ],
-            [
-              0.04,
-              0.05,
-              0.06
-            ],
-            [
-              1,
-              1,
-              1
-            ],
-            0.95
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "pWeightedChisq",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            1,
-            [
-              1,
-              0.5,
-              0.2
-            ]
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metabin",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              12,
-              8,
-              15,
-              9
-            ],
-            [
-              100,
-              110,
-              90,
-              120,
-              95
-            ],
-            [
-              15,
-              10,
-              9,
-              12,
-              11
-            ],
-            [
-              100,
-              105,
-              95,
-              115,
-              100
-            ],
-            {
-              "sm": "RR",
-              "method": "MH",
-              "incr": 0.5,
-              "allstudies": false,
-              "MHexact": false,
-              "QCochrane": true,
-              "methodTau": "REML",
-              "methodTauCi": "J",
-              "level": 0.95,
-              "levelMa": 0.95,
-              "levelPredict": 0.95,
-              "levelHetstat": 0.95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metacont",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              30,
-              40,
-              35,
-              28,
-              32
-            ],
-            [
-              10,
-              12,
-              11,
-              9,
-              13
-            ],
-            [
-              3,
-              4,
-              3.5,
-              2.8,
-              4.1
-            ],
-            [
-              28,
-              39,
-              32,
-              30,
-              34
-            ],
-            [
-              8,
-              10,
-              9,
-              8.5,
-              11
-            ],
-            [
-              3,
-              3.5,
-              3,
-              2.9,
-              3.8
-            ],
-            {
-              "methodTau": "REML",
-              "methodTauCi": "J",
-              "level": 0.95,
-              "levelMa": 0.95,
-              "levelPredict": 0.95,
-              "levelHetstat": 0.95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metacor",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              0.2,
-              0.35,
-              0.1,
-              0.4,
-              0.25
-            ],
-            [
-              30,
-              40,
-              35,
-              45,
-              38
-            ],
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metainc",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              12,
-              8,
-              15,
-              9
-            ],
-            [
-              1000,
-              1100,
-              900,
-              1200,
-              950
-            ],
-            [
-              15,
-              10,
-              9,
-              12,
-              11
-            ],
-            [
-              1000,
-              1050,
-              950,
-              1150,
-              1000
-            ],
-            {
-              "incr": 0.5,
-              "methodTau": "REML",
-              "methodTauCi": "J",
-              "level": 0.95,
-              "levelMa": 0.95,
-              "levelPredict": 0.95,
-              "levelHetstat": 0.95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metamean",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              30,
-              40,
-              35,
-              28,
-              32
-            ],
-            [
-              10,
-              12,
-              11,
-              9,
-              13
-            ],
-            [
-              3,
-              4,
-              3.5,
-              2.8,
-              4.1
-            ],
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metaprop",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              12,
-              8,
-              15,
-              9
-            ],
-            [
-              100,
-              110,
-              90,
-              120,
-              95
-            ],
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metarate",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              12,
-              8,
-              15,
-              9
-            ],
-            [
-              1000,
-              1100,
-              900,
-              1200,
-              950
-            ],
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metagen",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              0.12,
-              0.18,
-              0.25,
-              0.31,
-              0.22,
-              0.16,
-              0.28,
-              0.35,
-              0.19,
-              0.27
-            ],
-            [
-              0.1,
-              0.11,
-              0.12,
-              0.1,
-              0.09,
-              0.13,
-              0.11,
-              0.12,
-              0.1,
-              0.11
-            ],
-            {
-              "methodTau": "REML",
-              "methodTauCi": "J",
-              "level": 0.95,
-              "levelMa": 0.95,
-              "levelPredict": 0.95,
-              "levelHetstat": 0.95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metabias",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "metagen",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16,
-                  0.28,
-                  0.35,
-                  0.19,
-                  0.27
-                ],
-                [
-                  0.1,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.09,
-                  0.13,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.11
-                ],
-                {
-                  "methodTau": "REML",
-                  "methodTauCi": "J",
-                  "level": 0.95,
-                  "levelMa": 0.95,
-                  "levelPredict": 0.95,
-                  "levelHetstat": 0.95
-                }
-              ]
-            },
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metacum",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "metagen",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16,
-                  0.28,
-                  0.35,
-                  0.19,
-                  0.27
-                ],
-                [
-                  0.1,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.09,
-                  0.13,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.11
-                ],
-                {
-                  "methodTau": "REML",
-                  "methodTauCi": "J",
-                  "level": 0.95,
-                  "levelMa": 0.95,
-                  "levelPredict": 0.95,
-                  "levelHetstat": 0.95
-                }
-              ]
-            },
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "metainf",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "metagen",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16,
-                  0.28,
-                  0.35,
-                  0.19,
-                  0.27
-                ],
-                [
-                  0.1,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.09,
-                  0.13,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.11
-                ],
-                {
-                  "methodTau": "REML",
-                  "methodTauCi": "J",
-                  "level": 0.95,
-                  "levelMa": 0.95,
-                  "levelPredict": 0.95,
-                  "levelHetstat": 0.95
-                }
-              ]
-            },
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "trimfill",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "metagen",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16,
-                  0.28,
-                  0.35,
-                  0.19,
-                  0.27
-                ],
-                [
-                  0.1,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.09,
-                  0.13,
-                  0.11,
-                  0.12,
-                  0.1,
-                  0.11
-                ],
-                {
-                  "methodTau": "REML",
-                  "methodTauCi": "J",
-                  "level": 0.95,
-                  "levelMa": 0.95,
-                  "levelPredict": 0.95,
-                  "levelHetstat": 0.95
-                }
-              ]
-            },
-            {}
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "pageTest",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              [
-                4,
-                5,
-                6
-              ],
-              [
-                5,
-                6,
-                7
-              ],
-              [
-                3,
-                4,
-                5
-              ],
-              [
-                6,
-                7,
-                8
-              ]
-            ],
-            {
-              "alternative": "two.sided",
-              "naAction": "omit"
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "erfc",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            0.5
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "ewma",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              11,
-              12,
-              9,
-              11,
-              10
-            ],
-            {
-              "lambda": 0.2,
-              "nsigmas": 3
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "medianChart",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              10,
-              12,
-              11,
-              14,
-              13,
-              15
-            ],
-            [
-              "A",
-              "A",
-              "A",
-              "B",
-              "B",
-              "B"
-            ]
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "readTable",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            "x,y\n1,2\n3,4\n5,6",
-            {
-              "header": true,
-              "sep": ",",
-              "numerals": "allow.loss",
-              "checkNames": true,
-              "stripWhite": false,
-              "blankLinesSkip": true,
-              "allowEscapes": false,
-              "flush": false,
-              "stringsAsFactors": false,
-              "tryLogical": true,
-              "strict": false
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "print",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "estimate": 1.25,
-              "pValue": 0.03
-            },
-            {
-              "as": "text",
-              "digits": 4,
-              "full": false,
-              "explain": false,
-              "backtransf": true
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "toBlocks",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "estimate": 1.25,
-              "pValue": 0.03
-            },
-            {
-              "as": "text",
-              "digits": 4,
-              "full": false,
-              "explain": false,
-              "backtransf": true
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "lda",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              [
-                1,
-                2
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                1.5,
-                2.2
-              ],
-              [
-                2.2,
-                1.7
-              ],
-              [
-                0.8,
-                1.5
-              ],
-              [
-                1.7,
-                0.8
-              ],
-              [
-                5,
-                6
-              ],
-              [
-                6,
-                5
-              ],
-              [
-                5.5,
-                6.2
-              ],
-              [
-                6.2,
-                5.7
-              ],
-              [
-                4.8,
-                5.5
-              ],
-              [
-                5.7,
-                4.8
-              ]
-            ],
-            [
-              "A",
-              "A",
-              "A",
-              "A",
-              "A",
-              "A",
-              "B",
-              "B",
-              "B",
-              "B",
-              "B",
-              "B"
-            ],
-            {
-              "method": "moment",
-              "tol": 0.0001,
-              "CV": false,
-              "naAction": "omit"
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "manova",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            "cbind(y1, y2) ~ group",
-            {
-              "y1": [
-                1,
-                2,
-                1.5,
-                2.2,
-                0.8,
-                1.7,
-                5,
-                6,
-                5.5,
-                6.2,
-                4.8,
-                5.7
-              ],
-              "y2": [
-                2,
-                1,
-                2.2,
-                1.7,
-                1.5,
-                0.8,
-                6,
-                5,
-                6.2,
-                5.7,
-                5.5,
-                4.8
-              ],
-              "group": [
-                "A",
-                "A",
-                "A",
-                "A",
-                "A",
-                "A",
-                "B",
-                "B",
-                "B",
-                "B",
-                "B",
-                "B"
-              ]
-            },
-            {
-              "tol": 1e-7,
-              "naAction": "omit"
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "predictRma",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "rma",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22
-                ],
-                [
-                  0.01,
-                  0.012,
-                  0.014,
-                  0.011,
-                  0.013
-                ],
-                {
-                  "method": "REML",
-                  "intercept": true,
-                  "test": "z",
-                  "level": 95,
-                  "control": {
-                    "threshold": 0.00001,
-                    "maxiter": 100,
-                    "stepadj": 1,
-                    "tol": 1e-14
-                  }
-                }
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "regtest",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "rma",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22
-                ],
-                [
-                  0.01,
-                  0.012,
-                  0.014,
-                  0.011,
-                  0.013
-                ],
-                {
-                  "method": "REML",
-                  "intercept": true,
-                  "test": "z",
-                  "level": 95,
-                  "control": {
-                    "threshold": 0.00001,
-                    "maxiter": 100,
-                    "stepadj": 1,
-                    "tol": 1e-14
-                  }
-                }
-              ]
-            },
-            [
-              0.01,
-              0.012,
-              0.014,
-              0.011,
-              0.013
-            ],
-            {
-              "model": "rma",
-              "predictor": "sei",
-              "level": 95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "baujatPlotData",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "rma",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22
-                ],
-                [
-                  0.01,
-                  0.012,
-                  0.014,
-                  0.011,
-                  0.013
-                ],
-                {
-                  "method": "REML",
-                  "intercept": true,
-                  "test": "z",
-                  "level": 95,
-                  "control": {
-                    "threshold": 0.00001,
-                    "maxiter": 100,
-                    "stepadj": 1,
-                    "tol": 1e-14
-                  }
-                }
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "coxZph",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "coxph",
-              "args": [
-                [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6,
-                  7,
-                  8,
-                  9,
-                  10
-                ],
-                [
-                  1,
-                  0,
-                  1,
-                  1,
-                  0,
-                  1,
-                  0,
-                  1,
-                  1,
-                  0
-                ],
-                [
-                  [
-                    1
-                  ],
-                  [
-                    2
-                  ],
-                  [
-                    1.5
-                  ],
-                  [
-                    2.5
-                  ],
-                  [
-                    3
-                  ],
-                  [
-                    2.2
-                  ],
-                  [
-                    3.5
-                  ],
-                  [
-                    4
-                  ],
-                  [
-                    3.2
-                  ],
-                  [
-                    4.5
-                  ]
-                ],
-                {
-                  "ties": "efron",
-                  "control": {
-                    "eps": 1e-9,
-                    "iterMax": 20,
-                    "tolerChol": 2,
-                    "timefix": true
-                  },
-                  "nocenter": [
-                    -1,
-                    0,
-                    1
-                  ],
-                  "confLevel": 0.95
-                }
-              ]
-            },
-            {
-              "transform": "km",
-              "collapseTerms": true,
-              "global": true
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "anova",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "lm",
-              "args": [
-                "y ~ x",
-                {
-                  "y": [
-                    1.2,
-                    1.8,
-                    2.4,
-                    2.9,
-                    3.5,
-                    4.1
-                  ],
-                  "x": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "naAction": "omit"
-                }
-              ]
-            },
-            {
-              "$call": "lm",
-              "args": [
-                "y ~ 1",
-                {
-                  "y": [
-                    1.2,
-                    1.8,
-                    2.4,
-                    2.9,
-                    3.5,
-                    4.1
-                  ],
-                  "x": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "naAction": "omit"
-                }
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "timeROCAucDiff",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "timeROC",
-              "args": [
-                [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6,
-                  7,
-                  8,
-                  9,
-                  10
-                ],
-                [
-                  1,
-                  0,
-                  1,
-                  1,
-                  0,
-                  1,
-                  0,
-                  1,
-                  1,
-                  0
-                ],
-                [
-                  0.2,
-                  0.3,
-                  0.1,
-                  0.5,
-                  0.4,
-                  0.6,
-                  0.2,
-                  0.7,
-                  0.8,
-                  0.5
-                ],
-                {
-                  "times": [
-                    2,
-                    4,
-                    6
-                  ],
-                  "cause": 1,
-                  "weighting": "marginal",
-                  "iid": false,
-                  "roc": true
-                }
-              ]
-            },
-            {
-              "$call": "timeROC",
-              "args": [
-                [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6,
-                  7,
-                  8,
-                  9,
-                  10
-                ],
-                [
-                  1,
-                  0,
-                  1,
-                  1,
-                  0,
-                  1,
-                  0,
-                  1,
-                  1,
-                  0
-                ],
-                [
-                  0.2,
-                  0.3,
-                  0.1,
-                  0.5,
-                  0.4,
-                  0.6,
-                  0.2,
-                  0.7,
-                  0.8,
-                  0.5
-                ],
-                {
-                  "times": [
-                    2,
-                    4,
-                    6
-                  ],
-                  "cause": 1,
-                  "weighting": "marginal",
-                  "iid": false,
-                  "roc": true
-                }
-              ]
-            },
-            {
-              "level": 0.95
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "emmConfint",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "emmeans",
-              "args": [
-                {
-                  "$call": "lm",
-                  "args": [
-                    "y ~ group",
-                    {
-                      "y": [
-                        1.1,
-                        1.8,
-                        2,
-                        2.4,
-                        3.1,
-                        3.5,
-                        4,
-                        4.4,
-                        4.8,
-                        5.1,
-                        5.7,
-                        6
-                      ],
-                      "group": [
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B"
-                      ],
-                      "cls": [
-                        "low",
-                        "low",
-                        "mid",
-                        "low",
-                        "mid",
-                        "mid",
-                        "mid",
-                        "high",
-                        "high",
-                        "high",
-                        "mid",
-                        "high"
-                      ],
-                      "x": [
-                        1,
-                        2,
-                        3,
-                        4,
-                        5,
-                        6,
-                        7,
-                        8,
-                        9,
-                        10,
-                        11,
-                        12
-                      ]
-                    },
-                    {
-                      "naAction": "omit"
-                    }
-                  ]
-                },
-                [
-                  "group"
-                ],
-                {
-                  "weights": "equal",
-                  "covReduce": "mean",
-                  "covKeep": 2,
-                  "wtNuis": "equal",
-                  "lmerDf": "kenward-roger",
-                  "multName": "rep.meas",
-                  "mode": "latent"
-                }
-              ]
-            },
-            {
-              "level": 0.95,
-              "null": 0,
-              "side": 0,
-              "delta": 0
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "emmSummary",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "emmeans",
-              "args": [
-                {
-                  "$call": "lm",
-                  "args": [
-                    "y ~ group",
-                    {
-                      "y": [
-                        1.1,
-                        1.8,
-                        2,
-                        2.4,
-                        3.1,
-                        3.5,
-                        4,
-                        4.4,
-                        4.8,
-                        5.1,
-                        5.7,
-                        6
-                      ],
-                      "group": [
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B"
-                      ],
-                      "cls": [
-                        "low",
-                        "low",
-                        "mid",
-                        "low",
-                        "mid",
-                        "mid",
-                        "mid",
-                        "high",
-                        "high",
-                        "high",
-                        "mid",
-                        "high"
-                      ],
-                      "x": [
-                        1,
-                        2,
-                        3,
-                        4,
-                        5,
-                        6,
-                        7,
-                        8,
-                        9,
-                        10,
-                        11,
-                        12
-                      ]
-                    },
-                    {
-                      "naAction": "omit"
-                    }
-                  ]
-                },
-                [
-                  "group"
-                ],
-                {
-                  "weights": "equal",
-                  "covReduce": "mean",
-                  "covKeep": 2,
-                  "wtNuis": "equal",
-                  "lmerDf": "kenward-roger",
-                  "multName": "rep.meas",
-                  "mode": "latent"
-                }
-              ]
-            },
-            {
-              "level": 0.95,
-              "null": 0,
-              "side": 0,
-              "delta": 0
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "emmTest",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "emmeans",
-              "args": [
-                {
-                  "$call": "lm",
-                  "args": [
-                    "y ~ group",
-                    {
-                      "y": [
-                        1.1,
-                        1.8,
-                        2,
-                        2.4,
-                        3.1,
-                        3.5,
-                        4,
-                        4.4,
-                        4.8,
-                        5.1,
-                        5.7,
-                        6
-                      ],
-                      "group": [
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B"
-                      ],
-                      "cls": [
-                        "low",
-                        "low",
-                        "mid",
-                        "low",
-                        "mid",
-                        "mid",
-                        "mid",
-                        "high",
-                        "high",
-                        "high",
-                        "mid",
-                        "high"
-                      ],
-                      "x": [
-                        1,
-                        2,
-                        3,
-                        4,
-                        5,
-                        6,
-                        7,
-                        8,
-                        9,
-                        10,
-                        11,
-                        12
-                      ]
-                    },
-                    {
-                      "naAction": "omit"
-                    }
-                  ]
-                },
-                [
-                  "group"
-                ],
-                {
-                  "weights": "equal",
-                  "covReduce": "mean",
-                  "covKeep": 2,
-                  "wtNuis": "equal",
-                  "lmerDf": "kenward-roger",
-                  "multName": "rep.meas",
-                  "mode": "latent"
-                }
-              ]
-            },
-            {
-              "level": 0.95,
-              "null": 0,
-              "side": 0,
-              "delta": 0
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "regrid",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "emmeans",
-              "args": [
-                {
-                  "$call": "lm",
-                  "args": [
-                    "y ~ group",
-                    {
-                      "y": [
-                        1.1,
-                        1.8,
-                        2,
-                        2.4,
-                        3.1,
-                        3.5,
-                        4,
-                        4.4,
-                        4.8,
-                        5.1,
-                        5.7,
-                        6
-                      ],
-                      "group": [
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "A",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B",
-                        "B"
-                      ],
-                      "cls": [
-                        "low",
-                        "low",
-                        "mid",
-                        "low",
-                        "mid",
-                        "mid",
-                        "mid",
-                        "high",
-                        "high",
-                        "high",
-                        "mid",
-                        "high"
-                      ],
-                      "x": [
-                        1,
-                        2,
-                        3,
-                        4,
-                        5,
-                        6,
-                        7,
-                        8,
-                        9,
-                        10,
-                        11,
-                        12
-                      ]
-                    },
-                    {
-                      "naAction": "omit"
-                    }
-                  ]
-                },
-                [
-                  "group"
-                ],
-                {
-                  "weights": "equal",
-                  "covReduce": "mean",
-                  "covKeep": 2,
-                  "wtNuis": "equal",
-                  "lmerDf": "kenward-roger",
-                  "multName": "rep.meas",
-                  "mode": "latent"
-                }
-              ]
-            },
-            {
-              "transform": "response",
-              "biasAdjust": false
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
       "name": "multinomAnova",
       "subpaths": [
         "."
@@ -3849,6 +3297,542 @@
       ]
     },
     {
+      "name": "cvGlmnet",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                0.8414709848078965
+              ],
+              [
+                1,
+                0.9092974268256817
+              ],
+              [
+                1.5,
+                0.1411200080598672
+              ],
+              [
+                2,
+                -0.7568024953079282
+              ],
+              [
+                2.5,
+                -0.9589242746631385
+              ],
+              [
+                3,
+                -0.27941549819892586
+              ],
+              [
+                3.5,
+                0.6569865987187891
+              ],
+              [
+                4,
+                0.9893582466233818
+              ],
+              [
+                4.5,
+                0.4121184852417566
+              ],
+              [
+                5,
+                -0.5440211108893698
+              ],
+              [
+                5.5,
+                -0.9999902065507035
+              ],
+              [
+                6,
+                -0.5365729180004349
+              ],
+              [
+                6.5,
+                0.4201670368266409
+              ],
+              [
+                7,
+                0.9906073556948704
+              ],
+              [
+                7.5,
+                0.6502878401571168
+              ],
+              [
+                8,
+                -0.2879033166650653
+              ],
+              [
+                8.5,
+                -0.9613974918795568
+              ],
+              [
+                9,
+                -0.750987246771676
+              ],
+              [
+                9.5,
+                0.14987720966295234
+              ]
+            ],
+            [
+              1.2,
+              1.408060461173628,
+              1.5167706326905717,
+              1.7020015006799107,
+              2.069271275827278,
+              2.5567324370926454,
+              2.992034057330073,
+              3.250780450868661,
+              3.370899993238277,
+              3.5177739476230645,
+              3.8321856941847097,
+              4.30088513959761,
+              4.768770791746498,
+              5.08148935629004,
+              5.227347443641567,
+              5.348062417428236,
+              5.608468103935323,
+              6.04496733238968,
+              6.532063341648816,
+              6.897740923637334
+            ],
+            {
+              "maxit": 100000,
+              "foldid": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                1,
+                2,
+                3,
+                4,
+                5,
+                1,
+                2,
+                3,
+                4,
+                5,
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "polrSummary",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "polr",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    "low",
+                    "low",
+                    "mid",
+                    "low",
+                    "mid",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid"
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ]
+                },
+                {
+                  "method": "logistic",
+                  "levels": {
+                    "y": [
+                      "low",
+                      "mid",
+                      "high"
+                    ]
+                  },
+                  "maxit": 2000,
+                  "reltol": 1e-15,
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "polrVcov",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "polr",
+              "args": [
+                "y ~ x",
+                {
+                  "y": [
+                    "low",
+                    "low",
+                    "mid",
+                    "low",
+                    "mid",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid",
+                    "high",
+                    "high",
+                    "mid"
+                  ],
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12
+                  ]
+                },
+                {
+                  "method": "logistic",
+                  "levels": {
+                    "y": [
+                      "low",
+                      "mid",
+                      "high"
+                    ]
+                  },
+                  "maxit": 2000,
+                  "reltol": 1e-15,
+                  "naAction": "omit"
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "btm",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "p1": [
+                "A",
+                "B",
+                "A",
+                "C",
+                "B",
+                "A",
+                "C",
+                "B",
+                "A",
+                "C",
+                "B",
+                "C"
+              ],
+              "p2": [
+                "B",
+                "C",
+                "C",
+                "A",
+                "A",
+                "B",
+                "B",
+                "A",
+                "C",
+                "A",
+                "C",
+                "B"
+              ],
+              "win": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "outcome": "win",
+              "player1": "p1",
+              "player2": "p2",
+              "link": "logit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "ewma",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              11,
+              12,
+              9,
+              11,
+              10
+            ],
+            {
+              "lambda": 0.2,
+              "nsigmas": 3
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "medianChart",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              11,
+              14,
+              13,
+              15
+            ],
+            [
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "lda",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1.5,
+                2.2
+              ],
+              [
+                2.2,
+                1.7
+              ],
+              [
+                0.8,
+                1.5
+              ],
+              [
+                1.7,
+                0.8
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                5.5,
+                6.2
+              ],
+              [
+                6.2,
+                5.7
+              ],
+              [
+                4.8,
+                5.5
+              ],
+              [
+                5.7,
+                4.8
+              ]
+            ],
+            [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            {
+              "method": "moment",
+              "tol": 0.0001,
+              "CV": false,
+              "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "manova",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            "cbind(y1, y2) ~ group",
+            {
+              "y1": [
+                1,
+                2,
+                1.5,
+                2.2,
+                0.8,
+                1.7,
+                5,
+                6,
+                5.5,
+                6.2,
+                4.8,
+                5.7
+              ],
+              "y2": [
+                2,
+                1,
+                2.2,
+                1.7,
+                1.5,
+                0.8,
+                6,
+                5,
+                6.2,
+                5.7,
+                5.5,
+                4.8
+              ],
+              "group": [
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "B",
+                "B",
+                "B",
+                "B",
+                "B",
+                "B"
+              ]
+            },
+            {
+              "tol": 1e-7,
+              "naAction": "omit"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
       "name": "naiveBayesPredict",
       "subpaths": [
         "."
@@ -3911,6 +3895,108 @@
               "threshold": 0.001,
               "eps": 0
             }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "kmeans",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1.2,
+                0.9
+              ],
+              [
+                0.8,
+                1.1
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                8.2,
+                7.9
+              ],
+              [
+                7.8,
+                8.1
+              ]
+            ],
+            2,
+            {}
+          ],
+          "source": "manual",
+          "deterministic": false
+        }
+      ]
+    },
+    {
+      "name": "baujatPlotData",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "rma",
+              "args": [
+                [
+                  0.12,
+                  0.18,
+                  0.25,
+                  0.31,
+                  0.22
+                ],
+                [
+                  0.01,
+                  0.012,
+                  0.014,
+                  0.011,
+                  0.013
+                ],
+                {
+                  "method": "REML",
+                  "intercept": true,
+                  "test": "z",
+                  "level": 95,
+                  "control": {
+                    "threshold": 0.00001,
+                    "maxiter": 100,
+                    "stepadj": 1,
+                    "tol": 1e-14
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "erfc",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            0.5
           ],
           "source": "manual",
           "deterministic": true
@@ -4133,478 +4219,6 @@
       ]
     },
     {
-      "name": "cvGlmnet",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0.5,
-                0.8414709848078965
-              ],
-              [
-                1,
-                0.9092974268256817
-              ],
-              [
-                1.5,
-                0.1411200080598672
-              ],
-              [
-                2,
-                -0.7568024953079282
-              ],
-              [
-                2.5,
-                -0.9589242746631385
-              ],
-              [
-                3,
-                -0.27941549819892586
-              ],
-              [
-                3.5,
-                0.6569865987187891
-              ],
-              [
-                4,
-                0.9893582466233818
-              ],
-              [
-                4.5,
-                0.4121184852417566
-              ],
-              [
-                5,
-                -0.5440211108893698
-              ],
-              [
-                5.5,
-                -0.9999902065507035
-              ],
-              [
-                6,
-                -0.5365729180004349
-              ],
-              [
-                6.5,
-                0.4201670368266409
-              ],
-              [
-                7,
-                0.9906073556948704
-              ],
-              [
-                7.5,
-                0.6502878401571168
-              ],
-              [
-                8,
-                -0.2879033166650653
-              ],
-              [
-                8.5,
-                -0.9613974918795568
-              ],
-              [
-                9,
-                -0.750987246771676
-              ],
-              [
-                9.5,
-                0.14987720966295234
-              ]
-            ],
-            [
-              1.2,
-              1.408060461173628,
-              1.5167706326905717,
-              1.7020015006799107,
-              2.069271275827278,
-              2.5567324370926454,
-              2.992034057330073,
-              3.250780450868661,
-              3.370899993238277,
-              3.5177739476230645,
-              3.8321856941847097,
-              4.30088513959761,
-              4.768770791746498,
-              5.08148935629004,
-              5.227347443641567,
-              5.348062417428236,
-              5.608468103935323,
-              6.04496733238968,
-              6.532063341648816,
-              6.897740923637334
-            ],
-            {
-              "maxit": 100000,
-              "foldid": [
-                1,
-                2,
-                3,
-                4,
-                5,
-                1,
-                2,
-                3,
-                4,
-                5,
-                1,
-                2,
-                3,
-                4,
-                5,
-                1,
-                2,
-                3,
-                4,
-                5
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "confintRmaMv",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "rmaMv",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16
-                ],
-                [
-                  [
-                    0.01,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0.012,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0.014,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0.011,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0.013,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0.015
-                  ]
-                ],
-                {
-                  "data": {
-                    "study": [
-                      "A",
-                      "A",
-                      "B",
-                      "B",
-                      "C",
-                      "C"
-                    ]
-                  },
-                  "random": "~1 | study",
-                  "intercept": true,
-                  "struct": "CS",
-                  "method": "REML",
-                  "test": "z",
-                  "level": 95,
-                  "control": {
-                    "maxiter": 1000
-                  }
-                }
-              ]
-            },
-            {
-              "tau2": 1
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "profileRmaMv",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "rmaMv",
-              "args": [
-                [
-                  0.12,
-                  0.18,
-                  0.25,
-                  0.31,
-                  0.22,
-                  0.16
-                ],
-                [
-                  [
-                    0.01,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0.012,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0.014,
-                    0,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0.011,
-                    0,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0.013,
-                    0
-                  ],
-                  [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0.015
-                  ]
-                ],
-                {
-                  "data": {
-                    "study": [
-                      "A",
-                      "A",
-                      "B",
-                      "B",
-                      "C",
-                      "C"
-                    ]
-                  },
-                  "random": "~1 | study",
-                  "intercept": true,
-                  "struct": "CS",
-                  "method": "REML",
-                  "test": "z",
-                  "level": 95,
-                  "control": {
-                    "maxiter": 1000
-                  }
-                }
-              ]
-            },
-            {
-              "tau2": 1,
-              "steps": 20
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "polrSummary",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "polr",
-              "args": [
-                "y ~ x",
-                {
-                  "y": [
-                    "low",
-                    "low",
-                    "mid",
-                    "low",
-                    "mid",
-                    "mid",
-                    "high",
-                    "high",
-                    "mid",
-                    "high",
-                    "high",
-                    "mid"
-                  ],
-                  "x": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
-                    11,
-                    12
-                  ]
-                },
-                {
-                  "method": "logistic",
-                  "levels": {
-                    "y": [
-                      "low",
-                      "mid",
-                      "high"
-                    ]
-                  },
-                  "maxit": 2000,
-                  "reltol": 1e-15,
-                  "naAction": "omit"
-                }
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "polrVcov",
-      "subpaths": [
-        "."
-      ],
-      "calls": [
-        {
-          "args": [
-            {
-              "$call": "polr",
-              "args": [
-                "y ~ x",
-                {
-                  "y": [
-                    "low",
-                    "low",
-                    "mid",
-                    "low",
-                    "mid",
-                    "mid",
-                    "high",
-                    "high",
-                    "mid",
-                    "high",
-                    "high",
-                    "mid"
-                  ],
-                  "x": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
-                    11,
-                    12
-                  ]
-                },
-                {
-                  "method": "logistic",
-                  "levels": {
-                    "y": [
-                      "low",
-                      "mid",
-                      "high"
-                    ]
-                  },
-                  "maxit": 2000,
-                  "reltol": 1e-15,
-                  "naAction": "omit"
-                }
-              ]
-            }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
       "name": "confintLmer",
       "subpaths": [
         "."
@@ -4754,62 +4368,26 @@
       ]
     },
     {
-      "name": "btm",
+      "name": "readTable",
       "subpaths": [
         "."
       ],
       "calls": [
         {
           "args": [
+            "x,y\n1,2\n3,4\n5,6",
             {
-              "p1": [
-                "A",
-                "B",
-                "A",
-                "C",
-                "B",
-                "A",
-                "C",
-                "B",
-                "A",
-                "C",
-                "B",
-                "C"
-              ],
-              "p2": [
-                "B",
-                "C",
-                "C",
-                "A",
-                "A",
-                "B",
-                "B",
-                "A",
-                "C",
-                "A",
-                "C",
-                "B"
-              ],
-              "win": [
-                1,
-                0,
-                1,
-                1,
-                0,
-                1,
-                0,
-                1,
-                0,
-                1,
-                0,
-                1
-              ]
-            },
-            {
-              "outcome": "win",
-              "player1": "p1",
-              "player2": "p2",
-              "link": "logit"
+              "header": true,
+              "sep": ",",
+              "numerals": "allow.loss",
+              "checkNames": true,
+              "stripWhite": false,
+              "blankLinesSkip": true,
+              "allowEscapes": false,
+              "flush": false,
+              "stringsAsFactors": false,
+              "tryLogical": true,
+              "strict": false
             }
           ],
           "source": "manual",
@@ -4818,44 +4396,466 @@
       ]
     },
     {
-      "name": "kmeans",
+      "name": "emmConfint",
       "subpaths": [
         "."
       ],
       "calls": [
         {
           "args": [
-            [
-              [
-                1,
-                1
-              ],
-              [
-                1.2,
-                0.9
-              ],
-              [
-                0.8,
-                1.1
-              ],
-              [
-                8,
-                8
-              ],
-              [
-                8.2,
-                7.9
-              ],
-              [
-                7.8,
-                8.1
+            {
+              "$call": "emmeans",
+              "args": [
+                {
+                  "$call": "lm",
+                  "args": [
+                    "y ~ group",
+                    {
+                      "y": [
+                        1.1,
+                        1.8,
+                        2,
+                        2.4,
+                        3.1,
+                        3.5,
+                        4,
+                        4.4,
+                        4.8,
+                        5.1,
+                        5.7,
+                        6
+                      ],
+                      "group": [
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B"
+                      ],
+                      "cls": [
+                        "low",
+                        "low",
+                        "mid",
+                        "low",
+                        "mid",
+                        "mid",
+                        "mid",
+                        "high",
+                        "high",
+                        "high",
+                        "mid",
+                        "high"
+                      ],
+                      "x": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                      ]
+                    },
+                    {
+                      "naAction": "omit"
+                    }
+                  ]
+                },
+                [
+                  "group"
+                ],
+                {
+                  "weights": "equal",
+                  "covReduce": "mean",
+                  "covKeep": 2,
+                  "wtNuis": "equal",
+                  "lmerDf": "kenward-roger",
+                  "multName": "rep.meas",
+                  "mode": "latent"
+                }
               ]
-            ],
-            2,
-            {}
+            },
+            {
+              "level": 0.95,
+              "null": 0,
+              "side": 0,
+              "delta": 0
+            }
           ],
           "source": "manual",
-          "deterministic": false
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "emmSummary",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "emmeans",
+              "args": [
+                {
+                  "$call": "lm",
+                  "args": [
+                    "y ~ group",
+                    {
+                      "y": [
+                        1.1,
+                        1.8,
+                        2,
+                        2.4,
+                        3.1,
+                        3.5,
+                        4,
+                        4.4,
+                        4.8,
+                        5.1,
+                        5.7,
+                        6
+                      ],
+                      "group": [
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B"
+                      ],
+                      "cls": [
+                        "low",
+                        "low",
+                        "mid",
+                        "low",
+                        "mid",
+                        "mid",
+                        "mid",
+                        "high",
+                        "high",
+                        "high",
+                        "mid",
+                        "high"
+                      ],
+                      "x": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                      ]
+                    },
+                    {
+                      "naAction": "omit"
+                    }
+                  ]
+                },
+                [
+                  "group"
+                ],
+                {
+                  "weights": "equal",
+                  "covReduce": "mean",
+                  "covKeep": 2,
+                  "wtNuis": "equal",
+                  "lmerDf": "kenward-roger",
+                  "multName": "rep.meas",
+                  "mode": "latent"
+                }
+              ]
+            },
+            {
+              "level": 0.95,
+              "null": 0,
+              "side": 0,
+              "delta": 0
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "emmTest",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "emmeans",
+              "args": [
+                {
+                  "$call": "lm",
+                  "args": [
+                    "y ~ group",
+                    {
+                      "y": [
+                        1.1,
+                        1.8,
+                        2,
+                        2.4,
+                        3.1,
+                        3.5,
+                        4,
+                        4.4,
+                        4.8,
+                        5.1,
+                        5.7,
+                        6
+                      ],
+                      "group": [
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B"
+                      ],
+                      "cls": [
+                        "low",
+                        "low",
+                        "mid",
+                        "low",
+                        "mid",
+                        "mid",
+                        "mid",
+                        "high",
+                        "high",
+                        "high",
+                        "mid",
+                        "high"
+                      ],
+                      "x": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                      ]
+                    },
+                    {
+                      "naAction": "omit"
+                    }
+                  ]
+                },
+                [
+                  "group"
+                ],
+                {
+                  "weights": "equal",
+                  "covReduce": "mean",
+                  "covKeep": 2,
+                  "wtNuis": "equal",
+                  "lmerDf": "kenward-roger",
+                  "multName": "rep.meas",
+                  "mode": "latent"
+                }
+              ]
+            },
+            {
+              "level": 0.95,
+              "null": 0,
+              "side": 0,
+              "delta": 0
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "regrid",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "$call": "emmeans",
+              "args": [
+                {
+                  "$call": "lm",
+                  "args": [
+                    "y ~ group",
+                    {
+                      "y": [
+                        1.1,
+                        1.8,
+                        2,
+                        2.4,
+                        3.1,
+                        3.5,
+                        4,
+                        4.4,
+                        4.8,
+                        5.1,
+                        5.7,
+                        6
+                      ],
+                      "group": [
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "A",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B",
+                        "B"
+                      ],
+                      "cls": [
+                        "low",
+                        "low",
+                        "mid",
+                        "low",
+                        "mid",
+                        "mid",
+                        "mid",
+                        "high",
+                        "high",
+                        "high",
+                        "mid",
+                        "high"
+                      ],
+                      "x": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                      ]
+                    },
+                    {
+                      "naAction": "omit"
+                    }
+                  ]
+                },
+                [
+                  "group"
+                ],
+                {
+                  "weights": "equal",
+                  "covReduce": "mean",
+                  "covKeep": 2,
+                  "wtNuis": "equal",
+                  "lmerDf": "kenward-roger",
+                  "multName": "rep.meas",
+                  "mode": "latent"
+                }
+              ]
+            },
+            {
+              "transform": "response",
+              "biasAdjust": false
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "print",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "estimate": 1.25,
+              "pValue": 0.03
+            },
+            {
+              "as": "text",
+              "digits": 4,
+              "full": false,
+              "explain": false,
+              "backtransf": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "toBlocks",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "estimate": 1.25,
+              "pValue": 0.03
+            },
+            {
+              "as": "text",
+              "digits": 4,
+              "full": false,
+              "explain": false,
+              "backtransf": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
         }
       ]
     }
