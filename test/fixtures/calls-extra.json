@@ -529,7 +529,7 @@
               43.93961245283903
             ],
             {
-              "frequency": 4
+              "frequency": 1
             }
           ],
           "source": "manual",
@@ -607,7 +607,7 @@
               43.93961245283903
             ],
             {
-              "frequency": 4,
+              "frequency": 1,
               "seasonal": "additive",
               "startPeriods": 2
             }
