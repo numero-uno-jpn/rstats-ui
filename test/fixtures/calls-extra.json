@@ -11,8 +11,8 @@
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
-    "functions": 79,
-    "calls": 79
+    "functions": 80,
+    "calls": 80
   },
   "functions": [
     {
@@ -4771,6 +4771,70 @@
               "method": "profile",
               "nsim": 500,
               "bootType": "perc"
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "btm",
+      "subpaths": [
+        "."
+      ],
+      "calls": [
+        {
+          "args": [
+            {
+              "p1": [
+                "A",
+                "B",
+                "A",
+                "C",
+                "B",
+                "A",
+                "C",
+                "B",
+                "A",
+                "C",
+                "B",
+                "C"
+              ],
+              "p2": [
+                "B",
+                "C",
+                "C",
+                "A",
+                "A",
+                "B",
+                "B",
+                "A",
+                "C",
+                "A",
+                "C",
+                "B"
+              ],
+              "win": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "outcome": "win",
+              "player1": "p1",
+              "player2": "p2",
+              "link": "logit"
             }
           ],
           "source": "manual",
