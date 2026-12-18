@@ -12,7 +12,7 @@
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
   "summary": {
     "functions": 81,
-    "calls": 81
+    "calls": 83
   },
   "functions": [
     {
@@ -4094,6 +4094,125 @@
           ],
           "source": "manual",
           "deterministic": true
+        },
+        {
+          "args": [
+            [
+              {
+                "$call": "lmer",
+                "args": [
+                  "y ~ 1 + (1 | id)",
+                  {
+                    "y": [
+                      1.1,
+                      1.4,
+                      1.8,
+                      2,
+                      2.3,
+                      2.7,
+                      3,
+                      3.2,
+                      3.6,
+                      3.9,
+                      4.1,
+                      4.5
+                    ],
+                    "x": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12
+                    ],
+                    "id": [
+                      "s1",
+                      "s1",
+                      "s2",
+                      "s2",
+                      "s3",
+                      "s3",
+                      "s4",
+                      "s4",
+                      "s5",
+                      "s5",
+                      "s6",
+                      "s6"
+                    ]
+                  },
+                  {
+                    "REML": true,
+                    "naAction": "omit"
+                  }
+                ]
+              },
+              {
+                "$call": "lmer",
+                "args": [
+                  "y ~ x + (1 | id)",
+                  {
+                    "y": [
+                      1.1,
+                      1.4,
+                      1.8,
+                      2,
+                      2.3,
+                      2.7,
+                      3,
+                      3.2,
+                      3.6,
+                      3.9,
+                      4.1,
+                      4.5
+                    ],
+                    "x": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12
+                    ],
+                    "id": [
+                      "s1",
+                      "s1",
+                      "s2",
+                      "s2",
+                      "s3",
+                      "s3",
+                      "s4",
+                      "s4",
+                      "s5",
+                      "s5",
+                      "s6",
+                      "s6"
+                    ]
+                  },
+                  {
+                    "REML": true,
+                    "naAction": "omit"
+                  }
+                ]
+              }
+            ],
+            {
+              "refit": true
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
         }
       ]
     },
@@ -4237,6 +4356,127 @@
                   "naAction": "omit"
                 }
               ]
+            }
+          ],
+          "source": "manual",
+          "deterministic": true
+        },
+        {
+          "args": [
+            [
+              {
+                "$call": "glmer",
+                "args": [
+                  "y ~ 1 + (1 | id)",
+                  {
+                    "y": [
+                      1.1,
+                      1.4,
+                      1.8,
+                      2,
+                      2.3,
+                      2.7,
+                      3,
+                      3.2,
+                      3.6,
+                      3.9,
+                      4.1,
+                      4.5
+                    ],
+                    "x": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12
+                    ],
+                    "id": [
+                      "s1",
+                      "s1",
+                      "s2",
+                      "s2",
+                      "s3",
+                      "s3",
+                      "s4",
+                      "s4",
+                      "s5",
+                      "s5",
+                      "s6",
+                      "s6"
+                    ]
+                  },
+                  {
+                    "family": "gaussian",
+                    "link": "inverse",
+                    "naAction": "omit"
+                  }
+                ]
+              },
+              {
+                "$call": "glmer",
+                "args": [
+                  "y ~ x + (1 | id)",
+                  {
+                    "y": [
+                      1.1,
+                      1.4,
+                      1.8,
+                      2,
+                      2.3,
+                      2.7,
+                      3,
+                      3.2,
+                      3.6,
+                      3.9,
+                      4.1,
+                      4.5
+                    ],
+                    "x": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12
+                    ],
+                    "id": [
+                      "s1",
+                      "s1",
+                      "s2",
+                      "s2",
+                      "s3",
+                      "s3",
+                      "s4",
+                      "s4",
+                      "s5",
+                      "s5",
+                      "s6",
+                      "s6"
+                    ]
+                  },
+                  {
+                    "family": "gaussian",
+                    "link": "inverse",
+                    "naAction": "omit"
+                  }
+                ]
+              }
+            ],
+            {
+              "refit": true
             }
           ],
           "source": "manual",
