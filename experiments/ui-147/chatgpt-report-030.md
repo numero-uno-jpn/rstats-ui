@@ -10,3 +10,13 @@
 - この環境では typecheck / vitest を実行できないため、Claude による再検査が必要です。
 
 クリーンルーム確認: R / R パッケージ / GPL ソースは参照していません。本リポジトリ内のコード・fixture・metadata と指示書のみを確認しました。
+
+## check-4 対応
+
+- `test/roundtrip.test.ts` の area 順序比較で、未定義 rank を末尾扱いにし、TS18048 を解消しました。
+- `metabin`・`metacont`・`metainc`・`metagen`・`stl` の `sig-01` は `KNOWN_FAILURES` に理由 `result differs` で登録しました。1.46.0 の metadata が条件つき TSDoc 既定値を無条件の `defaultValue` と誤読したためです。rStats.js 1.47.0 の抽出で修正済みで、0.3.0 の metadata 再生成時に Claude がこの5件を外すようコメントしました。呼び出しデータは変更していません。
+- 呼び出しを修正: `coxZph` は推定可能な共変量を持つ Cox fit、`timeROCAucDiff` は両方の `timeROC` に `iid: true`、`confintRmaMv` / `profileRmaMv` は random term を持つ `rmaMv`、`holtWinters` は `frequency: 4` の4周期データ、`emmConfint` / `emmSummary` / `emmTest` / `regrid` は非順序モデルに不要な `mode`・`rescale` を渡さないようにしました。
+- `lmerAnova`・`glmerAnova` は fixture から除外しました。複数 fit が同じ data object を共有する必要がありますが、fixture の `$call` デコードは呼び出しごとに別オブジェクトを生成するため、この形式では条件を表現できません。報告対象とし、calls-extra は **79 関数・84 呼び出し** になりました。
+- `tamhaneT2Test` の既知失敗は維持しました。typecheck / vitest はこの環境から実行できないため、Claude の再検査が必要です。
+
+クリーンルーム確認: R / R パッケージ / GPL ソースは参照していません。rstats-ui の既存 metadata・fixture・試験と依頼文だけを確認しました。
