@@ -2,10 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased (0.3.0)
+## 0.3.0 - 2026-12-21
+
+For rStats.js 1.47.0 (`@numero-uno-jpn/rstats` ^1.47.0).
 
 ### Added
 
+- Metadata of the 925 functions generated from rStats.js v1.47.0: descriptions of every result field, of the
+  overloads and of the arguments and options that 1.46.0 had without one, and the warnings each function can emit;
+  the new texts translated into the seven languages with anthropic/claude-haiku-5.5. Defaults stated for some cases
+  only ("default X for A, else Y") or as an expression ("2^-39", "1/2") are no longer read as values, so a form no
+  longer sends a wrong value for `methodTauCi` of the meta functions, `inner` and `outer` of `stl`, `add` of
+  `escalc`, `rmaMh` and `rmaPeto`, or `control.tolerChol` of `coxph` and `survfitCoxph`.
 - The sample passes the selected rStats.js format locale to result formatting, so warning lists can be translated by
   rStats.js 1.47.0. Warning lists have a dedicated `result-warnings` class; the original `result.warnings` strings
   remain unchanged.

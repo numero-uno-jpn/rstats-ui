@@ -3,10 +3,10 @@
   "generatedBy": "manual T3 calls for rStats.js 1.46.0",
   "rstats": {
     "name": "@numero-uno-jpn/rstats",
-    "version": "1.46.0",
-    "commit": "6c927d8bc716b1feda16566366c8e9cc40e3ceb2",
-    "ref": "v1.46.0",
-    "tag": "v1.46.0",
+    "version": "1.47.0",
+    "commit": "d93b7ab32af4eb87ca3465e471e0e8749ddf59b4",
+    "ref": "v1.47.0",
+    "tag": "v1.47.0",
     "srcEqualsTag": true
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",

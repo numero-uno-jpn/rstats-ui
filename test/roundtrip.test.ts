@@ -246,19 +246,10 @@ function roundTrip(
 // Extraction was fixed in rStats.js 1.47.0; remove these entries when regenerating metadata for 0.3.0.
 // tamhaneT2Test remains known: fuzz1351 supplies an undefined group label outside GroupLabel[].
 // (The library tolerates it.)
+// (the 9 failures of 1.46.0's metadata, its conditional and expression defaults read as values: metabin, metacont,
+// metainc, metagen and stl's, rmaMh and rmaPeto's add, coxph and survfitCoxph's tolerChol, are gone with the
+// metadata of rStats.js 1.47.0)
 const KNOWN_FAILURES = new Map([
-  ["metabin", "result differs"],
-  ["metacont", "result differs"],
-  ["metainc", "result differs"],
-  ["metagen", "result differs"],
-  ["stl", "result differs"],
-  // 1.46.0 metadata misread "default 1/2" as 1 for add (actual 0.5),
-  // and 2^-39 as 2 for Cox tolerChol. Fixed by rStats.js 1.47.0 extraction;
-  // Claude should remove these when regenerating metadata for 0.3.0.
-  ["rmaMh", "result differs"],
-  ["rmaPeto", "result differs"],
-  ["coxph", "the recorded call throws here"],
-  ["survfitCoxph", "the recorded call throws here"],
   ["tamhaneT2Test", "no overload rebuilds the call"],
 ]);
 
