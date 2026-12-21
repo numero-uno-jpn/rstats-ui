@@ -1,0 +1,6 @@
+[
+ {
+  "test": "test/roundtrip.test.ts > round trip of the recorded and manual calls covers the functions of the fixture",
+  "message": "AssertionError: expected [ …(16) ] to deeply equal []"
+ }
+]

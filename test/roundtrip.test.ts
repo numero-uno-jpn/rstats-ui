@@ -1,6 +1,6 @@
-// The round trip over every function with a recorded base call (test/fixtures/calls.json, written by rStats.js's
-// scripts/rstats-cs/export-base-calls.mjs through scripts/build-metadata.mjs --calls): the call's arguments become form
-// values (argumentsToFormValues), the form values become arguments again (buildFunctionArguments), and
+// The round trip over the recorded base calls (test/fixtures/calls.json) and the manual calls for functions the
+// exporter skipped (test/fixtures/calls-extra.json): the call's arguments become form values
+// (argumentsToFormValues), the form values become arguments again (buildFunctionArguments), and
 // - the rebuilt arguments equal the original ones without the values equal to a documented default;
 // - calling the function with them gives the same result as the direct call (for a random function: both succeed).
 // Calls that do not make the round trip are sorted by reason; a reason outside KNOWN_REASONS fails the test.
@@ -14,7 +14,7 @@ import {
   resolveUiDefinition,
 } from "../src/index.js";
 import type { ResolvedUiDefinition, UiFunctionMetadata } from "../src/index.js";
-import { allMetadata } from "./helpers/metadata.js";
+import { allMetadata, metadataIndex } from "./helpers/metadata.js";
 import { rstatsFunction } from "./helpers/rstats.js";
 
 interface RecordedCall {
@@ -24,13 +24,20 @@ interface RecordedCall {
   readonly fitClass?: string;
 }
 interface CallsFixture {
+  readonly formatVersion: string;
+  readonly generatedBy: string;
   readonly rstats: { readonly version: string; readonly commit?: string };
+  readonly encoding: string;
   readonly summary: Record<string, number>;
   readonly functions: readonly { readonly name: string; readonly subpaths: readonly string[]; readonly calls: readonly RecordedCall[] }[];
   readonly skipped: readonly { readonly name: string; readonly reasons: readonly string[] }[];
 }
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/calls.json", import.meta.url), "utf8")) as CallsFixture;
+const extraFixture = JSON.parse(readFileSync(new URL("./fixtures/calls-extra.json", import.meta.url), "utf8")) as CallsFixture;
+const allCalls = [...fixture.functions, ...extraFixture.functions];
+const extraNames = new Set(extraFixture.functions.map((item) => item.name));
+const remainingSkipped = fixture.skipped.filter((item) => !extraNames.has(item.name));
 const manifest = allMetadata();
 
 function decode(value: unknown): unknown {
@@ -115,6 +122,22 @@ function withoutDefaults(definition: ResolvedUiDefinition, args: readonly unknow
   return out;
 }
 
+/** Whether every optional control default is explicitly present in the recorded call. */
+function hasExplicitDefaults(definition: ResolvedUiDefinition, args: readonly unknown[]): boolean {
+  return definition.controls.filter((control) => !control.required && control.widget !== "group" &&
+    Object.hasOwn(control, "defaultValue")).every((control) => {
+    const [parameterName, ...keys] = control.path.split(".");
+    const parameter = definition.parameters.find((item) => item.name === parameterName);
+    if (!parameter) return false;
+    let value = args[parameter.position - 1];
+    for (const key of keys) {
+      if (!isPlainObject(value) || !Object.hasOwn(value, key)) return false;
+      value = value[key];
+    }
+    return isDeepStrictEqual(value, control.defaultValue);
+  });
+}
+
 /** The arguments without the values at these control paths (copies along the paths). */
 function withoutPaths(definition: ResolvedUiDefinition, args: readonly unknown[], paths: readonly string[]): unknown[] {
   const out = [...args];
@@ -143,7 +166,13 @@ type Outcome =
   | { readonly kind: "covered"; readonly overloadId: string; readonly resultCompared: boolean; readonly echo?: boolean; readonly hidden?: string }
   | { readonly kind: "failed"; readonly reason: string; readonly detail: string };
 
-function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) => unknown, call: RecordedCall): Outcome {
+function roundTrip(
+  fn: UiFunctionMetadata,
+  implementation: (...args: unknown[]) => unknown,
+  call: RecordedCall,
+  requireExplicitDefaults = false,
+  onlyOverloadId?: string,
+): Outcome {
   let args: unknown[];
   try {
     args = decode(call.args) as unknown[];
@@ -152,8 +181,12 @@ function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) 
   }
   const context = call.fitClass ? { fitClass: call.fitClass } : {};
   const attempts: string[] = [];
-  for (const overload of fn.overloads) {
+  for (const overload of fn.overloads.filter((item) => !onlyOverloadId || item.id === onlyOverloadId)) {
     const definition = resolveUiDefinition(manifest, fn.id, overload.id);
+    if (requireExplicitDefaults && !hasExplicitDefaults(definition, args)) {
+      attempts.push(overload.id + ": documented default value is not explicit");
+      continue;
+    }
     let values: Record<string, unknown>;
     try {
       values = argumentsToFormValues(definition, args);
@@ -209,13 +242,53 @@ function roundTrip(fn: UiFunctionMetadata, implementation: (...args: unknown[]) 
   return { kind: "failed", reason: "no overload rebuilds the call", detail: attempts.join(" | ") };
 }
 
-// Calls reviewed and accepted as outside what a form can rebuild (listed in experiments/log.md): the fuzz1351 call of
-// tamhaneT2Test gives a group label undefined, outside the declared GroupLabel[] (the library tolerates it).
-const KNOWN_FAILURES = new Map([["tamhaneT2Test", "no overload rebuilds the call"]]);
+// These five cases reflect conditional TSDoc defaults misread by the 1.46.0 metadata.
+// Extraction was fixed in rStats.js 1.47.0; remove these entries when regenerating metadata for 0.3.0.
+// tamhaneT2Test remains known: fuzz1351 supplies an undefined group label outside GroupLabel[].
+// (The library tolerates it.)
+// (the 9 failures of 1.46.0's metadata, its conditional and expression defaults read as values: metabin, metacont,
+// metainc, metagen and stl's, rmaMh and rmaPeto's add, coxph and survfitCoxph's tolerChol, are gone with the
+// metadata of rStats.js 1.47.0)
+const KNOWN_FAILURES = new Map([
+  ["tamhaneT2Test", "no overload rebuilds the call"],
+]);
 
-describe("round trip of the recorded base calls", () => {
+describe("manual round-trip fixture integrity", () => {
+  it("matches the base fixture version, skipped functions, and declared counts", () => {
+    const baseNames = new Set(fixture.functions.map((item) => item.name));
+    const skippedNames = new Set(fixture.skipped.map((item) => item.name));
+    const extraNamesList = extraFixture.functions.map((item) => item.name);
+    const callCount = extraFixture.functions.reduce((total, item) => total + item.calls.length, 0);
+
+    expect(extraFixture.rstats.version).toBe(fixture.rstats.version);
+    expect(extraFixture.formatVersion).toBe(fixture.formatVersion);
+    // This fixture is hand-authored, not emitted by the base-call exporter.
+    expect(extraFixture.generatedBy).toBe("manual T3 calls for rStats.js 1.46.0");
+    expect(extraFixture.encoding).toEqual(fixture.encoding);
+    expect(extraFixture.skipped).toEqual([]);
+    expect(extraFixture.summary).toEqual({ functions: extraFixture.functions.length, calls: callCount });
+    expect(new Set(extraNamesList).size).toBe(extraNamesList.length);
+    expect(extraNamesList.filter((name) => baseNames.has(name))).toEqual([]);
+    expect(extraNamesList.filter((name) => !skippedNames.has(name))).toEqual([]);
+    const metadataByName = new Map(manifest.functions.map((item) => [item.name, item]));
+    expect(extraFixture.functions.every((item) =>
+      JSON.stringify(item.subpaths) === JSON.stringify(metadataByName.get(item.name)?.subpaths))).toBe(true);
+    expect(extraFixture.functions.every((item) => item.calls.length > 0 &&
+      item.calls.every((call) => Array.isArray(call.args) && call.source === "manual" &&
+        typeof call.deterministic === "boolean"))).toBe(true);
+    const areaByName = new Map(metadataIndex.functions.map((item) => [item.name, item.file.replace(/\.json$/, "")]));
+    const areaOrder = Object.entries(metadataIndex.areas)
+      .sort(([, a], [, b]) => (b?.functions ?? 0) - (a?.functions ?? 0))
+      .map(([area]) => area);
+    const areaRank = new Map(areaOrder.map((area, index) => [area, index]));
+    const ranks = extraFixture.functions.map((item) => areaRank.get(areaByName.get(item.name) ?? ""));
+    expect(ranks).toEqual([...ranks].sort((a, b) => (a ?? Number.POSITIVE_INFINITY) - (b ?? Number.POSITIVE_INFINITY)));
+  });
+});
+
+describe("round trip of the recorded and manual calls", () => {
   const outcomes: { name: string; outcome: Outcome }[] = [];
-  for (const entry of fixture.functions) {
+  for (const entry of allCalls) {
     const fn = manifest.functions.find((item) => item.name === entry.name &&
       (item.subpaths ?? []).some((subpath) => entry.subpaths.includes(subpath)))
       ?? manifest.functions.find((item) => item.name === entry.name);
@@ -228,7 +301,10 @@ describe("round trip of the recorded base calls", () => {
       // a function that gave two results for one call is random: two runs of its other calls may agree by chance
       // (r2dtable with a nearly fixed table), so none of its results is compared
       const random = entry.calls.some((item) => !item.deterministic);
-      outcomes.push({ name: entry.name, outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call) });
+      outcomes.push({
+        name: entry.name,
+        outcome: roundTrip(fn, implementation, random ? { ...call, deterministic: false } : call, extraNames.has(entry.name)),
+      });
     }
   }
 
@@ -237,11 +313,28 @@ describe("round trip of the recorded base calls", () => {
     const failed = outcomes.filter((item) => item.outcome.kind === "failed") as { name: string; outcome: Extract<Outcome, { kind: "failed" }> }[];
     const byReason = new Map<string, string[]>();
     for (const item of failed) byReason.set(item.outcome.reason, [...(byReason.get(item.outcome.reason) ?? []), item.name + " [" + item.outcome.detail.slice(0, 160) + "]"]);
-    const notCovered = new Set(fixture.functions.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
+    const notCovered = new Set(allCalls.map((item) => item.name).filter((name) => !coveredFunctions.has(name)));
+    const defaultOverloadSpecs = extraFixture.functions.flatMap((entry) => {
+      const fn = manifest.functions.find((item) => item.name === entry.name);
+      if (!fn) return [];
+      return fn.overloads
+        .filter((overload) => overload.controls.some((control) =>
+          !control.required && control.widget !== "group" && Object.hasOwn(control, "defaultValue")))
+        .map((overload) => ({ id: entry.name + "/" + overload.id }));
+    });
+    const coveredDefaultOverloads = new Set(outcomes.flatMap((item) =>
+      item.outcome.kind === "covered" ? [item.name + "/" + item.outcome.overloadId] : []));
+    // T3 requires at least one recorded call per function, not one per overload. Each recorded manual call
+    // is checked with requireExplicitDefaults=true by roundTrip; overloads with no matching call are reported,
+    // but are not made a separate pass/fail requirement beyond the written brief.
+    const defaultOverloadsWithoutCalls = defaultOverloadSpecs
+      .filter((item) => !coveredDefaultOverloads.has(item.id))
+      .map((item) => item.id);
     console.log(JSON.stringify({
       rstats: fixture.rstats.version,
-      fixtureFunctions: fixture.functions.length,
-      fixtureSkipped: fixture.skipped.length,
+      fixtureFunctions: allCalls.length,
+      manualFixtureFunctions: extraFixture.functions.length,
+      fixtureSkipped: remainingSkipped.length,
       calls: outcomes.length,
       coveredCalls: outcomes.length - failed.length,
       resultComparedCalls: outcomes.filter((item) => item.outcome.kind === "covered" && item.outcome.resultCompared).length,
@@ -250,6 +343,8 @@ describe("round trip of the recorded base calls", () => {
       randomCalls: outcomes.filter((item) => item.outcome.kind === "covered" && !item.outcome.resultCompared).map((item) => item.name),
       coveredFunctions: coveredFunctions.size,
       functionsWithoutACoveredCall: [...notCovered],
+      defaultBearingOverloads: defaultOverloadSpecs.length,
+      defaultOverloadsWithoutCalls,
       failedByReason: Object.fromEntries([...byReason].map(([reason, items]) => [reason, items])),
     }, null, 1));
     const unexpected = failed.filter((item) => KNOWN_FAILURES.get(item.name) !== item.outcome.reason);

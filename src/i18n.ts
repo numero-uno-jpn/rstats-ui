@@ -93,6 +93,14 @@ function canonicalLocale(locale: string): string {
   }
 }
 
+/** Uses the package's half-width punctuation convention for Simplified Chinese, without touching code spans. */
+function normalizeZhHansPunctuation(message: string): string {
+  return message.replace(/`[^`]*`|[（）：]/g, (part) => {
+    if (part.startsWith("`")) return part;
+    return part === "（" ? "(" : part === "）" ? ")" : ":";
+  });
+}
+
 function defaultFormatMessage(message: string, params?: UiMessageParams): string {
   if (!params) return message;
   return message.replace(/\{([A-Za-z_][A-Za-z0-9_.-]*)\}/g, (token, key: string) =>
@@ -180,7 +188,12 @@ export function createUiTranslator(
       for (const candidate of chain) {
         // own messages only: "constructor", "toString" ... are messages the resource does not have
         const messages = resources.get(candidate);
-        if (messages && Object.hasOwn(messages, messageId)) return formatter(messages[messageId]!, params);
+        if (messages && Object.hasOwn(messages, messageId)) {
+          const message = candidate === "zh-Hans"
+            ? normalizeZhHansPunctuation(messages[messageId]!)
+            : messages[messageId]!;
+          return formatter(message, params);
+        }
       }
       return undefined;
     },

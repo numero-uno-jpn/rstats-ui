@@ -1,8 +1,40 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may contain
-breaking changes.
+All notable changes to this project are documented in this file.
+
+## 0.3.0 - 2026-12-21
+
+For rStats.js 1.47.0 (`@numero-uno-jpn/rstats` ^1.47.0).
+
+### Added
+
+- Metadata of the 925 functions generated from rStats.js v1.47.0: descriptions of every result field, of the
+  overloads and of the arguments and options that 1.46.0 had without one, and the warnings each function can emit;
+  the new texts translated into the seven languages with anthropic/claude-haiku-5.5. Defaults stated for some cases
+  only ("default X for A, else Y") or as an expression ("2^-39", "1/2") are no longer read as values, so a form no
+  longer sends a wrong value for `methodTauCi` of the meta functions, `inner` and `outer` of `stl`, `add` of
+  `escalc`, `rmaMh` and `rmaPeto`, or `control.tolerChol` of `coxph` and `survfitCoxph`.
+- The sample passes the selected rStats.js format locale to result formatting, so warning lists can be translated by
+  rStats.js 1.47.0. Warning lists have a dedicated `result-warnings` class; the original `result.warnings` strings
+  remain unchanged.
+- The README documents warning localization through `toBlocks`, `format` and `translateWarning`, including the
+  supported UI-language to locale mapping and the English fallback for messages outside the catalog.
+- Manual round-trip calls for 81 functions across the time-series, tests, regression, mixed-model, multivariate,
+  emmeans, descriptive, format, IO, plotting and special-function areas, including fitted-model inputs built with
+  the fixture's `$call` encoding. The round-trip test includes the additional fixture alongside the recorded calls.
+
+### Changed
+
+- Simplified Chinese punctuation in the locale text is normalized to half-width punctuation.
+- Numeric `0` and `1` remain available as nominal-level candidates instead of being discarded by the level picker.
+- The six translated locales (Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese) have
+  revised terminology and help text.
+- The W6–W8 cases are treated as one call when checking the generated form's round trip.
+
+### Fixed
+
+- The sample recognizes both string and localized-object warning-list titles when assigning the warning-list class.
+- Locale selection in the sample accepts case-insensitive BCP 47 language tags, including regional variants.
 
 ## 0.2.1 - 2026-12-17
 

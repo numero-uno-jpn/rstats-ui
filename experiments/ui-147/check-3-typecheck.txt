@@ -1,0 +1,11 @@
+examples/ui-generated-app/result-view.ts(3,93): error TS2307: Cannot find module '@numero-uno-jpn/rstats-ui' or its corresponding type declarations.
+test/roundtrip.test.ts(254,25): error TS2339: Property 'formatVersion' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(254,53): error TS2339: Property 'formatVersion' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(255,25): error TS2339: Property 'generatedBy' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(255,51): error TS2339: Property 'generatedBy' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(256,25): error TS2339: Property 'encoding' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(256,51): error TS2339: Property 'encoding' does not exist on type 'CallsFixture'.
+test/roundtrip.test.ts(274,53): error TS18048: 'a' is possibly 'undefined'.
+test/roundtrip.test.ts(274,57): error TS18048: 'b' is possibly 'undefined'.
+test/roundtrip.test.ts(316,53): error TS2339: Property 'overloadId' does not exist on type 'Outcome'.
+  Property 'overloadId' does not exist on type '{ readonly kind: "failed"; readonly reason: string; readonly detail: string; }'.

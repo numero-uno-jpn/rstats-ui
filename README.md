@@ -4,13 +4,13 @@ Framework-neutral helpers that generate settings forms for the statistical funct
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`, a TypeScript statistics library
 whose results match R).
 
-**0.2.0 is experimental.** It adds levels-aware inputs and preflight for metadata generated from rStats.js 1.46.0. The API and the metadata format may change between 0.x versions.
+**0.3.0 is experimental.** Its metadata is generated from rStats.js 1.47.0 (every result field and overload described, the warnings each function can emit), and the sample shows the warnings of results in the chosen language. The API and the metadata format may change between 0.x versions.
 
 [日本語](README.ja.md) · [Guide](docs/guide.md) · [Sample app](https://numero-uno-jpn.github.io/rstats-ui/)
 
 ## What it does
 
-- **Metadata for every public function** of rStats.js 1.46.0: one entry per argument
+- **Metadata for every public function** of rStats.js 1.47.0: one entry per argument
   and option with its widget, label, help, default, choices, value range, and the condition under which it applies
   (`visibleWhen`, including the class of the fitted model). Generated from rStats.js's TypeScript declarations and its
   machine-readable specification (rStats-CS); split by area (`metadata/<area>.json`, about 3 MB in all).
@@ -44,7 +44,7 @@ npm install @numero-uno-jpn/rstats @numero-uno-jpn/rstats-ui
 ```
 
 ESM only, Node.js 22 or later, or any current browser. `@numero-uno-jpn/rstats` is a peer dependency: use the version
-the metadata describes (`metadata/index.json`, `rstats.version`: 1.46.0).
+the metadata describes (`metadata/index.json`, `rstats.version`: 1.47.0).
 
 ## Example
 
@@ -76,6 +76,21 @@ else console.log(result.errors.map((error) => formatUiInputError(error))); // "M
 Fitted models, data frames, matrices and records need an adapter from the application (a picker of its own objects);
 the [guide](docs/guide.md) shows how, lists the controls that need one, and covers conditions, value ranges and
 language switching.
+
+## Result warnings in the user's language (rStats.js 1.47.0+)
+
+Pass an rStats.js format locale to `toBlocks(result, { locale })` or `format(result, { locale })` to translate the warning list. Individual warning messages can be translated with `translateWarning(message, locale)`; the original strings in `result.warnings` are not changed. Messages absent from the warning catalog are returned in English.
+
+| UI language | rStats.js locale |
+|---|---|
+| en | none (`undefined`) |
+| ja | `localeJa` from `/format` |
+| zh-Hans | `localeZh` from `/locales` |
+| ko | `localeKo` from `/locales` |
+| es | `localeEs` from `/locales` |
+| de | `localeDe` from `/locales` |
+| fr | `localeFr` from `/locales` |
+| pt-BR | `localePt` from `/locales` |
 
 ## Sample app
 

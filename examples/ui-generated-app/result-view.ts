@@ -1,20 +1,39 @@
 import { localeJa, resolveText, type Block, type FormatLocale, type Text } from "@numero-uno-jpn/rstats/format";
-import { formatUiInputError, splitUiInlineCode, type UiInputError, type UiTranslator } from "@numero-uno-jpn/rstats-ui";
+import { localeDe, localeEs, localeFr, localeKo, localePt, localeZh } from "@numero-uno-jpn/rstats/locales";
+import { formatUiInputError, splitUiInlineCode, type UiInputError, type UiTranslator } from "../../src/index.js";
 import { sampleText } from "./sample-texts.js";
 
 /**
  * How the sample shows a result: its main numbers as small tables, from rStats.js's toBlocks (the blocks that format
- * prints: headings, lines, label-value fields, tables, lists) with the words of the chosen language (resolveText;
- * Japanese for ja, English for the other languages, as the sample's own texts), and the whole result as JSON in a
- * collapsible <details>. Everything is built from text (textContent), never innerHTML.
+ * prints: headings, lines, label-value fields, tables, lists) with the words of the chosen language (resolveText),
+ * and the whole result as JSON in a collapsible <details>. Everything is built from text (textContent), never innerHTML.
  */
 
-let japanese: FormatLocale | undefined;
-/** The words of the tables for a language: rStats.js's localeJa() for Japanese, English (undefined) otherwise. */
+const formatLocales: Partial<Record<"ja" | "zh" | "ko" | "es" | "de" | "fr" | "pt", FormatLocale>> = {};
+const formatLocaleFactories = {
+  ja: localeJa,
+  zh: localeZh,
+  ko: localeKo,
+  es: localeEs,
+  de: localeDe,
+  fr: localeFr,
+  pt: localePt,
+};
+
+/** The words of the tables for a language: its rStats.js locale, created once; English (undefined) otherwise. */
 export function formatLocaleFor(locale: string): FormatLocale | undefined {
-  if (locale !== "ja" && !locale.startsWith("ja-")) return undefined;
-  japanese ??= localeJa();
-  return japanese;
+  // BCP 47 language tags are case-insensitive (for example, zh-Hans and zh-hans).
+  const tag = locale.toLowerCase();
+  const language = tag === "ja" || tag.startsWith("ja-") ? "ja"
+    : tag === "zh" || tag.startsWith("zh-") ? "zh"
+    : tag === "ko" || tag.startsWith("ko-") ? "ko"
+    : tag === "es" || tag.startsWith("es-") ? "es"
+    : tag === "de" || tag.startsWith("de-") ? "de"
+    : tag === "fr" || tag.startsWith("fr-") ? "fr"
+    : tag === "pt" || tag.startsWith("pt-") ? "pt"
+    : undefined;
+  if (!language) return undefined;
+  return formatLocales[language] ??= formatLocaleFactories[language]();
 }
 
 // a cell that is a number (right-aligned): 1.234, -5e-08, < 0.0001, NaN, NA, Inf
@@ -78,6 +97,9 @@ export function renderBlocks(blocks: readonly Block[], locale?: FormatLocale): H
       const title = document.createElement("p");
       title.textContent = text(block.title);
       const list = document.createElement("ul");
+      const warningTitle = typeof block.title === "string" ? block.title === "warnings"
+        : "label" in block.title && block.title.label === "warnings";
+      if (warningTitle) list.className = "result-warnings";
       for (const item of block.items) list.append(Object.assign(document.createElement("li"), { textContent: item }));
       out.push(title, list);
     } else if (block.type === "note" && !block.developer) {

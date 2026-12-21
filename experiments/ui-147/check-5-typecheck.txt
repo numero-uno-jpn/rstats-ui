@@ -1,0 +1,2 @@
+test/roundtrip.test.ts(287,53): error TS18048: 'a' is possibly 'undefined'.
+test/roundtrip.test.ts(287,57): error TS18048: 'b' is possibly 'undefined'.

@@ -67,8 +67,8 @@ export function inferColumnScales(
       const integers = numbers.every(Number.isInteger);
       const nonNegative = numbers.every((value) => value >= 0);
       if (distinct.length === 2 && distinct.every((value) => value === 0 || value === 1)) {
-        scales = ["binary", "count"]; certainty = "high";
-        evidence.push("Observed numeric values are exactly 0 and 1.");
+        scales = ["binary", "count", "nominal"]; certainty = "low";
+        evidence.push("Observed numeric values are exactly 0 and 1; they may be binary, counts, or nominal category codes.");
       } else if (integers && nonNegative) {
         scales = ["count"]; certainty = "medium";
         evidence.push("All observed values are non-negative integers.");

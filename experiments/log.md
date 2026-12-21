@@ -290,3 +290,4 @@
   z value) を rStats.js の format の辞書の語 (label estimate・stdError、term "t value"・"z value") に。日本語で「推定値 標準誤差 t 値」。
 - 比較の表の 1 行目の NaN (lmerAnova・glmerAnova) と NA (nlsAnova) は rStats.js の /format の表示 (R の print.anova は空欄) → rStats.js 1.45.1 で直す。
 - 試験: typecheck、ブラウザ 61 件、手元の配信で日本語の全ボタン (ページのエラー 0)。サンプルだけの変更なので npm の版は上げない (Pages だけ)。
+- W6-8: `test` を省略した呼び出しと既定値 `"p"` を明示した呼び出しは同一のため、コード変更なしで終了 (ユーザー判断)。
