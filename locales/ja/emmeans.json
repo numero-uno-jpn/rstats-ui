@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"`emmeans` によるグリッド (または任意のグリッド)。",
 "contrast:sig-01:grid:label":"推定周辺平均",
 "contrast:sig-01:method:help":"方法、または名前で指定する係数です (`by` の群の平均ごとに 1 つ)。",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"p 値の調整",
 "contrast:sig-01:options.by:help":"`by` の変数です (既定は参照グリッドのもの)。",
 "contrast:sig-01:options.by:label":"by 変数",
+"contrast:sig-01:options.combine:help":"`simple` がリストまたは `\"each\"` のとき: 各部分を 1 つの族として扱います (R の `combine = TRUE`、リストの rbind)。調整は `adjust` (既定は \"bonferroni\") で、すべての行にわたって行い、`by` の群はありません。それ以外では効果はありません。",
+"contrast:sig-01:options.combine:label":"部分を 1 つの族に",
 "contrast:sig-01:options.exclude:help":"対比から外す水準 (どの対比でも重み 0): `by` の群の中の平均の 1 から数えた位置、\nまたはそのラベル (R の `exclude`)。`include`、\"poly\"、与えた係数、`interaction` とは使えません。",
 "contrast:sig-01:options.exclude:label":"除外する水準",
 "contrast:sig-01:options.include:help":"対比に使う水準で、ほかは外します (R の `include`、`exclude` の補集合)。",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"p 値の調整",
 "pairs:sig-01:options.by:help":"`by` の変数です (既定は参照グリッドのもの)。",
 "pairs:sig-01:options.by:label":"by 変数",
+"pairs:sig-01:options.combine:help":"`simple` がリストまたは `\"each\"` のとき: 各部分を 1 つの族として扱います (R の `combine = TRUE`、リストの rbind)。調整は `adjust` (既定は \"bonferroni\") で、すべての行にわたって行い、`by` の群はありません。それ以外では効果はありません。",
+"pairs:sig-01:options.combine:label":"部分を 1 つの族に",
 "pairs:sig-01:options.exclude:help":"対比から外す水準 (どの対比でも重み 0): `by` の群の中の平均の 1 から数えた位置、\nまたはそのラベル (R の `exclude`)。`include`、\"poly\"、与えた係数、`interaction` とは使えません。",
 "pairs:sig-01:options.exclude:label":"除外する水準",
 "pairs:sig-01:options.include:help":"対比に使う水準で、ほかは外します (R の `include`、`exclude` の補集合)。",

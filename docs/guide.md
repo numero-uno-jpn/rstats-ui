@@ -1,11 +1,11 @@
 # Generating settings forms for rStats.js
 
-`@numero-uno-jpn/rstats-ui` (0.3.0, experimental) builds the settings form of a statistical function of
+`@numero-uno-jpn/rstats-ui` (0.4.0, experimental) builds the settings form of a statistical function of
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) from generated metadata, turns the form's values into the
 function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
 drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
 
-The metadata describes one rStats.js release (1.47.0 for this package version); see [Versions](#versions).
+The metadata describes one rStats.js release (1.48.0 for this package version); see [Versions](#versions).
 
 ## 1. Install and load
 
@@ -28,7 +28,7 @@ const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
 In a browser without a bundler, fetch the same files (for example from
-`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.3.0/metadata/index.json`); the sample app does this.
+`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.4.0/metadata/index.json`); the sample app does this.
 
 ## 2. Functions and overloads
 

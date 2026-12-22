@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.4.0 - 2026-12-22
+
+For rStats.js 1.48.0 (`@numero-uno-jpn/rstats` ^1.48.0).
+
+### Added
+
+- Metadata of the 939 functions generated from rStats.js v1.48.0. New: `ciSe`, `ciSp`, `ciThresholds`,
+  `clmConvergence`, `clmSlice`, `concordance`, `cumulRmaMh`, `leave1outRmaMh`, `lmerStep`, `lsMeans`, `ranova`,
+  `rnegbin`, `simulateGlm` and `simulateLm`, and the new options of the existing functions.
+- The d, p and q functions of the distributions have a second overload whose arguments and parameters are vectors
+  (recycled as in R), and `cor`, `cov`, `covWt` and `cov2cor` have overloads for data frames or named matrices. The
+  first overload of these distribution functions is unchanged.
+- The new texts translated into the seven languages by a Claude Sonnet agent and checked by the same mechanical checks
+  as before.
+
 ## 0.3.0 - 2026-12-21
 
 For rStats.js 1.47.0 (`@numero-uno-jpn/rstats` ^1.47.0).

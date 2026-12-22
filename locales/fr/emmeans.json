@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Une grille issue de `emmeans` (ou de toute grille).",
 "contrast:sig-01:grid:label":"Grille des moyennes marginales estimées",
 "contrast:sig-01:method:help":"La méthode, ou des coefficients par nom (un par moyenne d'un groupe `by`).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"Ajustement des valeurs p",
 "contrast:sig-01:options.by:help":"Les variables `by` (par défaut : celles de la grille).",
 "contrast:sig-01:options.by:label":"Variables de groupement",
+"contrast:sig-01:options.combine:help":"Avec `simple` sous forme de liste ou `\"each\"` : les parties comme une seule famille (`combine = TRUE` de R, le rbind de la liste) : la correction est `adjust` (par défaut \"bonferroni\") sur toutes les lignes, sans groupes `by`. Sinon sans effet.",
+"contrast:sig-01:options.combine:label":"Combiner les parties",
 "contrast:sig-01:options.exclude:help":"Modalités exclues des contrastes (poids 0 dans tous) : positions à partir de 1 parmi les moyennes d'un groupe `by`, ou leurs étiquettes (`exclude` de R). Non utilisable avec `include`, \"poly\", des coefficients donnés ou `interaction`.",
 "contrast:sig-01:options.exclude:label":"Modalités exclues",
 "contrast:sig-01:options.include:help":"Les modalités comparées, les autres étant exclues (`include` de R, complémentaire de `exclude`).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"Ajustement des valeurs p",
 "pairs:sig-01:options.by:help":"Les variables `by` (par défaut : celles de la grille).",
 "pairs:sig-01:options.by:label":"Variables de groupement",
+"pairs:sig-01:options.combine:help":"Avec `simple` sous forme de liste ou `\"each\"` : les parties comme une seule famille (`combine = TRUE` de R, le rbind de la liste) : la correction est `adjust` (par défaut \"bonferroni\") sur toutes les lignes, sans groupes `by`. Sinon sans effet.",
+"pairs:sig-01:options.combine:label":"Combiner les parties",
 "pairs:sig-01:options.exclude:help":"Modalités exclues des contrastes (poids 0 dans tous) : positions à partir de 1 parmi les moyennes d'un groupe `by`, ou leurs étiquettes (`exclude` de R). Non utilisable avec `include`, \"poly\", des coefficients donnés ou `interaction`.",
 "pairs:sig-01:options.exclude:label":"Exclure les niveaux",
 "pairs:sig-01:options.include:help":"Les modalités comparées, les autres étant exclues (`include` de R, complémentaire de `exclude`).",

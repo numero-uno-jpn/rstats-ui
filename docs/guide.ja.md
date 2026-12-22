@@ -1,8 +1,8 @@
 # rStats.js の設定画面を生成する
 
-`@numero-uno-jpn/rstats-ui` (0.3.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
+`@numero-uno-jpn/rstats-ui` (0.4.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
 
-メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.47.0)。[版](#版) を見てください。
+メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.48.0)。[版](#版) を見てください。
 
 ## 1. 入れ方と読み込み
 
@@ -21,7 +21,7 @@ import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction 
 const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
-bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.3.0/metadata/index.json`)。サンプルアプリはこの方法です。
+bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.4.0/metadata/index.json`)。サンプルアプリはこの方法です。
 
 ## 2. 関数と overload
 

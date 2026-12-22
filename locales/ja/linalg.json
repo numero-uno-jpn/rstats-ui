@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"linalg","messages":{
 "add:sig-01:x:help":"左側の演算対象 (スカラー、ベクトル、または行列)。",
 "add:sig-01:x:label":"左辺",
 "add:sig-01:y:help":"右側の演算対象 (スカラー、ベクトル、または行列)。",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"行列",
 "kappa:sig-01:options.exact:help":"条件数を推定せず、正確に計算します。既定: `false` です。",
 "kappa:sig-01:options.exact:label":"正確に計算",
+"kappa:sig-01:options.invZ:help":"`exact: true` で、ノルムが `\"2\"` 以外のとき: `norm(z) * norm(invZ)` で `solve(z)` の代わりに使う `z` の逆行列です (近似でもよく、長方形の `z` では擬似逆行列、R の `inv_z`)。大きさは検査しません (R と同じ)。そのため `z` は特異でも正方でなくてもかまいません。2-ノルムのとき、および `exact` が `false` のときは無視されます。",
+"kappa:sig-01:options.invZ:label":"z の逆行列",
 "kappa:sig-01:options.method:help":"`exact` が `false` の場合の推定方法です。`\"qr\"` は、QR 分解 (`z` が横長の場合は転置したものの分解) の `R` 因子に LINPACK の `dtrco` の推定を適用します。`\"direct\"` は `1 / rcond(z)` を使います。既定: `\"qr\"` です。正方でない行列は、R と同じく、方法と `triangular` によらず `\"qr\"` の経路をとります。",
 "kappa:sig-01:options.method:label":"推定方法",
 "kappa:sig-01:options.method=\"direct\":help":"行列の rcond の逆数を使用",

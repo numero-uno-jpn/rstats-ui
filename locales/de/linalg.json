@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"linalg","messages":{
 "add:sig-01:x:help":"Linker Operand: Skalar, Vektor oder Matrix.",
 "add:sig-01:x:label":"Linker Operand",
 "add:sig-01:y:help":"Rechter Operand: Skalar, Vektor oder Matrix.",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"Matrix",
 "kappa:sig-01:options.exact:help":"Die Konditionszahl exakt statt geschätzt berechnen. Standard: `false`.",
 "kappa:sig-01:options.exact:label":"Exakte Berechnung",
+"kappa:sig-01:options.invZ:help":"Mit `exact: true` und einer anderen Norm als `\"2\"`: die Inverse von `z` (oder eine Näherung, bei rechteckigem `z` eine Pseudoinverse), die in `norm(z) * norm(invZ)` anstelle von `solve(z)` verwendet wird (`inv_z` von R). Ihre Größe wird nicht geprüft (wie in R); `z` darf dann singulär oder nicht quadratisch sein. Wird für die 2-Norm und bei `exact` gleich `false` ignoriert.",
+"kappa:sig-01:options.invZ:label":"Inverse von z",
 "kappa:sig-01:options.method:help":"Schätzmethode, wenn `exact` `false` ist: `\"qr\"` wendet die LINPACK-`dtrco`-Schätzung auf den `R`-Faktor der QR-Zerlegung an (der Transponierten, wenn `z` breit ist); `\"direct\"` verwendet `1 / rcond(z)`. Standard: `\"qr\"`. Eine Matrix, die nicht quadratisch ist, nimmt unabhängig von der Methode und von `triangular` den `\"qr\"`-Weg, wie in R.",
 "kappa:sig-01:options.method:label":"Schätzmethode",
 "kappa:sig-01:options.method=\"direct\":help":"Verwendet den Kehrwert von rcond der Matrix",

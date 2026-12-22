@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (既定。コンソールや `<pre>` 向け) または `\"markdown\"`。",
 "format:sig-01:options.as:label":"出力形式",
 "format:sig-01:options.as=\"markdown\":help":"Markdown 形式の文字",
 "format:sig-01:options.as=\"text\":help":"コンソールや pre 要素向けの平文",
+"format:sig-01:options.backtransf:help":"`exponentiate` の非推奨の別名です。`true` は \"auto\"、`false` は \"never\" です。両方を指定するとエラーになります。",
 "format:sig-01:options.backtransf:label":"逆変換",
 "format:sig-01:options.digits:help":"数の有効桁数。1 から 22 までの整数 (R の print と同じ)。既定は `4`。",
 "format:sig-01:options.digits:label":"有効桁数",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"出力形式",
 "print:sig-01:options.as=\"markdown\":help":"Markdown 形式の文字",
 "print:sig-01:options.as=\"text\":help":"コンソールや pre 要素向けのプレーンテキスト (既定)",
+"print:sig-01:options.backtransf:help":"`exponentiate` の非推奨の別名です。`true` は \"auto\"、`false` は \"never\" です。両方を指定するとエラーになります。",
 "print:sig-01:options.backtransf:label":"逆変換",
 "print:sig-01:options.digits:help":"数の有効桁数。1 から 22 までの整数 (R の print と同じ)。既定は `4`。",
 "print:sig-01:options.digits:label":"有効桁数",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"出力形式",
 "toBlocks:sig-01:options.as=\"markdown\":help":"文書向けの Markdown テキスト",
 "toBlocks:sig-01:options.as=\"text\":help":"コンソールや pre 要素向けの平文 (既定)",
+"toBlocks:sig-01:options.backtransf:help":"`exponentiate` の非推奨の別名です。`true` は \"auto\"、`false` は \"never\" です。両方を指定するとエラーになります。",
 "toBlocks:sig-01:options.backtransf:label":"逆変換",
 "toBlocks:sig-01:options.digits:help":"数の有効桁数。1 から 22 までの整数 (R の print と同じ)。既定は `4`。",
 "toBlocks:sig-01:options.digits:label":"有効桁数",

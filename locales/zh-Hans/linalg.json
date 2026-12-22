@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"linalg","messages":{
 "add:sig-01:x:help":"左操作数，为标量、向量或矩阵。",
 "add:sig-01:x:label":"左操作数",
 "add:sig-01:y:help":"右操作数，为标量、向量或矩阵。",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"矩阵",
 "kappa:sig-01:options.exact:help":"精确计算条件数，而不是估计它。默认值：`false`。",
 "kappa:sig-01:options.exact:label":"精确计算",
+"kappa:sig-01:options.invZ:help":"当 `exact: true` 且范数不是 `\"2\"` 时：在 `norm(z) * norm(invZ)` 中代替 `solve(z)` 使用的 `z` 的逆矩阵 (或其近似；对非方阵 `z` 则为伪逆) (R 的 `inv_z`)。不检查其大小 (同 R)；此时 `z` 可以是奇异矩阵或非方阵。对 2-范数以及 `exact` 为 `false` 时忽略。",
+"kappa:sig-01:options.invZ:label":"z 的逆矩阵",
 "kappa:sig-01:options.method:help":"当 `exact` 为 `false` 时的估计方法：`\"qr\"` 将 LINPACK 的 `dtrco` 估计应用于 QR 分解的 `R` 因子（若 `z` 为宽矩阵，则应用于其转置）；`\"direct\"` 使用 `1 / rcond(z)`。默认值：`\"qr\"`。与 R 一致，非方阵无论 method 与 `triangular` 取何值，都走 `\"qr\"` 路径。",
 "kappa:sig-01:options.method:label":"估计方法",
 "kappa:sig-01:options.method=\"direct\":help":"使用矩阵 rcond 的倒数",

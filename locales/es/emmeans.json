@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Una rejilla de `emmeans` (o cualquier rejilla).",
 "contrast:sig-01:grid:label":"Medias marginales estimadas",
 "contrast:sig-01:method:help":"El método, o coeficientes por nombre (uno por cada media de un grupo `by`).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"Ajuste de valores p",
 "contrast:sig-01:options.by:help":"Las variables `by` (por defecto: las de la rejilla).",
 "contrast:sig-01:options.by:label":"Variables de agrupación",
+"contrast:sig-01:options.combine:help":"Con `simple` como lista o `\"each\"`: las partes como una sola familia (`combine = TRUE` de R, el rbind de la lista): el ajuste es `adjust` (por defecto \"bonferroni\") sobre todas las filas, sin grupos `by`. En otro caso no tiene efecto.",
+"contrast:sig-01:options.combine:label":"Combinar las partes",
 "contrast:sig-01:options.exclude:help":"Niveles excluidos de los contrastes (peso 0 en todos ellos): posiciones basadas en 1 entre las medias de un grupo `by`, o sus etiquetas (`exclude` de R). No se usa con `include`, \"poly\", con coeficientes dados ni con `interaction`.",
 "contrast:sig-01:options.exclude:label":"Niveles excluidos",
 "contrast:sig-01:options.include:help":"Los niveles contrastados; los demás se omiten (`include` de R, complemento de `exclude`).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"Ajuste de valores p",
 "pairs:sig-01:options.by:help":"Las variables `by` (por defecto: las de la rejilla).",
 "pairs:sig-01:options.by:label":"Variables de agrupación",
+"pairs:sig-01:options.combine:help":"Con `simple` como lista o `\"each\"`: las partes como una sola familia (`combine = TRUE` de R, el rbind de la lista): el ajuste es `adjust` (por defecto \"bonferroni\") sobre todas las filas, sin grupos `by`. En otro caso no tiene efecto.",
+"pairs:sig-01:options.combine:label":"Combinar las partes",
 "pairs:sig-01:options.exclude:help":"Niveles excluidos de los contrastes (peso 0 en todos ellos): posiciones basadas en 1 entre las medias de un grupo `by`, o sus etiquetas (`exclude` de R). No se usa con `include`, \"poly\", con coeficientes dados ni con `interaction`.",
 "pairs:sig-01:options.exclude:label":"Excluir niveles",
 "pairs:sig-01:options.include:help":"Los niveles contrastados; los demás se omiten (`include` de R, complemento de `exclude`).",

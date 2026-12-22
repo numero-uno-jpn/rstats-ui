@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"plot","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"plot","messages":{
 "acfPlotData:sig-01:a:help":"그림 데이터로 변환할 자기상관 결과입니다.",
 "acfPlotData:sig-01:a:label":"자기상관 결과",
 "baujatPlotData:sig-01:fit:help":"연구별 기여도와 영향력을 그림으로 나타낼 적합된 메타분석 모형입니다.",

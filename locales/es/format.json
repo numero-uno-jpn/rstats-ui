@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (por defecto, para una consola o un `<pre>`) o `\"markdown\"`.",
 "format:sig-01:options.as:label":"Formato de salida",
 "format:sig-01:options.as=\"markdown\":help":"Texto Markdown",
 "format:sig-01:options.as=\"text\":help":"Texto plano para una consola o un elemento pre",
+"format:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` equivale a \"auto\" y `false` a \"never\"; indicar ambos es un error.",
 "format:sig-01:options.backtransf:label":"Transformación inversa",
 "format:sig-01:options.digits:help":"Cifras significativas de los números: un número entero de 1 a 22 (como print de R). Por defecto, `4`.",
 "format:sig-01:options.digits:label":"Cifras significativas",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"Formato de salida",
 "print:sig-01:options.as=\"markdown\":help":"Texto Markdown",
 "print:sig-01:options.as=\"text\":help":"Texto plano para una consola o un elemento pre (por defecto)",
+"print:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` equivale a \"auto\" y `false` a \"never\"; indicar ambos es un error.",
 "print:sig-01:options.backtransf:label":"Transformación inversa",
 "print:sig-01:options.digits:help":"Cifras significativas de los números: un número entero de 1 a 22 (como print de R). Por defecto, `4`.",
 "print:sig-01:options.digits:label":"Cifras significativas",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"Formato de salida",
 "toBlocks:sig-01:options.as=\"markdown\":help":"Texto Markdown para documentos",
 "toBlocks:sig-01:options.as=\"text\":help":"Texto plano para una consola o un elemento pre (por defecto)",
+"toBlocks:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` equivale a \"auto\" y `false` a \"never\"; indicar ambos es un error.",
 "toBlocks:sig-01:options.backtransf:label":"Transformación inversa",
 "toBlocks:sig-01:options.digits:help":"Cifras significativas de los números: un número entero de 1 a 22 (como print de R). Por defecto, `4`.",
 "toBlocks:sig-01:options.digits:label":"Cifras significativas",

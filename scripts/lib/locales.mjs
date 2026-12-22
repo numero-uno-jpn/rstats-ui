@@ -33,7 +33,7 @@ const SOURCE = {
   ja: "rStats.js: the Japanese API translations and the UI specification; the rest machine-translated from the English",
 };
 export const MACHINE_SOURCE = "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, "
-  + "scripts/translate-locales.mjs), samples reviewed";
+  + "scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed";
 
 /**
  * The TSDoc links of rStats.js's texts as a form shows them: `{@link X}` becomes the inline code `` `X` `` and

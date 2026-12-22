@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"Para `\"constant\"`: el valor del paso es (1 - f) y_izq + f y_der, con f en [0, 1] (en otro caso, un error, como en R). Por defecto `0`.",
 "approx:sig-01:options.f:label":"Fracción de paso f",
 "approx:sig-01:options.method:help":"`\"linear\"` (por defecto) o `\"constant\"` (función escalonada). Se acepta un prefijo único; cualquier otro valor es un error, como en R.",

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"linalg","messages":{
 "add:sig-01:x:help":"Opérande de gauche : scalaire, vecteur ou matrice.",
 "add:sig-01:x:label":"Opérande de gauche",
 "add:sig-01:y:help":"Opérande de droite : scalaire, vecteur ou matrice.",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"Matrice",
 "kappa:sig-01:options.exact:help":"Calculer le nombre de conditionnement exactement au lieu de l'estimer. Par défaut : `false`.",
 "kappa:sig-01:options.exact:label":"Calcul exact",
+"kappa:sig-01:options.invZ:help":"Avec `exact: true` et une norme autre que `\"2\"` : l’inverse de `z` (ou une approximation, un pseudo-inverse pour un `z` rectangulaire) utilisé dans `norm(z) * norm(invZ)` à la place de `solve(z)` (`inv_z` de R). Sa taille n’est pas contrôlée (comme R) ; `z` peut alors être singulière ou non carrée. Ignoré pour la norme 2 et quand `exact` vaut `false`.",
+"kappa:sig-01:options.invZ:label":"Inverse de z",
 "kappa:sig-01:options.method:help":"Méthode d'estimation lorsque `exact` vaut `false` : `\"qr\"` applique l'estimation `dtrco` de LINPACK au facteur `R` de la décomposition QR (de la transposée si `z` est large) ; `\"direct\"` utilise `1 / rcond(z)`. Par défaut : `\"qr\"`. Une matrice qui n'est pas carrée suit la voie `\"qr\"` quelle que soit la méthode et `triangular`, comme dans R.",
 "kappa:sig-01:options.method:label":"Méthode d'estimation",
 "kappa:sig-01:options.method=\"direct\":help":"Utilise l'inverse de rcond de la matrice",

@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (Standard, für eine Konsole oder ein `<pre>`) oder `\"markdown\"`.",
 "format:sig-01:options.as:label":"Ausgabeformat",
 "format:sig-01:options.as=\"markdown\":help":"Markdown-Text",
 "format:sig-01:options.as=\"text\":help":"Reiner Text für eine Konsole oder ein pre-Element",
+"format:sig-01:options.backtransf:help":"Veralteter Alias von `exponentiate`: `true` ist \"auto\" und `false` ist \"never\"; beide anzugeben ist ein Fehler.",
 "format:sig-01:options.backtransf:label":"Rücktransformation",
 "format:sig-01:options.digits:help":"Signifikante Stellen der Zahlen: eine ganze Zahl von 1 bis 22 (wie bei R print). Standard: `4`.",
 "format:sig-01:options.digits:label":"Signifikante Stellen",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"Ausgabeformat",
 "print:sig-01:options.as=\"markdown\":help":"Markdown-Text",
 "print:sig-01:options.as=\"text\":help":"Reiner Text für eine Konsole oder ein pre-Element (Standard)",
+"print:sig-01:options.backtransf:help":"Veralteter Alias von `exponentiate`: `true` ist \"auto\" und `false` ist \"never\"; beide anzugeben ist ein Fehler.",
 "print:sig-01:options.backtransf:label":"Rücktransformation",
 "print:sig-01:options.digits:help":"Signifikante Stellen der Zahlen: eine ganze Zahl von 1 bis 22 (wie bei R print). Standard: `4`.",
 "print:sig-01:options.digits:label":"Signifikante Stellen",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"Ausgabeformat",
 "toBlocks:sig-01:options.as=\"markdown\":help":"Markdown-Text für Dokumente",
 "toBlocks:sig-01:options.as=\"text\":help":"Reiner Text für eine Konsole oder ein pre-Element (Standard)",
+"toBlocks:sig-01:options.backtransf:help":"Veralteter Alias von `exponentiate`: `true` ist \"auto\" und `false` ist \"never\"; beide anzugeben ist ein Fehler.",
 "toBlocks:sig-01:options.backtransf:label":"Rücktransformation",
 "toBlocks:sig-01:options.digits:help":"Signifikante Stellen der Zahlen: eine ganze Zahl von 1 bis 22 (wie bei R print). Standard: `4`.",
 "toBlocks:sig-01:options.digits:label":"Signifikante Stellen",

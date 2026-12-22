@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (default, for a console or a `<pre>`) or `\"markdown\"`.",
 "format:sig-01:options.as:label":"Output format",
 "format:sig-01:options.as=\"markdown\":help":"Markdown text",
 "format:sig-01:options.as=\"text\":help":"Plain text for a console or pre element",
+"format:sig-01:options.backtransf:help":"Deprecated alias of `exponentiate`: `true` is \"auto\" and `false` is \"never\"; giving both is an error.",
 "format:sig-01:options.backtransf:label":"Back-transform",
 "format:sig-01:options.digits:help":"Significant digits of numbers: a whole number from 1 to 22 (as R's print). Default `4`.",
 "format:sig-01:options.digits:label":"Significant digits",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"Output format",
 "print:sig-01:options.as=\"markdown\":help":"Markdown text",
 "print:sig-01:options.as=\"text\":help":"Plain text for a console or a pre element (default)",
+"print:sig-01:options.backtransf:help":"Deprecated alias of `exponentiate`: `true` is \"auto\" and `false` is \"never\"; giving both is an error.",
 "print:sig-01:options.backtransf:label":"Back-transform",
 "print:sig-01:options.digits:help":"Significant digits of numbers: a whole number from 1 to 22 (as R's print). Default `4`.",
 "print:sig-01:options.digits:label":"Significant digits",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"Output format",
 "toBlocks:sig-01:options.as=\"markdown\":help":"Markdown text for documents",
 "toBlocks:sig-01:options.as=\"text\":help":"Plain text for a console or a pre element (default)",
+"toBlocks:sig-01:options.backtransf:help":"Deprecated alias of `exponentiate`: `true` is \"auto\" and `false` is \"never\"; giving both is an error.",
 "toBlocks:sig-01:options.backtransf:label":"Back-transform",
 "toBlocks:sig-01:options.digits:help":"Significant digits of numbers: a whole number from 1 to 22 (as R's print). Default `4`.",
 "toBlocks:sig-01:options.digits:label":"Significant digits",

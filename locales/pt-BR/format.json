@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (padrão, para console ou `<pre>`) ou `\"markdown\"`.",
 "format:sig-01:options.as:label":"Formato de saída",
 "format:sig-01:options.as=\"markdown\":help":"Texto em Markdown",
 "format:sig-01:options.as=\"text\":help":"Texto simples para console ou elemento pre",
+"format:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` é \"auto\" e `false` é \"never\"; informar ambos é um erro.",
 "format:sig-01:options.backtransf:label":"Retrotransformação",
 "format:sig-01:options.digits:help":"Dígitos significativos dos números: um inteiro de 1 a 22 (como o print do R). Padrão `4`.",
 "format:sig-01:options.digits:label":"Dígitos significativos",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"Formato de saída",
 "print:sig-01:options.as=\"markdown\":help":"Texto em Markdown",
 "print:sig-01:options.as=\"text\":help":"Texto simples para um console ou um elemento pre (padrão)",
+"print:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` é \"auto\" e `false` é \"never\"; informar ambos é um erro.",
 "print:sig-01:options.backtransf:label":"Retrotransformação",
 "print:sig-01:options.digits:help":"Dígitos significativos dos números: um inteiro de 1 a 22 (como o print do R). Padrão `4`.",
 "print:sig-01:options.digits:label":"Dígitos significativos",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"Formato de saída",
 "toBlocks:sig-01:options.as=\"markdown\":help":"Texto Markdown para documentos",
 "toBlocks:sig-01:options.as=\"text\":help":"Texto simples para um console ou um elemento pre (padrão)",
+"toBlocks:sig-01:options.backtransf:help":"Alias obsoleto de `exponentiate`: `true` é \"auto\" e `false` é \"never\"; informar ambos é um erro.",
 "toBlocks:sig-01:options.backtransf:label":"Retrotransformação",
 "toBlocks:sig-01:options.digits:help":"Dígitos significativos dos números: um inteiro de 1 a 22 (como o print do R). Padrão `4`.",
 "toBlocks:sig-01:options.digits:label":"Dígitos significativos",

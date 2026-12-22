@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"linalg","messages":{
 "add:sig-01:x:help":"Left scalar, vector, or matrix operand.",
 "add:sig-01:x:label":"Left operand",
 "add:sig-01:y:help":"Right scalar, vector, or matrix operand.",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"Matrix",
 "kappa:sig-01:options.exact:help":"Compute the condition number exactly instead of estimating it. Default: `false`.",
 "kappa:sig-01:options.exact:label":"Exact computation",
+"kappa:sig-01:options.invZ:help":"With `exact: true` and a norm other than `\"2\"`: the inverse of `z` (or an approximation, a pseudo-inverse for a\nrectangular `z`) used in `norm(z) * norm(invZ)` in place of `solve(z)` (R's `inv_z`). Its size is not checked (as\nR); `z` may then be singular or not square. Ignored for the 2-norm and when `exact` is `false`.",
+"kappa:sig-01:options.invZ:label":"Inverse of z",
 "kappa:sig-01:options.method:help":"Estimation method when `exact` is `false`: `\"qr\"` applies LINPACK's `dtrco` estimate to the `R` factor of\nthe QR decomposition (of the transpose if `z` is wide); `\"direct\"` uses `1 / rcond(z)`. Default: `\"qr\"`. A matrix\nthat is not square takes the `\"qr\"` route whatever the method and `triangular`, as in R.",
 "kappa:sig-01:options.method:label":"Estimation method",
 "kappa:sig-01:options.method=\"direct\":help":"Uses one over rcond of the matrix",

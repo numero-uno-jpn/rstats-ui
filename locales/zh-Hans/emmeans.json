@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"由 `emmeans` 生成的网格(或任意网格)。",
 "contrast:sig-01:grid:label":"估计边际均值",
 "contrast:sig-01:method:help":"对比方法，或按名称指定的系数(每个 `by` 组的均值各一个)。",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"p 值校正方法",
 "contrast:sig-01:options.by:help":"`by` 变量(默认: 网格中的变量)。",
 "contrast:sig-01:options.by:label":"分组变量",
+"contrast:sig-01:options.combine:help":"当 `simple` 为列表或 `\"each\"` 时：将各部分作为一个族 (R 的 `combine = TRUE`，即对列表做 rbind)：对全部行进行 `adjust` (默认 \"bonferroni\") 校正，不设 `by` 分组。其他情况下无效果。",
+"contrast:sig-01:options.combine:label":"合并各部分",
 "contrast:sig-01:options.exclude:help":"在对比中被排除的水平(在所有对比中权重为 0): `by` 组均值中的 1 起始位置，或其标签(对应 R 的 `exclude`)。不可与 `include`、\"poly\"、给定系数或 `interaction` 同时使用。",
 "contrast:sig-01:options.exclude:label":"排除的水平",
 "contrast:sig-01:options.include:help":"参与对比的水平，其余水平不参与(对应 R 的 `include`，即 `exclude` 的补集)。",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"p 值校正方法",
 "pairs:sig-01:options.by:help":"`by` 变量(默认: 网格中的变量)。",
 "pairs:sig-01:options.by:label":"分组变量",
+"pairs:sig-01:options.combine:help":"当 `simple` 为列表或 `\"each\"` 时：将各部分作为一个族 (R 的 `combine = TRUE`，即对列表做 rbind)：对全部行进行 `adjust` (默认 \"bonferroni\") 校正，不设 `by` 分组。其他情况下无效果。",
+"pairs:sig-01:options.combine:label":"合并各部分",
 "pairs:sig-01:options.exclude:help":"在对比中被排除的水平(在所有对比中权重为 0): `by` 组均值中的 1 起始位置，或其标签(对应 R 的 `exclude`)。不可与 `include`、\"poly\"、给定系数或 `interaction` 同时使用。",
 "pairs:sig-01:options.exclude:label":"排除水平",
 "pairs:sig-01:options.include:help":"参与对比的水平，其余水平不参与(对应 R 的 `include`，即 `exclude` 的补集)。",

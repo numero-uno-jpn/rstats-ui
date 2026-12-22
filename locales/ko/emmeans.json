@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"`emmeans`의 격자(또는 임의의 격자)입니다.",
 "contrast:sig-01:grid:label":"추정 주변평균",
 "contrast:sig-01:method:help":"방법이거나, 이름으로 지정한 계수입니다(`by` 집단의 평균마다 하나씩).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"p 값 보정",
 "contrast:sig-01:options.by:help":"`by` 변수입니다(기본값: 격자의 변수).",
 "contrast:sig-01:options.by:label":"그룹화 변수",
+"contrast:sig-01:options.combine:help":"`simple`이 목록이거나 `\"each\"`인 경우: 각 부분을 하나의 검정 집합으로 묶습니다(R의 `combine = TRUE`, 목록의 rbind): 전체 행에 `adjust`(기본값 \"bonferroni\") 보정을 적용하며 `by` 집단은 없습니다. 그 밖의 경우에는 효과가 없습니다.",
+"contrast:sig-01:options.combine:label":"부분 결합",
 "contrast:sig-01:options.exclude:help":"대비에서 제외되는 수준(모든 대비에서 가중치 0): `by` 집단의 평균 중 1부터 시작하는 위치 또는 수준 이름(R의 `exclude`). `include`, \"poly\", 주어진 계수 또는 `interaction`과 함께 쓸 수 없습니다.",
 "contrast:sig-01:options.exclude:label":"제외할 수준",
 "contrast:sig-01:options.include:help":"대비되는 수준이며, 나머지는 제외합니다(R의 `include`, `exclude`의 여집합).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"p 값 보정",
 "pairs:sig-01:options.by:help":"`by` 변수입니다(기본값: 격자의 변수).",
 "pairs:sig-01:options.by:label":"그룹화 변수",
+"pairs:sig-01:options.combine:help":"`simple`이 목록이거나 `\"each\"`인 경우: 각 부분을 하나의 검정 집합으로 묶습니다(R의 `combine = TRUE`, 목록의 rbind): 전체 행에 `adjust`(기본값 \"bonferroni\") 보정을 적용하며 `by` 집단은 없습니다. 그 밖의 경우에는 효과가 없습니다.",
+"pairs:sig-01:options.combine:label":"부분 결합",
 "pairs:sig-01:options.exclude:help":"대비에서 제외되는 수준(모든 대비에서 가중치 0): `by` 집단의 평균 중 1부터 시작하는 위치 또는 수준 이름(R의 `exclude`). `include`, \"poly\", 주어진 계수 또는 `interaction`과 함께 쓸 수 없습니다.",
 "pairs:sig-01:options.exclude:label":"제외할 수준",
 "pairs:sig-01:options.include:help":"대비되는 수준이며, 나머지는 제외합니다(R의 `include`, `exclude`의 여집합).",

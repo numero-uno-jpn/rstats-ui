@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Ein Raster aus `emmeans` (oder ein beliebiges Raster).",
 "contrast:sig-01:grid:label":"Geschätzte Randmittelwerte",
 "contrast:sig-01:method:help":"Die Methode oder die Koeffizienten nach Namen (einer pro Mittelwert einer `by`-Gruppe).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"p-Wert-Anpassung",
 "contrast:sig-01:options.by:help":"Die `by`-Variablen (Standard: die des Rasters).",
 "contrast:sig-01:options.by:label":"Gruppierungsvariablen",
+"contrast:sig-01:options.combine:help":"Mit `simple` als Liste oder `\"each\"`: die Teile als eine Familie (`combine = TRUE` von R, das rbind der Liste): Die Korrektur ist `adjust` (Standard \"bonferroni\") über alle Zeilen, ohne `by`-Gruppen. Sonst ohne Wirkung.",
+"contrast:sig-01:options.combine:label":"Teile zusammenfassen",
 "contrast:sig-01:options.exclude:help":"Aus den Kontrasten ausgeschlossene Stufen (Gewicht 0 in allen): 1-basierte Positionen unter den Mittelwerten einer `by`-Gruppe oder deren Bezeichnungen (R's `exclude`). Nicht zusammen mit `include`, \"poly\", vorgegebenen Koeffizienten oder `interaction`.",
 "contrast:sig-01:options.exclude:label":"Ausgeschlossene Stufen",
 "contrast:sig-01:options.include:help":"Die verglichenen Stufen; die übrigen bleiben außen vor (R's `include`, das Komplement von `exclude`).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"p-Wert-Anpassung",
 "pairs:sig-01:options.by:help":"Die `by`-Variablen (Standard: die des Rasters).",
 "pairs:sig-01:options.by:label":"Gruppierungsvariablen",
+"pairs:sig-01:options.combine:help":"Mit `simple` als Liste oder `\"each\"`: die Teile als eine Familie (`combine = TRUE` von R, das rbind der Liste): Die Korrektur ist `adjust` (Standard \"bonferroni\") über alle Zeilen, ohne `by`-Gruppen. Sonst ohne Wirkung.",
+"pairs:sig-01:options.combine:label":"Teile zusammenfassen",
 "pairs:sig-01:options.exclude:help":"Aus den Kontrasten ausgeschlossene Stufen (Gewicht 0 in allen): 1-basierte Positionen unter den Mittelwerten einer `by`-Gruppe oder deren Bezeichnungen (R's `exclude`). Nicht zusammen mit `include`, \"poly\", vorgegebenen Koeffizienten oder `interaction`.",
 "pairs:sig-01:options.exclude:label":"Stufen ausschließen",
 "pairs:sig-01:options.include:help":"Die verglichenen Stufen; die übrigen bleiben außen vor (R's `include`, das Komplement von `exclude`).",

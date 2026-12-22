@@ -37,9 +37,9 @@ const userFacing = manifest.functions.filter((fn) => fn.uiRole === "analysis" ||
 
 describe("metadata files", () => {
   it("record the rStats.js release whose src they describe", () => {
-    expect(metadataIndex.rstats?.version).toBe("1.47.0");
+    expect(metadataIndex.rstats?.version).toBe("1.48.0");
     expect(metadataIndex.rstats?.srcEqualsTag).toBe(true);
-    expect(metadataIndex.rstats?.tag).toBe("v1.47.0");
+    expect(metadataIndex.rstats?.tag).toBe("v1.48.0");
     for (const area of Object.values(metadataIndex.areas)) {
       expect(areaMetadata(area.file).rstats).toEqual(metadataIndex.rstats);
     }
@@ -86,7 +86,7 @@ describe("metadata files", () => {
         overloads++;
       }
     }
-    expect(overloads).toBe(1038);
+    expect(overloads).toBe(1136);
   });
 
   it("have conditions that parse and evaluate with and without fitClass", () => {
@@ -156,6 +156,9 @@ describe("metadata files", () => {
     const script: Record<string, RegExp> = {
       ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "zh-Hans": /\p{Script=Han}/u, ko: /\p{Script=Hangul}/u,
     };
+    // labels that are only the name of the argument, kept in every language (the help text says what it is; the
+    // translation memory is keyed by the English, so "beta" cannot be given the meaning it has in one function)
+    const argumentNames = new Set(["ncp", "beta", "mu", "sigma", "meanlog", "sdlog", "Cvvc"]);
     const problems: string[] = [];
     for (const locale of [...MACHINE_TRANSLATED, "ja"]) {
       for (const [id, text] of Object.entries(localeResource(locale).messages)) {
@@ -165,7 +168,7 @@ describe("metadata files", () => {
         // (an English text of code words only, such as the label "logP" of pkumar, may stay as it is)
         const words = english.replace(TOKEN, " ").split(/\s+/)
           .filter((word) => /\p{L}{2,}/u.test(word) && !/[0-9._]|\p{Ll}\p{Lu}/u.test(word));
-        if (script[locale] && words.length > 0 && !script[locale]!.test(text)) {
+        if (script[locale] && words.length > 0 && !script[locale]!.test(text) && !(argumentNames.has(english) && text === english)) {
           problems.push(locale + " script " + id);
         }
       }

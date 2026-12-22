@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"linalg","messages":{
 "add:sig-01:x:help":"왼쪽 스칼라, 벡터 또는 행렬 피연산자.",
 "add:sig-01:x:label":"왼쪽 피연산자",
 "add:sig-01:y:help":"오른쪽 스칼라, 벡터 또는 행렬 피연산자.",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"행렬",
 "kappa:sig-01:options.exact:help":"조건수를 추정하지 않고 정확히 계산합니다. 기본값: `false`.",
 "kappa:sig-01:options.exact:label":"정확한 계산",
+"kappa:sig-01:options.invZ:help":"`exact: true`이고 노름이 `\"2\"`가 아닌 경우: `norm(z) * norm(invZ)`에서 `solve(z)` 대신 사용하는 `z`의 역행렬(또는 근사값, 정방이 아닌 `z`에는 유사역행렬)입니다(R의 `inv_z`). 크기는 검사하지 않으며(R과 동일), 이때 `z`는 특이 행렬이거나 정방이 아니어도 됩니다. 2-노름이거나 `exact`가 `false`이면 무시합니다.",
+"kappa:sig-01:options.invZ:label":"z의 역행렬",
 "kappa:sig-01:options.method:help":"`exact`가 `false`일 때의 추정 방법입니다. `\"qr\"`은 QR 분해의 `R` 인수(`z`가 넓은 행렬이면 전치행렬의 인수)에 LINPACK의 `dtrco` 추정을 적용하고, `\"direct\"`는 `1 / rcond(z)`를 사용합니다. 기본값: `\"qr\"`. 정사각이 아닌 행렬은 방법이나 `triangular`와 관계없이 R에서와 같이 `\"qr\"` 경로를 따릅니다.",
 "kappa:sig-01:options.method:label":"추정 방법",
 "kappa:sig-01:options.method=\"direct\":help":"행렬의 rcond의 역수를 사용",

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"linalg","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"es","area":"linalg","messages":{
 "add:sig-01:x:help":"Operando izquierdo: escalar, vector o matriz.",
 "add:sig-01:x:label":"Operando izquierdo",
 "add:sig-01:y:help":"Operando derecho: escalar, vector o matriz.",
@@ -155,6 +155,8 @@
 "ginv:sig-01:x:label":"Matriz",
 "kappa:sig-01:options.exact:help":"Calcular el número de condición exactamente en lugar de estimarlo. Por defecto: `false`.",
 "kappa:sig-01:options.exact:label":"Cálculo exacto",
+"kappa:sig-01:options.invZ:help":"Con `exact: true` y una norma distinta de `\"2\"`: la inversa de `z` (o una aproximación, una pseudoinversa para un `z` rectangular) usada en `norm(z) * norm(invZ)` en lugar de `solve(z)` (`inv_z` de R). No se comprueba su tamaño (como en R); `z` puede entonces ser singular o no cuadrada. Se ignora para la norma 2 y cuando `exact` es `false`.",
+"kappa:sig-01:options.invZ:label":"Inversa de z",
 "kappa:sig-01:options.method:help":"Método de estimación cuando `exact` es `false`: `\"qr\"` aplica la estimación `dtrco` de LINPACK al factor `R` de la descomposición QR (de la transpuesta si `z` es ancha); `\"direct\"` usa `1 / rcond(z)`. Por defecto: `\"qr\"`. Una matriz que no es cuadrada sigue la ruta `\"qr\"` sea cual sea el método y `triangular`, como en R.",
 "kappa:sig-01:options.method:label":"Método de estimación",
 "kappa:sig-01:options.method=\"direct\":help":"Usa uno dividido por rcond de la matriz",

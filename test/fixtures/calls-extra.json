@@ -3,10 +3,10 @@
   "generatedBy": "manual T3 calls for rStats.js 1.46.0",
   "rstats": {
     "name": "@numero-uno-jpn/rstats",
-    "version": "1.47.0",
-    "commit": "d93b7ab32af4eb87ca3465e471e0e8749ddf59b4",
-    "ref": "v1.47.0",
-    "tag": "v1.47.0",
+    "version": "1.48.0",
+    "commit": "90cf179950d4fd9857345406d1e81333e023094b",
+    "ref": "v1.48.0",
+    "tag": "v1.48.0",
     "srcEqualsTag": true
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
@@ -3956,7 +3956,8 @@
             },
             {
               "tol": 1e-7,
-              "naAction": "omit"
+              "naAction": "omit",
+              "singularResiduals": false
             }
           ],
           "source": "manual",
@@ -4175,22 +4176,6 @@
                 }
               ]
             }
-          ],
-          "source": "manual",
-          "deterministic": true
-        }
-      ]
-    },
-    {
-      "name": "erfc",
-      "subpaths": [
-        ".",
-        "./special"
-      ],
-      "calls": [
-        {
-          "args": [
-            0.5
           ],
           "source": "manual",
           "deterministic": true
@@ -4418,6 +4403,22 @@
               "nsim": 500,
               "bootType": "perc"
             }
+          ],
+          "source": "manual",
+          "deterministic": true
+        }
+      ]
+    },
+    {
+      "name": "erfc",
+      "subpaths": [
+        ".",
+        "./special"
+      ],
+      "calls": [
+        {
+          "args": [
+            0.5
           ],
           "source": "manual",
           "deterministic": true

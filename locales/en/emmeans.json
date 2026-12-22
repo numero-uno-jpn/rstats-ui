@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"A grid from `emmeans` (or any grid).",
 "contrast:sig-01:grid:label":"Estimated marginal means",
 "contrast:sig-01:method:help":"The method, or coefficients by name (one per mean of a `by` group).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"P-value adjustment",
 "contrast:sig-01:options.by:help":"The `by` variables (default: those of the grid).",
 "contrast:sig-01:options.by:label":"By variables",
+"contrast:sig-01:options.combine:help":"With `simple` as a list or `\"each\"`: the parts as one family (R's `combine = TRUE`, the rbind of the list): the\nadjustment is `adjust` (default \"bonferroni\") over all the rows, with no `by` groups. Otherwise no effect.",
+"contrast:sig-01:options.combine:label":"Combine the parts",
 "contrast:sig-01:options.exclude:help":"Levels left out of the contrasts (weight 0 in all of them): 1-based positions among the means of a `by` group,\nor their labels (R's `exclude`). Not with `include`, \"poly\", given coefficients or `interaction`.",
 "contrast:sig-01:options.exclude:label":"Excluded levels",
 "contrast:sig-01:options.include:help":"The levels contrasted, the others left out (R's `include`, the complement of `exclude`).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"P-value adjustment",
 "pairs:sig-01:options.by:help":"The `by` variables (default: those of the grid).",
 "pairs:sig-01:options.by:label":"By variables",
+"pairs:sig-01:options.combine:help":"With `simple` as a list or `\"each\"`: the parts as one family (R's `combine = TRUE`, the rbind of the list): the\nadjustment is `adjust` (default \"bonferroni\") over all the rows, with no `by` groups. Otherwise no effect.",
+"pairs:sig-01:options.combine:label":"Combine the parts",
 "pairs:sig-01:options.exclude:help":"Levels left out of the contrasts (weight 0 in all of them): 1-based positions among the means of a `by` group,\nor their labels (R's `exclude`). Not with `include`, \"poly\", given coefficients or `interaction`.",
 "pairs:sig-01:options.exclude:label":"Exclude levels",
 "pairs:sig-01:options.include:help":"The levels contrasted, the others left out (R's `include`, the complement of `exclude`).",

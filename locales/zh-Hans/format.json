@@ -1,8 +1,9 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"`（默认，用于控制台或 `<pre>`）或 `\"markdown\"`。",
 "format:sig-01:options.as:label":"输出格式",
 "format:sig-01:options.as=\"markdown\":help":"Markdown 文本",
 "format:sig-01:options.as=\"text\":help":"用于控制台或 pre 元素的纯文本",
+"format:sig-01:options.backtransf:help":"`exponentiate` 的已弃用别名：`true` 即 \"auto\"，`false` 即 \"never\"；两者同时给出会报错。",
 "format:sig-01:options.backtransf:label":"反变换",
 "format:sig-01:options.digits:help":"数字的有效数字位数：1 到 22 之间的整数（与 R 的 print 一致）。默认 `4`。",
 "format:sig-01:options.digits:label":"有效数字位数",
@@ -35,6 +36,7 @@
 "print:sig-01:options.as:label":"输出格式",
 "print:sig-01:options.as=\"markdown\":help":"Markdown 文本",
 "print:sig-01:options.as=\"text\":help":"用于控制台或 pre 元素的纯文本（默认）",
+"print:sig-01:options.backtransf:help":"`exponentiate` 的已弃用别名：`true` 即 \"auto\"，`false` 即 \"never\"；两者同时给出会报错。",
 "print:sig-01:options.backtransf:label":"反变换",
 "print:sig-01:options.digits:help":"数字的有效数字位数：1 到 22 之间的整数（与 R 的 print 一致）。默认 `4`。",
 "print:sig-01:options.digits:label":"有效数字位数",
@@ -109,6 +111,7 @@
 "toBlocks:sig-01:options.as:label":"输出格式",
 "toBlocks:sig-01:options.as=\"markdown\":help":"用于文档的 Markdown 文本",
 "toBlocks:sig-01:options.as=\"text\":help":"用于控制台或 pre 元素的纯文本（默认）",
+"toBlocks:sig-01:options.backtransf:help":"`exponentiate` 的已弃用别名：`true` 即 \"auto\"，`false` 即 \"never\"；两者同时给出会报错。",
 "toBlocks:sig-01:options.backtransf:label":"反变换",
 "toBlocks:sig-01:options.digits:help":"数字的有效数字位数：1 到 22 之间的整数（与 R 的 print 一致）。默认 `4`。",
 "toBlocks:sig-01:options.digits:label":"有效数字位数",

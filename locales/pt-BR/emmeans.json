@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.47.0","ref":"v1.47.0","commit":"d93b7ab32af4eb87ca3465e471e0e8749ddf59b4","tag":"v1.47.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Uma grade de `emmeans` (ou qualquer grade).",
 "contrast:sig-01:grid:label":"Médias marginais estimadas",
 "contrast:sig-01:method:help":"O método, ou coeficientes pelo nome (um por média de um grupo de `by`).",
@@ -7,6 +7,8 @@
 "contrast:sig-01:options.adjust:label":"Ajuste do valor de p",
 "contrast:sig-01:options.by:help":"As variáveis de `by` (padrão: as da grade).",
 "contrast:sig-01:options.by:label":"Variáveis de agrupamento",
+"contrast:sig-01:options.combine:help":"Com `simple` como lista ou `\"each\"`: as partes como uma única família (`combine = TRUE` do R, o rbind da lista): o ajuste é `adjust` (padrão \"bonferroni\") sobre todas as linhas, sem grupos `by`. Caso contrário, sem efeito.",
+"contrast:sig-01:options.combine:label":"Combinar as partes",
 "contrast:sig-01:options.exclude:help":"Níveis excluídos dos contrastes (peso 0 em todos eles): posições baseadas em 1 entre as médias de um grupo de `by`, ou seus rótulos (`exclude` do R). Não use com `include`, \"poly\", coeficientes informados nem com `interaction`.",
 "contrast:sig-01:options.exclude:label":"Níveis excluídos",
 "contrast:sig-01:options.include:help":"Os níveis contrastados; os demais ficam de fora (`include` do R, o complemento de `exclude`).",
@@ -624,6 +626,8 @@
 "pairs:sig-01:options.adjust:label":"Ajuste do valor de p",
 "pairs:sig-01:options.by:help":"As variáveis de `by` (padrão: as da grade).",
 "pairs:sig-01:options.by:label":"Variáveis de agrupamento",
+"pairs:sig-01:options.combine:help":"Com `simple` como lista ou `\"each\"`: as partes como uma única família (`combine = TRUE` do R, o rbind da lista): o ajuste é `adjust` (padrão \"bonferroni\") sobre todas as linhas, sem grupos `by`. Caso contrário, sem efeito.",
+"pairs:sig-01:options.combine:label":"Combinar as partes",
 "pairs:sig-01:options.exclude:help":"Níveis excluídos dos contrastes (peso 0 em todos eles): posições baseadas em 1 entre as médias de um grupo de `by`, ou seus rótulos (`exclude` do R). Não use com `include`, \"poly\", coeficientes informados nem com `interaction`.",
 "pairs:sig-01:options.exclude:label":"Excluir níveis",
 "pairs:sig-01:options.include:help":"Os níveis contrastados; os demais ficam de fora (`include` do R, o complemento de `exclude`).",
