@@ -13,15 +13,14 @@ import {
 } from "../src/index.js";
 import { readFileSync } from "node:fs";
 import {
-  allMetadata, areaMetadata, englishMessages, japaneseMessages, localeArea, localeIndex, localeResource, metadataIndex,
+  allMetadata, areaMetadata, englishMessages, localeArea, localeIndex, localeResource, metadataIndex,
 } from "./helpers/metadata.js";
 
-const MACHINE_TRANSLATED = ["zh-Hans", "ko", "es", "de", "fr", "pt-BR"];
-const japaneseFromMemory = new Set<string>(
-  JSON.parse(readFileSync(new URL("../translations/ja-gaps.json", import.meta.url), "utf8")).ids);
+/** The seven translations; every check below is the same for each. */
+const TRANSLATED = ["ja", "zh-Hans", "ko", "es", "de", "fr", "pt-BR"];
 const TOKEN = /\{@link\s[^}]*\}|`[^`]*`|\{[A-Za-z_][A-Za-z0-9_.-]*\}/g;
 const tokenList = (text: string): string[] => (text.match(TOKEN) ?? []).map((token) => token.replace(/\s+/g, " ")).sort();
-/** As scripts/translate-locales.mjs: every token of the English kept; added only backticks around the English's words. */
+/** As rStats.js's scripts/rstats-cs/lib/locales.mjs: every token of the English kept; added only backticks around the English's words. */
 function keepsTokens(english: string, translated: string): boolean {
   const extra = tokenList(translated);
   for (const token of tokenList(english)) {
@@ -37,9 +36,9 @@ const userFacing = manifest.functions.filter((fn) => fn.uiRole === "analysis" ||
 
 describe("metadata files", () => {
   it("record the rStats.js release whose src they describe", () => {
-    expect(metadataIndex.rstats?.version).toBe("1.48.0");
+    expect(metadataIndex.rstats?.version).toBe("1.49.0");
     expect(metadataIndex.rstats?.srcEqualsTag).toBe(true);
-    expect(metadataIndex.rstats?.tag).toBe("v1.48.0");
+    expect(metadataIndex.rstats?.tag).toBe("v1.49.0");
     for (const area of Object.values(metadataIndex.areas)) {
       expect(areaMetadata(area.file).rstats).toEqual(metadataIndex.rstats);
     }
@@ -113,15 +112,18 @@ describe("metadata files", () => {
     expect(conditions).toBeGreaterThan(400);
   });
 
-  it("give every control of the analysis and support functions a label and a Japanese label", () => {
-    const translator = createUiTranslator(createUiLocalizationCatalog(englishMessages, japaneseMessages), "ja", { fallbackLocales: [] });
+  it("give every control of the analysis and support functions a label in every language", () => {
+    const translators = TRANSLATED.map((locale) => [locale, createUiTranslator(
+      createUiLocalizationCatalog(englishMessages, localeResource(locale)), locale, { fallbackLocales: [] })] as const);
     const missing: string[] = [];
     for (const fn of userFacing) {
       for (const overload of fn.overloads) {
         for (const control of overload.controls) {
           const id = createUiControlMessageId(fn.name, overload.id, control.path, "label");
           if (!control.label.trim() || englishMessages.messages[id] !== control.label) missing.push("en " + fn.name + ":" + control.path);
-          if (!translator.translate(id)) missing.push("ja " + fn.name + ":" + control.path);
+          for (const [locale, translator] of translators) {
+            if (!translator.translate(id)) missing.push(locale + " " + fn.name + ":" + control.path);
+          }
         }
       }
     }
@@ -149,10 +151,10 @@ describe("metadata files", () => {
   });
 
   it("have locale resources that form a valid catalog with the same placeholders", () => {
-    expect(validateUiLocalizationCatalog(createUiLocalizationCatalog(englishMessages, japaneseMessages))).toEqual([]);
+    expect(validateUiLocalizationCatalog(createUiLocalizationCatalog(englishMessages, ...TRANSLATED.map(localeResource)))).toEqual([]);
   });
 
-  it("have machine translations with the English's links, inline code and placeholders, in the language's script", () => {
+  it("have translations with the English's links, inline code and placeholders, in the language's script", () => {
     const script: Record<string, RegExp> = {
       ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "zh-Hans": /\p{Script=Han}/u, ko: /\p{Script=Hangul}/u,
     };
@@ -160,15 +162,15 @@ describe("metadata files", () => {
     // translation memory is keyed by the English, so "beta" cannot be given the meaning it has in one function)
     const argumentNames = new Set(["ncp", "beta", "mu", "sigma", "meanlog", "sdlog", "Cvvc"]);
     const problems: string[] = [];
-    for (const locale of [...MACHINE_TRANSLATED, "ja"]) {
+    for (const locale of TRANSLATED) {
       for (const [id, text] of Object.entries(localeResource(locale).messages)) {
-        if (locale === "ja" && !japaneseFromMemory.has(id)) continue;
         const english = englishMessages.messages[id]!;
         if (!keepsTokens(english, text)) problems.push(locale + " tokens " + id);
         // (an English text of code words only, such as the label "logP" of pkumar, may stay as it is)
         const words = english.replace(TOKEN, " ").split(/\s+/)
           .filter((word) => /\p{L}{2,}/u.test(word) && !/[0-9._]|\p{Ll}\p{Lu}/u.test(word));
-        if (script[locale] && words.length > 0 && !script[locale]!.test(text) && !(argumentNames.has(english) && text === english)) {
+        // (a Greek letter stands for its name: α for alpha)
+        if (script[locale] && words.length > 0 && !script[locale]!.test(text) && !/^\p{Script=Greek}$/u.test(text) && !(argumentNames.has(english) && text === english)) {
           problems.push(locale + " script " + id);
         }
       }
@@ -176,16 +178,11 @@ describe("metadata files", () => {
     expect(problems).toEqual([]);
   });
 
-  it("present the texts: no TSDoc links (inline code instead), one term per concept (scripts/lib/locales.mjs)", () => {
-    const avoided: Record<string, string[]> = {
-      ja: ["欠損", "パラメーター"],
-      ko: ["형상 매개변수", "모양 모수", "척도모수"],
-    };
+  it("present the texts: no TSDoc links (inline code instead)", () => {
     const problems: string[] = [];
     for (const locale of Object.keys(localeIndex.locales)) {
       for (const [id, text] of Object.entries(localeResource(locale).messages)) {
         if (text.includes("{@link")) problems.push(locale + " link " + id);
-        for (const term of avoided[locale] ?? []) if (text.includes(term)) problems.push(locale + " " + term + " " + id);
       }
     }
     for (const fn of manifest.functions) {
@@ -200,15 +197,15 @@ describe("metadata files", () => {
     expect(problems).toEqual([]);
     // the link of rStats.js's "Result returned by {@link betareg}." is inline code in every language
     expect(englishMessages.messages["betaregConfint:sig-01:fit:help"]).toBe("Result returned by `betareg`.");
-    for (const locale of MACHINE_TRANSLATED) {
+    for (const locale of TRANSLATED) {
       expect(localeResource(locale).messages["betaregConfint:sig-01:fit:help"], locale).toContain("`betareg`");
     }
   });
 
-  it("translate nearly every message into every language, and form a valid catalog", () => {
+  it("translate every message into every language, and form a valid catalog", () => {
     const total = localeIndex.locales.en!.messages;
-    for (const locale of [...MACHINE_TRANSLATED, "ja"]) {
-      expect(localeIndex.locales[locale]!.missing, locale).toBeLessThanOrEqual(total * 0.01);
+    for (const locale of TRANSLATED) {
+      expect(localeIndex.locales[locale]!.missing, locale).toBe(0);
     }
     const all = createUiLocalizationCatalog(...Object.keys(localeIndex.locales).map(localeResource));
     expect(validateUiLocalizationCatalog(all)).toEqual([]);
@@ -220,12 +217,18 @@ describe("metadata files", () => {
   });
 
   it("translate a resolved definition with the stable message IDs", () => {
-    const translator = createUiTranslator(createUiLocalizationCatalog(englishMessages, japaneseMessages), "ja");
     const emmeans = manifest.functions.find((fn) => fn.name === "emmeans")!;
-    const definition = resolveUiDefinition(manifest, emmeans.id, emmeans.overloads[0]!.id, translator);
-    const mode = definition.controls.find((control) => control.path === "options.mode")!;
-    expect(mode.label).toMatch(/[ぁ-んァ-ン一-龥]/);
-    expect(mode.choices?.find((choice) => choice.value === "prob")?.help).toMatch(/[ぁ-んァ-ン一-龥]/);
-    expect(definition.controls.find((control) => control.path === "options")?.label).toBe("オプション");
+    const english = resolveUiDefinition(manifest, emmeans.id, emmeans.overloads[0]!.id);
+    for (const locale of TRANSLATED) {
+      const translator = createUiTranslator(createUiLocalizationCatalog(englishMessages, localeResource(locale)), locale);
+      const definition = resolveUiDefinition(manifest, emmeans.id, emmeans.overloads[0]!.id, translator);
+      const mode = definition.controls.find((control) => control.path === "options.mode")!;
+      const original = english.controls.find((control) => control.path === "options.mode")!;
+      expect(mode.label, locale).not.toBe(original.label);
+      expect(mode.choices?.find((choice) => choice.value === "prob")?.help, locale)
+        .not.toBe(original.choices?.find((choice) => choice.value === "prob")?.help);
+      expect(definition.controls.find((control) => control.path === "options")?.label, locale)
+        .toBe(localeResource(locale).messages["emmeans:sig-01:options:label"]);
+    }
   });
 });

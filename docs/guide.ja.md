@@ -1,8 +1,8 @@
 # rStats.js の設定画面を生成する
 
-`@numero-uno-jpn/rstats-ui` (0.4.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
+`@numero-uno-jpn/rstats-ui` (0.5.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
 
-メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.48.0)。[版](#版) を見てください。
+メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.49.0)。[版](#版) を見てください。
 
 ## 1. 入れ方と読み込み
 
@@ -21,7 +21,7 @@ import { combineUiMetadata, resolveUiDefinition, renderUiForm, invokeUiFunction 
 const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
-bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.4.0/metadata/index.json`)。サンプルアプリはこの方法です。
+bundler を使わないブラウザーでは、同じファイルを fetch します (例: `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.5.0/metadata/index.json`)。サンプルアプリはこの方法です。
 
 ## 2. 関数と overload
 
@@ -266,7 +266,7 @@ invokeUiFunction(emmeans, definition, values, { fitClass });
 
 ## 7. 言語の切り替え
 
-全部の欄の文 (表示名・説明・選択肢の説明) とレンダラー自身の文は、8 つの言語にあります。タグは rStats.js の `/locales` と同じで、英語 (`en`)、日本語 (`ja`)、簡体字中国語 (`zh-Hans`)、韓国語 (`ko`)、スペイン語 (`es`)、ドイツ語 (`de`)、フランス語 (`fr`)、ブラジルのポルトガル語 (`pt-BR`) です。英語は rStats.js の TSDoc と仕様から、日本語は rStats.js の API の日本語訳からとっています。残りの 6 言語と、rStats.js に日本語のない 322 の文は、英語からの機械翻訳です (Claude Haiku 5.5。用語は rStats.js の出力用の辞書に合わせ、一部を読んで確かめた)。アプリが差し替えてよい下訳として扱ってください。`locales/index.json` に、言語 (名前・出どころ・メッセージの数・機械翻訳の数・ない数) と分野の一覧があります。
+全部の欄の文 (表示名・説明・選択肢の説明) とレンダラー自身の文は、8 つの言語にあります。タグは rStats.js の `/locales` と同じで、英語 (`en`)、日本語 (`ja`)、簡体字中国語 (`zh-Hans`)、韓国語 (`ko`)、スペイン語 (`es`)、ドイツ語 (`de`)、フランス語 (`fr`)、ブラジルのポルトガル語 (`pt-BR`) です。関数の文は rStats.js の仕様 `spec/rstats-cs/locales/` から作ります。英語は TSDoc と UI の仕様からで、7 つの訳は同じ場所・同じ形・同じ規則で持ちます (機械翻訳です。アプリで差し替えてよい下書きとして扱ってください)。レンダラー自身の文は、8 言語とも `scripts/renderer-messages.json` にあります。`locales/index.json` に、言語 (名前・出どころ・メッセージの数・そのうち機械翻訳の数と欠けの数) と分野の一覧があります。
 
 **ファイル**: メタデータと同じく、言語と分野ごとに 1 つです。`locales/<言語>/<分野>.json` の分野は、関数のメタデータのファイルの名前です (`metadata/index.json` の `file: "emmeans.json"`)。レンダラー自身の文 (`UI_RENDERER_MESSAGES`。選択肢の「選択してください」など) と入力エラーの文 (`UI_INPUT_ERROR_MESSAGES`、3 節) は `locales/<言語>/renderer.json` にあります。どのファイルも言語の資源 (`{ locale, messages }`) です。表示するフォームの分野、renderer.json、戻り先の英語を読み、`createUiLocalizationCatalog` でまとめます (アプリのメッセージは最後に)。
 
@@ -299,9 +299,9 @@ emmeans:sig-01:options.lmerDf="asymptotic":help
 
 **揃っている度合い**: 英語の全部のメッセージ (12,465。表示名・説明・選択肢の説明・レンダラーの文・入力エラーの文) が、どの言語にもあります。説明は、分析と補助の役割の関数の 149 の欄に、どの言語でもありません (rStats.js に TSDoc がない)。
 
-**表示の整え**: 文は、フォームに出す形で書き出します。rStats.js の TSDoc のリンクはインラインコードにします。`{@link lm}` は `` `lm` ``、`{@link lm | the fit}` は "the fit" です。メタデータ (表示名・説明・関数の説明) とすべての言語に当て、`{widget}` などのプレースホルダーは残します。言語ごとに小さな用語の表 (`scripts/lib/locales.mjs` の `TERM_REPLACEMENTS`) を持てて、1 つの概念に 1 つの語を当てます。日本語は欠測 (rStats.js の用語集と同じ) とパラメータ、韓国語は 형상 모수 (shape parameter) と 척도 모수 (scale parameter) です。どちらもファイルを書くたびに当てる (`scripts/build-metadata.mjs`、`--apply-only`) ので、翻訳メモリーは訳したときの文のままです。インラインコードは `splitUiInlineCode` (9 節) か DOM レンダラーで表示します。
+**表示の整え**: 文は、フォームに出す形で書き出します。rStats.js の TSDoc のリンクはインラインコードにします。`{@link lm}` は `` `lm` ``、`{@link lm | the fit}` は "the fit" です。メタデータ (表示名・説明・関数の説明) とすべての言語に当て、`{widget}` などのプレースホルダーは残します。インラインコードは `splitUiInlineCode` (9 節) か DOM レンダラーで表示します。
 
-**訳し直し**: `scripts/translate-locales.mjs` は、翻訳メモリー (`translations/<言語>.json`。英文 → 訳。同じ英文は 1 回だけ訳す) にまだない英文を訳します。機械的な検査 (英文と同じインラインコード・プレースホルダー・数、その言語の文字、英語が残っていない) を 2 回通らない文は、ないまま残します。OpenRouter の鍵が要り、モデルは `anthropic/claude-haiku-5.5` だけです。メモリーを手で直した後は `node scripts/translate-locales.mjs --apply-only` で言語のファイルを書き直します。`scripts/build-metadata.mjs` もメモリーを当てるので、rStats.js の新しい版でも英文が変わらない文の訳は残ります。
+**訳を直す**: 訳と用語の表 (`spec/rstats-cs/locales/terms/`) と検査は rStats.js にあります (`scripts/rstats-cs/locales.mjs`。rStats.js の `spec/rstats-cs/README.md` を参照)。このパッケージはそこから言語のファイルを書き出すだけです (`scripts/build-metadata.mjs`)。英文が変わった訳は書き出さず、フォームには英文が出ます。
 
 ## 8. 値の範囲
 

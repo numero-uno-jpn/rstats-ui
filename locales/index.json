@@ -3,10 +3,10 @@
  "generatedBy": "rstats-ui scripts/build-metadata.mjs",
  "rstats": {
   "name": "@numero-uno-jpn/rstats",
-  "version": "1.48.0",
-  "ref": "v1.48.0",
-  "commit": "90cf179950d4fd9857345406d1e81333e023094b",
-  "tag": "v1.48.0",
+  "version": "1.49.0",
+  "ref": "v1.49.0",
+  "commit": "cbda88babdb47879c17cccf00c02fd5ddc2cf6eb",
+  "tag": "v1.49.0",
   "srcEqualsTag": true
  },
  "manifestFormatVersion": "0.1.0",
@@ -14,56 +14,56 @@
  "locales": {
   "en": {
    "name": "English",
-   "source": "rStats.js: the TSDoc and the UI specification",
+   "source": "rStats.js spec/rstats-cs/locales/en and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 0,
    "missing": 0
   },
   "ja": {
    "name": "日本語",
-   "source": "rStats.js: the Japanese API translations and the UI specification; the rest machine-translated from the English",
+   "source": "rStats.js spec/rstats-cs/locales/ja and scripts/renderer-messages.json",
    "messages": 14133,
-   "machineTranslated": 548,
+   "machineTranslated": 14133,
    "missing": 0
   },
   "zh-Hans": {
    "name": "简体中文",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/zh-Hans and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0
   },
   "ko": {
    "name": "한국어",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/ko and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0
   },
   "es": {
    "name": "Español",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/es and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0
   },
   "de": {
    "name": "Deutsch",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/de and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0
   },
   "fr": {
    "name": "Français",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/fr and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0
   },
   "pt-BR": {
    "name": "Português (Brasil)",
-   "source": "machine-translated from the English (anthropic/claude-haiku-5.5 through OpenRouter, scripts/translate-locales.mjs; the texts new in 0.4.0 by a Claude Sonnet agent), samples reviewed",
+   "source": "rStats.js spec/rstats-cs/locales/pt-BR and scripts/renderer-messages.json",
    "messages": 14133,
    "machineTranslated": 14133,
    "missing": 0

@@ -1,0 +1,142 @@
+{
+ "ui.adapter.required": {
+  "en": "This input needs an application adapter for the {widget} widget.",
+  "ja": "この入力にはアプリ側の {widget} アダプターが必要です。",
+  "zh-Hans": "此输入需要 {widget} 控件的应用适配器。",
+  "ko": "이 입력에는 {widget} 위젯용 애플리케이션 어댑터가 필요합니다.",
+  "es": "Esta entrada necesita un adaptador de aplicación para el control {widget}.",
+  "de": "Diese Eingabe benötigt einen Anwendungsadapter für das Widget {widget}.",
+  "fr": "Cette entrée nécessite un adaptateur d'application pour le widget {widget}.",
+  "pt-BR": "Esta entrada precisa de um adaptador de aplicação para o widget {widget}."
+ },
+ "ui.error.choice": {
+  "en": "Choose one of the listed values for {label}.",
+  "ja": "「{label}」は一覧の値から選んでください。",
+  "zh-Hans": "请为“{label}”选择列表中的一个值。",
+  "ko": "'{label}' 항목의 값을 목록에서 선택하십시오.",
+  "es": "Elija uno de los valores de la lista para «{label}».",
+  "de": "Wählen Sie für „{label}“ einen der aufgeführten Werte.",
+  "fr": "Choisissez l'une des valeurs proposées pour « {label} ».",
+  "pt-BR": "Escolha um dos valores listados para “{label}”."
+ },
+ "ui.error.integer": {
+  "en": "{label} must be an integer.",
+  "ja": "「{label}」は整数で指定してください。",
+  "zh-Hans": "“{label}”必须是整数。",
+  "ko": "'{label}' 항목은 정수여야 합니다.",
+  "es": "El valor de «{label}» debe ser un número entero.",
+  "de": "„{label}“ muss eine ganze Zahl sein.",
+  "fr": "La valeur de « {label} » doit être un entier.",
+  "pt-BR": "O valor de “{label}” deve ser um número inteiro."
+ },
+ "ui.error.levels.invalid": {
+  "en": "{label} must list {expected} distinct, non-missing values from its input.",
+  "ja": "「{label}」には、入力にある欠測でない異なる値を {expected} 個並べてください。",
+  "zh-Hans": "{label} 必须列出输入中 {expected} 个互不相同且非缺失的值。",
+  "ko": "{label}에는 입력에 있는 서로 다른 결측이 아닌 값 {expected}개를 나열해야 합니다.",
+  "es": "{label} debe enumerar {expected} valores distintos y no ausentes de su entrada.",
+  "de": "{label} muss {expected} verschiedene, nicht fehlende Werte aus der Eingabe aufführen.",
+  "fr": "{label} doit énumérer {expected} valeurs distinctes et non manquantes de son entrée.",
+  "pt-BR": "{label} deve listar {expected} valores distintos e não ausentes da entrada."
+ },
+ "ui.error.range": {
+  "en": "{label} must be in {interval}.",
+  "ja": "「{label}」は {interval} の範囲で指定してください。",
+  "zh-Hans": "“{label}”必须在 {interval} 范围内。",
+  "ko": "'{label}' 항목은 {interval} 범위여야 합니다.",
+  "es": "El valor de «{label}» debe estar en {interval}.",
+  "de": "„{label}“ muss im Bereich {interval} liegen.",
+  "fr": "La valeur de « {label} » doit appartenir à {interval}.",
+  "pt-BR": "O valor de “{label}” deve estar em {interval}."
+ },
+ "ui.error.range.integer": {
+  "en": "{label} must be an integer in {interval}.",
+  "ja": "「{label}」は {interval} の範囲の整数で指定してください。",
+  "zh-Hans": "“{label}”必须是 {interval} 范围内的整数。",
+  "ko": "'{label}' 항목은 {interval} 범위의 정수여야 합니다.",
+  "es": "El valor de «{label}» debe ser un número entero en {interval}.",
+  "de": "„{label}“ muss eine ganze Zahl im Bereich {interval} sein.",
+  "fr": "La valeur de « {label} » doit être un entier dans {interval}.",
+  "pt-BR": "O valor de “{label}” deve ser um número inteiro em {interval}."
+ },
+ "ui.error.required": {
+  "en": "{label} is required.",
+  "ja": "「{label}」を指定してください。",
+  "zh-Hans": "“{label}”为必填项。",
+  "ko": "'{label}' 항목은 필수입니다.",
+  "es": "El campo «{label}» es obligatorio.",
+  "de": "Das Feld „{label}“ ist erforderlich.",
+  "fr": "Le champ « {label} » est obligatoire.",
+  "pt-BR": "O campo “{label}” é obrigatório."
+ },
+ "ui.error.type": {
+  "en": "The value of {label} is not of the expected type.",
+  "ja": "「{label}」の値の形式が正しくありません。",
+  "zh-Hans": "“{label}”的值类型不正确。",
+  "ko": "'{label}' 항목의 값 형식이 올바르지 않습니다.",
+  "es": "El valor de «{label}» no es del tipo esperado.",
+  "de": "Der Wert von „{label}“ hat nicht den erwarteten Typ.",
+  "fr": "La valeur de « {label} » n'est pas du type attendu.",
+  "pt-BR": "O valor de “{label}” não é do tipo esperado."
+ },
+ "ui.error.type.rest": {
+  "en": "{label} must be a list of values.",
+  "ja": "「{label}」は値の配列で指定してください。",
+  "zh-Hans": "“{label}”必须是一组值（数组）。",
+  "ko": "'{label}' 항목은 값의 목록(배열)이어야 합니다.",
+  "es": "El campo «{label}» debe ser una lista de valores.",
+  "de": "„{label}“ muss eine Liste von Werten sein.",
+  "fr": "Le champ « {label} » doit être une liste de valeurs.",
+  "pt-BR": "O campo “{label}” deve ser uma lista de valores."
+ },
+ "ui.error.unknown-control": {
+  "en": "{path} is not a setting of this form.",
+  "ja": "「{path}」はこのフォームの設定項目ではありません。",
+  "zh-Hans": "“{path}”不是此表单的设置项。",
+  "ko": "'{path}'은(는) 이 양식의 설정 항목이 아닙니다.",
+  "es": "«{path}» no es un ajuste de este formulario.",
+  "de": "„{path}“ ist keine Einstellung dieses Formulars.",
+  "fr": "« {path} » n'est pas un paramètre de ce formulaire.",
+  "pt-BR": "“{path}” não é uma configuração deste formulário."
+ },
+ "ui.error.unknown-control.reserved": {
+  "en": "The name {path} is not accepted.",
+  "ja": "「{path}」という名前は使えません。",
+  "zh-Hans": "不接受名称“{path}”。",
+  "ko": "'{path}' 이름은 사용할 수 없습니다.",
+  "es": "No se acepta el nombre «{path}».",
+  "de": "Der Name „{path}“ ist nicht zulässig.",
+  "fr": "Le nom « {path} » n'est pas accepté.",
+  "pt-BR": "O nome “{path}” não é aceito."
+ },
+ "ui.input.invalid": {
+  "en": "Check the format of the input.",
+  "ja": "入力の形式を確かめてください。",
+  "zh-Hans": "请检查输入的格式。",
+  "ko": "입력 형식을 확인하십시오.",
+  "es": "Compruebe el formato de la entrada.",
+  "de": "Format der Eingabe prüfen.",
+  "fr": "Vérifiez le format de l'entrée.",
+  "pt-BR": "Verifique o formato da entrada."
+ },
+ "ui.select.placeholder": {
+  "en": "Choose...",
+  "ja": "選択してください",
+  "zh-Hans": "请选择...",
+  "ko": "선택...",
+  "es": "Elija...",
+  "de": "Auswählen …",
+  "fr": "Choisir...",
+  "pt-BR": "Escolha..."
+ },
+ "ui.widget.unsupported": {
+  "en": "Unsupported widget: {widget}",
+  "ja": "未対応の部品: {widget}",
+  "zh-Hans": "不支持的控件: {widget}",
+  "ko": "지원되지 않는 위젯: {widget}",
+  "es": "Control no compatible: {widget}",
+  "de": "Nicht unterstütztes Widget: {widget}",
+  "fr": "Widget non pris en charge : {widget}",
+  "pt-BR": "Widget não suportado: {widget}"
+ }
+}

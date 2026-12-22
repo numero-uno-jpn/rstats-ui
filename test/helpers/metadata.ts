@@ -48,4 +48,3 @@ export function localeResource(locale: string): UiLocaleResource {
   return { locale, messages };
 }
 export const englishMessages = localeResource("en");
-export const japaneseMessages = localeResource("ja");

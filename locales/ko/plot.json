@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"plot","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"plot","messages":{
 "acfPlotData:sig-01:a:help":"그림 데이터로 변환할 자기상관 결과입니다.",
 "acfPlotData:sig-01:a:label":"자기상관 결과",
 "baujatPlotData:sig-01:fit:help":"연구별 기여도와 영향력을 그림으로 나타낼 적합된 메타분석 모형입니다.",
@@ -159,7 +159,7 @@
 "forecastPlotData:sig-01:history:help":"예측을 생성하는 데 사용된 관측 시계열입니다.",
 "forecastPlotData:sig-01:history:label":"관측 시계열",
 "forecastPlotData:sig-01:options.frequency:help":"단위 시간당 관측값 수 (연 단위 시간에 월별 자료이면 12). 기본값 `1`.",
-"forecastPlotData:sig-01:options.frequency:label":"주기",
+"forecastPlotData:sig-01:options.frequency:label":"빈도",
 "forecastPlotData:sig-01:options.start:help":"첫 번째 관측값의 시점. 기본값 `1`.",
 "forecastPlotData:sig-01:options.start:label":"시작 시점",
 "forecastPlotData:sig-01:options:help":"첫 관측 시점과 단위 시간당 관측값 수입니다.",

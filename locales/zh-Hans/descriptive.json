@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"计算前删除 `NaN`（R 中的 `NA`）。默认 `false`：存在 `NaN` 时结果为 `NaN`。",
 "IQR:sig-01:options.naRm:label":"删除缺失值",
 "IQR:sig-01:options.type:help":"Hyndman 和 Fan 的定义，取值 1 至 9。默认 `7`。",

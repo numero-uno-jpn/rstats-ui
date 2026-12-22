@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"Bei `\"constant\"`: der Stufenwert ist (1 - f) y_left + f y_right, mit f in [0, 1] (sonst ein Fehler, wie in R). Standard `0`.",
 "approx:sig-01:options.f:label":"Stufenanteil f",
 "approx:sig-01:options.method:help":"`\"linear\"` (Standard) oder `\"constant\"` (Stufenfunktion). Ein eindeutiges Präfix wird akzeptiert, alles andere ergibt einen Fehler, wie in R.",

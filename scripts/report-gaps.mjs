@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * What the generated metadata (metadata/*.json, locales/<locale>/<area>.json) still lacks, for the analysis and support functions
- * (and in total): controls without a label or help, in English and Japanese, and the controls that need an application
+ * (and in total): controls without a label or help, in English and in each of the seven translations, and the controls that need an application
  * adapter, by widget (the list of docs/guide.md).
  *
  *   node scripts/report-gaps.mjs [--markdown] [--json <file>]
@@ -17,12 +17,14 @@ const index = read("metadata/index.json");
 const localeIndex = read("locales/index.json");
 const messagesOf = (locale) => Object.assign({}, ...Object.keys(localeIndex.areas).map((area) => read(`locales/${locale}/${area}.json`).messages));
 const en = messagesOf("en");
-const ja = messagesOf("ja");
+const translations = Object.keys(localeIndex.locales).filter((tag) => tag !== "en").map((tag) => [tag, messagesOf(tag)]);
 const functions = Object.values(index.areas).flatMap((area) => read("metadata/" + area.file).functions);
 
 const roles = ["analysis", "support", "developer"];
 const counts = Object.fromEntries(roles.map((role) => [role, {
-  functions: 0, controls: 0, noLabel: 0, noJapaneseLabel: 0, noHelp: 0, noJapaneseHelp: 0, adapterRequired: 0,
+  functions: 0, controls: 0, noLabel: 0, noHelp: 0, adapterRequired: 0,
+  // the controls whose label or help a language does not have, the same count for the seven translations
+  untranslated: Object.fromEntries(translations.map(([tag]) => [tag, { label: 0, help: 0 }])),
 }]));
 const missingHelp = [];
 const adapters = new Map();
@@ -35,11 +37,14 @@ for (const fn of functions) {
       count.controls++;
       const id = (field) => createUiControlMessageId(fn.name, overload.id, control.path, field);
       if (!control.label?.trim()) count.noLabel++;
-      if (!ja[id("label")]) count.noJapaneseLabel++;
+      for (const [tag, messages] of translations) {
+        if (!messages[id("label")]) count.untranslated[tag].label++;
+        if (control.help?.trim() && !messages[id("help")]) count.untranslated[tag].help++;
+      }
       if (!control.help?.trim()) {
         count.noHelp++;
         if (fn.uiRole !== "developer") missingHelp.push(`${fn.name}/${overload.id} ${control.path} (${control.widget})`);
-      } else if (!ja[id("help")]) count.noJapaneseHelp++;
+      }
       if (!en[id("label")]) count.noLabel++;
       if (control.requiresAdapter) {
         count.adapterRequired++;

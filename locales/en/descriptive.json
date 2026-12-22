@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`.",
 "IQR:sig-01:options.naRm:label":"Remove missing values",
 "IQR:sig-01:options.type:help":"Hyndman and Fan's definition, 1 to 9. Default `7`.",

@@ -8,12 +8,13 @@
  * 1. The ref is checked out into a temporary worktree outside both repositories (removed at the end).
  * 2. There: npm ci, npm run spec:ui-metadata (spec/rstats-cs/generated/ui-api-metadata.json).
  * 3. The manifest is slimmed (no documentation copies, no declaration positions, type shapes cut to what argument
- *    checking needs) and split by area; the English and Japanese texts of labels, help and choices become the locale
- *    resources, keyed by the stable message IDs of src/i18n.ts (function name, overload, path, field); the other
- *    languages come from the translation memories (translations/<locale>.json, scripts/translate-locales.mjs).
- *    The texts are presented as a form shows them (scripts/lib/locales.mjs presentMarkup: {@link X} becomes `X`,
- *    {@link X | text} becomes text) in the metadata (labels, help, function descriptions) and in the locale files (where
- *    each language's terminology table is applied too).
+ *    checking needs) and split by area. The texts of labels, help and choices in the eight languages are those of
+ *    spec/rstats-cs/locales/ at the commit, keyed by the stable message IDs of src/i18n.ts (function name, overload,
+ *    path, field): rStats.js holds one ID without the overload for a text that is the same in every overload, and an
+ *    ID with the overload (looked up first) where the English differs. A translation whose English has changed is left
+ *    out (the form shows the English) and counted as missing. In the metadata's texts {@link X} becomes `X` and
+ *    {@link X | text} becomes text (scripts/lib/locales.mjs presentMarkup); the locale texts are in that form already.
+ *    The renderer's own texts, in all eight languages, are scripts/renderer-messages.json.
  * The library code must be the released one: `git diff <tag> <commit> -- src` must be empty (the tag defaults to
  * v<version of package.json at the ref>); the header of every file records the version, the ref, the commit and the tag.
  * With --calls, scripts/rstats-cs/export-base-calls.mjs of that commit writes test/fixtures/calls.json (--calls-fuzz:
@@ -22,12 +23,13 @@
  * and 2 (the ref is still resolved and checked; the file must come from that ref).
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUiChoiceMessageId, createUiControlMessageId } from "../src/i18n.ts";
-import { RENDERER_AREA, localeSizes, presentMarkup, writeLocaleFiles } from "./lib/locales.mjs";
+import { LANGUAGES, RENDERER_AREA, localeSizes, presentMarkup, writeLocaleFiles } from "./lib/locales.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const argv = process.argv.slice(2);
@@ -188,34 +190,64 @@ function slimControl(control) {
 }
 
 const fileAreaOf = (fn) => fn.areas.find((area) => area !== "root") ?? "root";
-// the English and Japanese messages by area (the area file of the function, as the metadata)
-const messages = { en: new Map(), ja: new Map() };
+// the messages of the eight languages by area (the area file of the function, as the metadata)
+const specFile = (tag, area) => {
+  try {
+    return JSON.parse(run("git", ["-C", repo, "show", `${commit}:spec/rstats-cs/locales/${tag}/${area}.json`],
+      { maxBuffer: 1 << 28 })).messages;
+  } catch {
+    throw new Error(`the commit has no spec/rstats-cs/locales/${tag}/${area}.json`);
+  }
+};
+const hashOf = (english) => createHash("sha256").update(english).digest("hex").slice(0, 12);
+/** The message ID without its overload (the second part; a ":" of a name or a value is escaped). */
+const withoutOverload = (id) => id.split(":").toSpliced(1, 1).join(":");
+const messages = new Map(LANGUAGES.map(({ tag }) => [tag, new Map()]));
+const machine = new Map();
+const spec = new Map(); // tag -> area -> messages of rStats.js
+const specOf = (tag, area) => {
+  if (!spec.has(tag + "/" + area)) spec.set(tag + "/" + area, specFile(tag, area));
+  return spec.get(tag + "/" + area);
+};
 let area;
-const put = (locale, id, text) => {
+const areaMessages = (tag) => {
+  if (!messages.get(tag).has(area)) messages.get(tag).set(area, {});
+  return messages.get(tag).get(area);
+};
+const count = (tag) => machine.set(tag, (machine.get(tag) ?? 0) + 1);
+/** Puts the texts of one label or help (`text`: the manifest's English) in every language. */
+const put = (id, text) => {
   if (typeof text !== "string" || !text.trim()) return;
-  if (!messages[locale].has(area)) messages[locale].set(area, {});
-  messages[locale].get(area)[id] = text;
+  const english = specOf("en", area);
+  const key = Object.hasOwn(english, id) ? id : withoutOverload(id);
+  if (english[key] !== presentMarkup(text)) {
+    throw new Error(`spec/rstats-cs/locales/en is not up to date (node scripts/rstats-cs/locales.mjs --sync): ${id}`);
+  }
+  areaMessages("en")[id] = english[key];
+  for (const { tag } of LANGUAGES) {
+    if (tag === "en") continue;
+    const entry = specOf(tag, area)[key];
+    if (entry === undefined || entry.en !== hashOf(english[key])) continue;
+    areaMessages(tag)[id] = entry.text;
+    if (entry.source === "machine") count(tag);
+  }
 };
 const byArea = new Map();
 const index = [];
 for (const fn of manifest.functions) {
   area = fileAreaOf(fn);
   // every area has a locale file, also one whose functions have no texts (locales: functions without arguments)
-  for (const locale of ["en", "ja"]) if (!messages[locale].has(area)) messages[locale].set(area, {});
+  for (const { tag } of LANGUAGES) areaMessages(tag);
   const overloads = fn.overloads.map((overload) => {
     for (const control of overload.controls) {
       const id = (field) => createUiControlMessageId(fn.name, overload.id, control.path, field);
-      put("en", id("label"), control.label);
-      put("en", id("help"), control.help);
-      put("ja", id("label"), control.localized?.ja?.label);
-      put("ja", id("help"), control.localized?.ja?.help);
+      put(id("label"), control.label);
+      put(id("help"), control.help);
       for (const choice of control.choices ?? []) {
         if (typeof choice.value === "number" && !Number.isFinite(choice.value)) continue;
         const cid = (field) => createUiChoiceMessageId(fn.name, overload.id, control.path, choice.value, field);
-        put("en", cid("label"), choice.label);
-        put("en", cid("help"), choice.help);
-        put("ja", cid("label"), choice.localized?.ja?.label);
-        put("ja", cid("help"), choice.localized?.ja?.help);
+        put(cid("label"), choice.label);
+        put(cid("help"), choice.help);
       }
     }
     return {
@@ -273,27 +305,16 @@ const indexText = JSON.stringify({
 writeFileSync(join(metadataDir, "index.json"), indexText);
 
 // the renderer's own texts (src/domRenderer.ts UI_RENDERER_MESSAGES) and the input errors' (src/errors.ts)
-const RENDERER_MESSAGES = {
-  "ui.select.placeholder": ["Choose...", "選択してください"],
-  "ui.adapter.required": ["This input needs an application adapter for the {widget} widget.", "この入力にはアプリ側の {widget} アダプターが必要です。"],
-  "ui.input.invalid": ["Check the format of the input.", "入力の形式を確かめてください。"],
-  "ui.widget.unsupported": ["Unsupported widget: {widget}", "未対応の部品: {widget}"],
-  // the texts of the input errors (src/errors.ts UI_INPUT_ERROR_MESSAGES; the other languages in translations/)
-  "ui.error.required": ["{label} is required.", "「{label}」を指定してください。"],
-  "ui.error.type": ["The value of {label} is not of the expected type.", "「{label}」の値の形式が正しくありません。"],
-  "ui.error.type.rest": ["{label} must be a list of values.", "「{label}」は値の配列で指定してください。"],
-  "ui.error.choice": ["Choose one of the listed values for {label}.", "「{label}」は一覧の値から選んでください。"],
-  "ui.error.range": ["{label} must be in {interval}.", "「{label}」は {interval} の範囲で指定してください。"],
-  "ui.error.range.integer": ["{label} must be an integer in {interval}.", "「{label}」は {interval} の範囲の整数で指定してください。"],
-  "ui.error.integer": ["{label} must be an integer.", "「{label}」は整数で指定してください。"],
-  "ui.error.unknown-control": ["{path} is not a setting of this form.", "「{path}」はこのフォームの設定項目ではありません。"],
-  "ui.error.unknown-control.reserved": ["The name {path} is not accepted.", "「{path}」という名前は使えません。"],
-  "ui.error.levels.invalid": ["{label} must list {expected} distinct, non-missing values from its input.", "「{label}」には、入力にある欠測でない異なる値を {expected} 個並べてください。"],
-};
+const rendererMessages = JSON.parse(readFileSync(join(ROOT, "scripts/renderer-messages.json"), "utf8"));
 area = RENDERER_AREA;
-for (const [id, [en, ja]] of Object.entries(RENDERER_MESSAGES)) { put("en", id, en); put("ja", id, ja); }
-const locales = writeLocaleFiles(ROOT, { header, en: messages.en, ja: messages.ja });
-for (const [tag, counts] of Object.entries(locales.replacements)) console.log(`terms ${tag}: ${JSON.stringify(counts)}`);
+for (const [id, texts] of Object.entries(rendererMessages)) {
+  for (const { tag } of LANGUAGES) {
+    if (typeof texts[tag] !== "string") throw new Error(`scripts/renderer-messages.json: ${id} has no ${tag}`);
+    areaMessages(tag)[id] = texts[tag];
+    if (tag !== "en") count(tag);
+  }
+}
+const locales = writeLocaleFiles(ROOT, { header, messages, machine });
 
 const kb = (bytes) => (bytes / 1024).toFixed(0) + " kB";
 const fileSize = (path) => statSync(path).size;
@@ -301,6 +322,6 @@ const total = readdirSync(metadataDir).reduce((sum, file) => sum + fileSize(join
 console.log(`metadata: ${manifest.functions.length} functions in ${byArea.size} areas, ${kb(total)} (index ${kb(indexText.length)})`);
 console.log(Object.entries(sizes).map(([area, bytes]) => `  ${area}: ${byArea.get(area).length} functions, ${kb(bytes)}`).join("\n"));
 const localeBytes = localeSizes(ROOT);
-for (const [locale, count] of Object.entries(locales.locales)) {
+for (const [locale, count] of Object.entries(locales)) {
   console.log(`locales/${locale}/: ${count.messages} messages (${count.machineTranslated} machine-translated, ${count.missing} missing), ${kb(localeBytes[locale])}`);
 }

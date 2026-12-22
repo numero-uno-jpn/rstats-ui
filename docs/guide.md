@@ -1,11 +1,11 @@
 # Generating settings forms for rStats.js
 
-`@numero-uno-jpn/rstats-ui` (0.4.0, experimental) builds the settings form of a statistical function of
+`@numero-uno-jpn/rstats-ui` (0.5.0, experimental) builds the settings form of a statistical function of
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) from generated metadata, turns the form's values into the
 function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
 drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
 
-The metadata describes one rStats.js release (1.48.0 for this package version); see [Versions](#versions).
+The metadata describes one rStats.js release (1.49.0 for this package version); see [Versions](#versions).
 
 ## 1. Install and load
 
@@ -28,7 +28,7 @@ const metadata = combineUiMetadata(emmeansMetadata, mixedMetadata);
 ```
 
 In a browser without a bundler, fetch the same files (for example from
-`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.4.0/metadata/index.json`); the sample app does this.
+`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.5.0/metadata/index.json`); the sample app does this.
 
 ## 2. Functions and overloads
 
@@ -331,12 +331,12 @@ regenerates this list):
 
 The texts of every control (label, help, the help of each choice) and the renderer's own texts are in eight
 languages, with the tags of rStats.js's `/locales`: English (`en`), Japanese (`ja`), Simplified Chinese (`zh-Hans`),
-Korean (`ko`), Spanish (`es`), German (`de`), French (`fr`) and Brazilian Portuguese (`pt-BR`). English comes from
-rStats.js's TSDoc and specification, Japanese from rStats.js's Japanese API translations. The other six, and the
-322 Japanese texts rStats.js has none for, are machine-translated from the English (Claude Haiku 5.5, with
-the terms of rStats.js's dictionaries for printed results; samples reviewed by reading): treat them as drafts that
-an application may replace. `locales/index.json` lists the languages (name, source, number of messages, how many are
-machine-translated and missing) and the areas.
+Korean (`ko`), Spanish (`es`), German (`de`), French (`fr`) and Brazilian Portuguese (`pt-BR`). The texts of the
+functions come from rStats.js's specification, `spec/rstats-cs/locales/`: English from its TSDoc and UI
+specification, the seven translations in the same place, shape and rules (machine-translated: treat them as drafts that
+an application may replace). The renderer's own texts are in `scripts/renderer-messages.json`, in all eight languages.
+`locales/index.json` lists the languages (name, source, number of messages, how many are machine-translated and
+missing) and the areas.
 
 **Files.** One file per language and area, like the metadata: `locales/<locale>/<area>.json`, where the area is the
 name of the function's metadata file (`metadata/index.json` gives `file: "emmeans.json"`), and
@@ -387,19 +387,13 @@ rStats.js).
 
 **Presentation.** The texts are written as a form shows them. rStats.js's TSDoc links become inline code:
 `{@link lm}` is `` `lm` `` and `{@link lm | the fit}` is "the fit", in the metadata (labels, help, function
-descriptions) and in every language; placeholders such as `{widget}` stay. Each language may have a small
-terminology table (`TERM_REPLACEMENTS` in `scripts/lib/locales.mjs`) that gives one term per concept: Japanese 欠測
-for missing data (as rStats.js's glossary) and パラメータ; Korean 형상 모수 (shape parameter) and 척도 모수 (scale
-parameter). Both are applied whenever the files are written (`scripts/build-metadata.mjs`, `--apply-only`); the
-translation memories keep the texts as they were translated. Show the inline code with `splitUiInlineCode`
+descriptions) and in every language; placeholders such as `{widget}` stay. Show the inline code with `splitUiInlineCode`
 (section 9) or the DOM renderer.
 
-**Translating again.** `scripts/translate-locales.mjs` translates the English texts that are not yet in the
-translation memories (`translations/<locale>.json`: English → translation; each distinct text once), with mechanical
-checks (the same inline code, placeholders and numbers as the English, the language's script, no English left); a text that fails twice stays missing. It needs an OpenRouter key and uses only
-`anthropic/claude-haiku-5.5`. After editing a memory by hand, `node scripts/translate-locales.mjs --apply-only`
-rewrites the locale files. `scripts/build-metadata.mjs` applies the memories too, so a new rStats.js release keeps
-every translation whose English is unchanged.
+**Changing a translation.** Translations, their terminology (`spec/rstats-cs/locales/terms/`) and their checks are in
+rStats.js (`scripts/rstats-cs/locales.mjs`, see `spec/rstats-cs/README.md` there). This package only writes its locale
+files from them (`scripts/build-metadata.mjs`); a translation whose English has changed is left out, and the form shows
+the English.
 
 ## 8. Value ranges
 

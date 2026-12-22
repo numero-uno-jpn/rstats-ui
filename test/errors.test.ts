@@ -182,11 +182,12 @@ describe("input error texts in the locale files", () => {
     for (const error of samples) expect(formatUiInputError(error)).toBe(formatUiInputError(error, english));
   });
 
-  it("scripts/build-metadata.mjs writes the same English and Japanese", () => {
-    const script = readFileSync(new URL("../scripts/build-metadata.mjs", import.meta.url), "utf8");
-    for (const id of ERROR_IDS) {
-      expect(script).toContain(JSON.stringify(id) + ": [" + JSON.stringify(rendererFile("en").messages[id]) + ", " +
-        JSON.stringify(rendererFile("ja").messages[id]) + "]");
+  it("the locale files have the texts of scripts/renderer-messages.json in every language", () => {
+    const source = JSON.parse(readFileSync(new URL("../scripts/renderer-messages.json", import.meta.url), "utf8"));
+    for (const locale of LOCALES) {
+      const messages = rendererFile(locale).messages;
+      expect(Object.keys(messages).sort(), locale).toEqual(Object.keys(source).sort());
+      for (const id of Object.keys(source)) expect(messages[id], locale + " " + id).toBe(source[id][locale]);
     }
   });
 });

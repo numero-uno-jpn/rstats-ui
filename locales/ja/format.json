@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.48.0","ref":"v1.48.0","commit":"90cf179950d4fd9857345406d1e81333e023094b","tag":"v1.48.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"format","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"format","messages":{
 "format:sig-01:options.as:help":"`\"text\"` (既定。コンソールや `<pre>` 向け) または `\"markdown\"`。",
 "format:sig-01:options.as:label":"出力形式",
 "format:sig-01:options.as=\"markdown\":help":"Markdown 形式の文字",
@@ -25,7 +25,7 @@
 "format:sig-01:options.locale.tag:help":"言語のタグ (BCP 47)。例: `\"en\"`・`\"ja\"`",
 "format:sig-01:options.locale.tag:label":"タグ",
 "format:sig-01:options.locale.terms:help":"結果が持つ英語の文字列 (手法名、推定値と帰無仮説の値の名前) の訳です。キーには、R がデータから作る部分の置き場所を波括弧で書けます (`\"mean in group {a}\": \"群 {a} の平均\"`)。それに当たった文字列はそのまま残します。",
-"format:sig-01:options.locale.terms:label":"項",
+"format:sig-01:options.locale.terms:label":"用語",
 "format:sig-01:options.locale:help":"使う語: 既定は英語。`localeJa()` または独自の言語の辞書。",
 "format:sig-01:options.locale:label":"言語",
 "format:sig-01:options:help":"出力形式、ロケール、数値の精度、詳細度、効果尺度の設定です。",
@@ -110,7 +110,7 @@
 "toBlocks:sig-01:options.as:help":"`\"text\"` (既定。コンソールや `<pre>` 向け) または `\"markdown\"`。",
 "toBlocks:sig-01:options.as:label":"出力形式",
 "toBlocks:sig-01:options.as=\"markdown\":help":"文書向けの Markdown テキスト",
-"toBlocks:sig-01:options.as=\"text\":help":"コンソールや pre 要素向けの平文 (既定)",
+"toBlocks:sig-01:options.as=\"text\":help":"コンソールや pre 要素向けのプレーンテキスト (既定)",
 "toBlocks:sig-01:options.backtransf:help":"`exponentiate` の非推奨の別名です。`true` は \"auto\"、`false` は \"never\" です。両方を指定するとエラーになります。",
 "toBlocks:sig-01:options.backtransf:label":"逆変換",
 "toBlocks:sig-01:options.digits:help":"数の有効桁数。1 から 22 までの整数 (R の print と同じ)。既定は `4`。",

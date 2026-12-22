@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0 - 2026-12-23
+
+For rStats.js 1.49.0 (`@numero-uno-jpn/rstats` ^1.49.0).
+
+### Changed
+
+- The texts of the forms come from rStats.js's `spec/rstats-cs/locales`, where English and the seven translations are
+  held in the same place, form and rules. The translations this repository held (`translations/`) and
+  `scripts/translate-locales.mjs` are removed. The format of the locale files, the message IDs and the API are
+  unchanged.
+- `locales/index.json` counts every translated message, Japanese included, as machine-translated (no entry-by-entry
+  review is recorded).
+
+### Fixed
+
+- Statistical power was translated as the exponent of a number in Chinese, Korean and German; a few other words had the
+  wrong one of an English word's meanings; the Japanese labels use one wording per English label.
+- The help of 284 entries, in English and the translations, began with "- ".
+
 ## 0.4.0 - 2026-12-22
 
 For rStats.js 1.48.0 (`@numero-uno-jpn/rstats` ^1.48.0).
