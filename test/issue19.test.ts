@@ -44,6 +44,31 @@ it("the fit of metacum and metainf, of two result types, is picked and not typed
   for (const name of ["metacum", "metainf", "trimfill"]) expect(control(define(name), "m").widget, name).toBe("model-result-picker");
 });
 
+it("the options typed string that take known words have them as choices", () => {
+  const kernels = ["gaussian", "epanechnikov", "rectangular", "triangular", "biweight", "cosine", "optcosine"];
+  const adjust = ["none", "sidak", "bonferroni", "holm", "hochberg", "hommel", "BH", "BY"];
+  const weights = ["equal", "proportional", "outer", "cells", "flat"];
+  const words: [string, string, string[]][] = [
+    ["dist", "options.method", ["euclidean", "maximum", "manhattan", "canberra", "binary", "minkowski"]],
+    ["hclust", "options.method", ["ward.D", "ward.D2", "single", "complete", "average", "mcquitty", "median", "centroid"]],
+    ["density", "options.kernel", kernels],
+    ["smoothRoc", "options.kernel", kernels],
+    ["glmNb", "options.link", ["log", "sqrt", "identity"]],
+    ["geeglm", "options.family", ["gaussian", "binomial", "poisson", "Gamma", "inverse.gaussian", "quasibinomial", "quasipoisson"]],
+    ["geeglm", "options.link", ["identity", "log", "logit", "probit", "cloglog", "cauchit", "inverse", "sqrt"]],
+    ["contrast", "method", ["eff", "pairwise", "revpairwise", "trt.vs.ctrl", "trt.vs.ctrlk", "consec", "poly", "mean_chg", "del.eff", "identity"]],
+    ["emmeans", "options.weights", weights],
+    ["emtrends", "options.weights", weights],
+    ["emmTest", "options.crossAdjust", adjust],
+    ["emmSummary", "options.crossAdjust", adjust],
+  ];
+  for (const [name, path, expected] of words) {
+    const item = control(define(name), path);
+    expect(item.choices?.map((choice) => choice.value), name + " " + path).toEqual(expect.arrayContaining(expected));
+    expect(item.choicesOpen, name + " " + path).toBe(true);
+  }
+});
+
 describe("a value with nowhere to go", () => {
   const base = define("dexp");
   // the form of 0.5.0: options as one control

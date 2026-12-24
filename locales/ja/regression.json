@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"regression","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"regression","messages":{
 "SSasymp:sig-01:Asym:help":"説明変数が増加するときの水平漸近線。",
 "SSasymp:sig-01:Asym:label":"漸近値",
 "SSasymp:sig-01:R0:help":"入力が 0 のときのモデルの応答。",

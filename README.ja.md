@@ -2,7 +2,7 @@
 
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`。結果が R と一致する TypeScript の統計ライブラリ) の統計関数の設定画面を生成する、特定の UI フレームワークに依存しない部品です。
 
-**0.6.0 は試験的な版です。** メタデータは rStats.js 1.49.2 から生成しました (結果の欄と overload のすべてに説明、関数ごとに出しうる警告)。サンプルは結果の警告を選んだ言語で表示します。 0.x の間は API とメタデータの形式が変わることがあります。
+**0.6.1 は試験的な版です。** メタデータは rStats.js 1.49.2 から生成しました (結果の欄と overload のすべてに説明、関数ごとに出しうる警告)。サンプルは結果の警告を選んだ言語で表示します。 0.x の間は API とメタデータの形式が変わることがあります。
 
 [English](README.md) · [案内](docs/guide.ja.md) · [サンプルアプリ](https://numero-uno-jpn.github.io/rstats-ui/)
 

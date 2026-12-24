@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.1 - 2026-12-25
+
+For rStats.js 1.49.2 (`@numero-uno-jpn/rstats` ^1.49.2).
+
+### Fixed
+
+- `options.kernel` of `smoothRoc` has its seven kernels as `choices` (left out of 0.6.0).
+
 ## 0.6.0 - 2026-12-24
 
 For rStats.js 1.49.2 (`@numero-uno-jpn/rstats` ^1.49.2).

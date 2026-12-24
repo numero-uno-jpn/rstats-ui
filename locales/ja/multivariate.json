@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"multivariate","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"multivariate","messages":{
 "asDist:sig-01:options.diag:help":"結果に対角表示フラグを保存します。",
 "asDist:sig-01:options.diag:label":"対角表示フラグ",
 "asDist:sig-01:options.labels:help":"正方行列の行と列のラベルです。",

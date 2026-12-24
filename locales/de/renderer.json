@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"renderer","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"renderer","messages":{
 "ui.adapter.required":"Diese Eingabe benötigt einen Anwendungsadapter für das Widget {widget}.",
 "ui.error.choice":"Wählen Sie für „{label}“ einen der aufgeführten Werte.",
 "ui.error.integer":"„{label}“ muss eine ganze Zahl sein.",

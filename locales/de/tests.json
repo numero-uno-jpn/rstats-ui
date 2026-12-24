@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"tests","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"tests","messages":{
 "Anova:sig-01:fit:help":"Eine Anpassung aus `lm` mit einer Formel.",
 "Anova:sig-01:fit:label":"Ergebnis der linearen Modellanpassung",
 "Anova:sig-01:options.type:help":"Der Typ der Tests: 2 (Standard, wie car) oder 3; `\"II\"` und `\"III\"` werden ebenfalls akzeptiert.",

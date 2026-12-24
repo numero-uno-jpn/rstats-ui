@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"計算の前に `NaN` (R の `NA`) を除外します。既定は `false` です (`NaN` があると結果は `NaN` になります)。",
 "IQR:sig-01:options.naRm:label":"欠測値を除く",
 "IQR:sig-01:options.type:help":"Hyndman and Fan の定義 (1 から 9)。既定は `7`。",

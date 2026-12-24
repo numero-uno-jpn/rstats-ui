@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"numerics","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"8e8f7c2c4a6d7108164765be6a89b952c134520b","commit":"8e8f7c2c4a6d7108164765be6a89b952c134520b","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"numerics","messages":{
 "approx:sig-01:options.f:help":"`\"constant\"` の場合: ステップの値は (1 - f) y_left + f y_right です。f は [0, 1] の範囲にあり、それ以外の値は R と同じくエラーになります。既定: `0` です。",
 "approx:sig-01:options.f:label":"ステップ比率 f",
 "approx:sig-01:options.method:help":"`\"linear\"` (既定) または `\"constant\"` (階段関数) です。一意な接頭辞も受け付け、それ以外の値は R と同じくエラーになります。",

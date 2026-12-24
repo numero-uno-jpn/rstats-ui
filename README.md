@@ -4,7 +4,7 @@ Framework-neutral helpers that generate settings forms for the statistical funct
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js) (`@numero-uno-jpn/rstats`, a TypeScript statistics library
 whose results match R).
 
-**0.6.0 is experimental.** Its metadata is generated from rStats.js 1.49.2 (every result field and overload described, the warnings each function can emit), and the sample shows the warnings of results in the chosen language. The API and the metadata format may change between 0.x versions.
+**0.6.1 is experimental.** Its metadata is generated from rStats.js 1.49.2 (every result field and overload described, the warnings each function can emit), and the sample shows the warnings of results in the chosen language. The API and the metadata format may change between 0.x versions.
 
 [日本語](README.ja.md) · [Guide](docs/guide.md) · [Sample app](https://numero-uno-jpn.github.io/rstats-ui/)
 
