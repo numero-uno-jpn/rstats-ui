@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## 0.6.0 - Unreleased
+## 0.6.0 - 2026-12-24
 
 For rStats.js 1.49.2 (`@numero-uno-jpn/rstats` ^1.49.2).
 
