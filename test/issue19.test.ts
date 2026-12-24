@@ -40,6 +40,10 @@ describe("options written as an intersection", () => {
   });
 });
 
+it("the fit of metacum and metainf, of two result types, is picked and not typed in", () => {
+  for (const name of ["metacum", "metainf", "trimfill"]) expect(control(define(name), "m").widget, name).toBe("model-result-picker");
+});
+
 describe("a value with nowhere to go", () => {
   const base = define("dexp");
   // the form of 0.5.0: options as one control

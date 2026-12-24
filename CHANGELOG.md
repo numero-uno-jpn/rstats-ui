@@ -18,7 +18,7 @@ For rStats.js 1.49.2 (`@numero-uno-jpn/rstats` ^1.49.2).
 
 ### Changed
 
-- The options of 71 functions (51 of them distribution functions) and of `pAdjust` were one control; each option now has
+- The options of 70 functions (51 of them distribution functions) and of `pAdjust` were one control; each option now has
   its own, and `options` is a `group`.
 - Lists of numbers that were an `array-input` or a `union-input` are a `numeric-vector-input`.
 - The DOM renderer: open choices are suggested in a text input; a `union-input` of `"number-or-numbers"` takes `0, 5, 10`

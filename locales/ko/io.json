@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"io","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"30f47f075d25bd076c39d58fed1efd2e13459ec4","commit":"30f47f075d25bd076c39d58fed1efd2e13459ec4","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"io","messages":{
 "asFactor:sig-01:file:help":"`readSav`, `readPor`, `readSas`, `readXpt` 또는 `readDta`의 결과",
 "asFactor:sig-01:file:label":"데이터 파일",
 "asFactor:sig-01:options.columns:help":"요인으로 변환할 열입니다. 기본값은 값 라벨이 있는 모든 열입니다(데이터 프레임에 대한 haven의 as_factor와 같음).",
