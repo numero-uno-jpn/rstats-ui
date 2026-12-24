@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Ein Raster aus `emmeans` (oder ein beliebiges Raster).",
 "contrast:sig-01:grid:label":"Geschätzte Randmittelwerte",
 "contrast:sig-01:method:help":"Die Methode oder die Koeffizienten nach Namen (einer pro Mittelwert einer `by`-Gruppe).",
@@ -616,7 +616,7 @@
 "jointTests:sig-01:options.wtNuis:label":"Gewichte der Störfaktoren",
 "jointTests:sig-01:options.wtNuis=\"equal\":help":"Gleiche Gewichte für Störfaktorstufen",
 "jointTests:sig-01:options.wtNuis=\"proportional\":help":"Gewichte proportional zu den beobachteten Häufigkeiten",
-"jointTests:sig-01:options:help":"`by` und die Optionen von `refGrid`.",
+"jointTests:sig-01:options:help":"`by` und die Optionen von `refGrid`. Bei einem Gitter sind nur `by` und `showconf` zulässig, die übrigen sind ein Fehler.",
 "jointTests:sig-01:options:label":"Optionen",
 "kenwardRoger:sig-01:fit:help":"Das von lmer zurückgegebene Objekt (keine Kopie).",
 "kenwardRoger:sig-01:fit:label":"Angepasstes lmer-Modell",

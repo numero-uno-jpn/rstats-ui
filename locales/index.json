@@ -3,10 +3,10 @@
  "generatedBy": "rstats-ui scripts/build-metadata.mjs",
  "rstats": {
   "name": "@numero-uno-jpn/rstats",
-  "version": "1.49.0",
-  "ref": "v1.49.0",
-  "commit": "cbda88babdb47879c17cccf00c02fd5ddc2cf6eb",
-  "tag": "v1.49.0",
+  "version": "1.49.2",
+  "ref": "ab065d87a6b3f35bd1a65cbba11918a4c57661e8",
+  "commit": "ab065d87a6b3f35bd1a65cbba11918a4c57661e8",
+  "tag": "v1.49.2",
   "srcEqualsTag": true
  },
  "manifestFormatVersion": "0.1.0",
@@ -15,57 +15,57 @@
   "en": {
    "name": "English",
    "source": "rStats.js spec/rstats-cs/locales/en and scripts/renderer-messages.json",
-   "messages": 14133,
+   "messages": 15124,
    "machineTranslated": 0,
    "missing": 0
   },
   "ja": {
    "name": "日本語",
    "source": "rStats.js spec/rstats-cs/locales/ja and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "zh-Hans": {
    "name": "简体中文",
    "source": "rStats.js spec/rstats-cs/locales/zh-Hans and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "ko": {
    "name": "한국어",
    "source": "rStats.js spec/rstats-cs/locales/ko and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "es": {
    "name": "Español",
    "source": "rStats.js spec/rstats-cs/locales/es and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "de": {
    "name": "Deutsch",
    "source": "rStats.js spec/rstats-cs/locales/de and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "fr": {
    "name": "Français",
    "source": "rStats.js spec/rstats-cs/locales/fr and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   },
   "pt-BR": {
    "name": "Português (Brasil)",
    "source": "rStats.js spec/rstats-cs/locales/pt-BR and scripts/renderer-messages.json",
-   "messages": 14133,
-   "machineTranslated": 14133,
+   "messages": 15124,
+   "machineTranslated": 15124,
    "missing": 0
   }
  },
@@ -76,11 +76,11 @@
   },
   "descriptive": {
    "file": "descriptive.json",
-   "messages": 748
+   "messages": 760
   },
   "distributions": {
    "file": "distributions.json",
-   "messages": 1835
+   "messages": 2173
   },
   "emmeans": {
    "file": "emmeans.json",
@@ -96,7 +96,7 @@
   },
   "linalg": {
    "file": "linalg.json",
-   "messages": 433
+   "messages": 441
   },
   "locales": {
    "file": "locales.json",
@@ -104,11 +104,11 @@
   },
   "mixed": {
    "file": "mixed.json",
-   "messages": 551
+   "messages": 571
   },
   "multivariate": {
    "file": "multivariate.json",
-   "messages": 427
+   "messages": 521
   },
   "numerics": {
    "file": "numerics.json",
@@ -116,11 +116,11 @@
   },
   "plot": {
    "file": "plot.json",
-   "messages": 277
+   "messages": 285
   },
   "regression": {
    "file": "regression.json",
-   "messages": 1176
+   "messages": 1390
   },
   "renderer": {
    "file": "renderer.json",
@@ -136,11 +136,11 @@
   },
   "tests": {
    "file": "tests.json",
-   "messages": 5112
+   "messages": 5401
   },
   "timeseries": {
    "file": "timeseries.json",
-   "messages": 1227
+   "messages": 1235
   }
  }
 }

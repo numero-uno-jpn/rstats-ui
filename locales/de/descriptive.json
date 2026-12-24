@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"`NaN` (R's `NA`) vor der Berechnung entfernen. Standard `false`: ein `NaN` ergibt `NaN`.",
 "IQR:sig-01:options.naRm:label":"Fehlende Werte entfernen",
 "IQR:sig-01:options.type:help":"Definition nach Hyndman und Fan, 1 bis 9. Standard `7`.",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"Werte aus",
 "pivotWider:sig-01:options:help":"Siehe `PivotWiderOptions`; wählt ID-, Namens- und Wertespalten aus.",
 "pivotWider:sig-01:options:label":"Optionen",
+"powerTransform:sig-01:options.confLevel:help":"Das Konfidenzniveau des Wald-Intervalls von lambda. Standard: `0.95`.",
+"powerTransform:sig-01:options.confLevel:label":"Konfidenzniveau",
+"powerTransform:sig-01:options.family:help":"Die Transformation: \"bcPower\" (Box-Cox, streng positive Werte; Standard) oder \"yjPower\" (Yeo-Johnson).",
+"powerTransform:sig-01:options.family:label":"Modellfamilie",
+"powerTransform:sig-01:options:help":"Siehe `PowerTransformOptions`.",
+"powerTransform:sig-01:options:label":"Optionen",
+"powerTransform:sig-01:x:help":"Die Stichprobe; fehlende Werte werden weggelassen.",
+"powerTransform:sig-01:x:label":"Eingabewerte",
 "ppoints:sig-01:n:help":"Anzahl der Positionen oder eine Stichprobe, deren Länge die Anzahl der Positionen bestimmt.",
 "ppoints:sig-01:n:label":"Anzahl der Punkte",
 "ppoints:sig-01:options.a:help":"Der Offset, in der Praxis im Bereich [0, 1] (R prüft ihn nicht). Standard `3/8` für n <= 10, sonst `1/2`.",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"Gewichte, die anstelle der Zeilenanzahl summiert werden (als linke Seite): ein Array parallel zu den Zeilen oder der Name einer Spalte.",
 "xtabs:sig-01:options.weights:label":"Gewichte",
 "xtabs:sig-01:options:help":"Siehe `XtabsOptions`; steuert sparse Ausgabe, fehlende Werte und Gewichtung.",
-"xtabs:sig-01:options:label":"Optionen"
+"xtabs:sig-01:options:label":"Optionen",
+"yjPower:sig-01:lambda:help":"Der Potenzparameter; zu seiner Schätzung siehe `powerTransform`.",
+"yjPower:sig-01:lambda:label":"Parameter Lambda",
+"yjPower:sig-01:x:help":"Numerische Werte, die transformiert werden; fehlende Werte bleiben fehlend.",
+"yjPower:sig-01:x:label":"Eingabewerte"
 }}

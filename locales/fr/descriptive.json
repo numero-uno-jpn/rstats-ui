@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"Retirer les `NaN` (`NA` de R) avant le calcul. Par défaut `false` : un `NaN` donne `NaN`.",
 "IQR:sig-01:options.naRm:label":"Retirer les valeurs manquantes",
 "IQR:sig-01:options.type:help":"Définition de Hyndman et Fan, de 1 à 9. Par défaut `7`.",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"Valeurs à partir de",
 "pivotWider:sig-01:options:help":"Voir `PivotWiderOptions` ; sélectionne les colonnes d'identifiant, de nom et de valeur.",
 "pivotWider:sig-01:options:label":"Options",
+"powerTransform:sig-01:options.confLevel:help":"Le niveau de confiance de l'intervalle de Wald de lambda. Par défaut `0.95`.",
+"powerTransform:sig-01:options.confLevel:label":"Niveau de confiance",
+"powerTransform:sig-01:options.family:help":"La transformation : \"bcPower\" (Box-Cox, valeurs strictement positives ; par défaut) ou \"yjPower\" (Yeo-Johnson).",
+"powerTransform:sig-01:options.family:label":"Famille de modèles",
+"powerTransform:sig-01:options:help":"Voir `PowerTransformOptions`.",
+"powerTransform:sig-01:options:label":"Options",
+"powerTransform:sig-01:x:help":"L'échantillon ; les valeurs manquantes sont exclues.",
+"powerTransform:sig-01:x:label":"Valeurs d'entrée",
 "ppoints:sig-01:n:help":"Nombre de positions de tracé, ou un échantillon dont la longueur détermine le nombre de positions.",
 "ppoints:sig-01:n:label":"Nombre de points",
 "ppoints:sig-01:options.a:help":"Le décalage, dans [0, 1] en pratique (R ne le vérifie pas). Par défaut `3/8` pour n <= 10, sinon `1/2`.",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"Poids à sommer au lieu de compter les lignes (en tant que membre de gauche) : un tableau parallèle aux lignes, ou le nom d'une colonne.",
 "xtabs:sig-01:options.weights:label":"Poids",
 "xtabs:sig-01:options:help":"Voir `XtabsOptions` ; contrôle la sortie creuse, les valeurs manquantes et la pondération.",
-"xtabs:sig-01:options:label":"Options"
+"xtabs:sig-01:options:label":"Options",
+"yjPower:sig-01:lambda:help":"Le paramètre de puissance ; voir `powerTransform` pour son estimation.",
+"yjPower:sig-01:lambda:label":"Paramètre lambda",
+"yjPower:sig-01:x:help":"Valeurs numériques à transformer ; les valeurs manquantes restent manquantes.",
+"yjPower:sig-01:x:label":"Valeurs d'entrée"
 }}

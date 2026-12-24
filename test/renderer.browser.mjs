@@ -14,7 +14,7 @@ const files = {
   "/": { type: "text/html; charset=utf-8", body: "<!doctype html><html lang=\"en\"><body></body></html>" },
   "/ui.js": { type: "text/javascript; charset=utf-8", body: bundle.outputFiles[0].text },
 };
-for (const path of ["metadata/distributions.json", "metadata/linalg.json", "locales/ja/distributions.json",
+for (const path of ["metadata/distributions.json", "metadata/linalg.json", "metadata/descriptive.json", "metadata/tests.json", "locales/ja/distributions.json",
   "locales/ja/renderer.json"]) {
   files["/" + path] = { type: "application/json; charset=utf-8", body: readFileSync(new URL("../" + path, import.meta.url), "utf8") };
 }
@@ -57,6 +57,32 @@ try {
       .every((label) => form.contains(document.getElementById(label.htmlFor))));
     const prefixed = ui.renderUiForm(pbirthday, { onChange: () => {}, idPrefix: "first-" });
     out.prefixed = prefixed.querySelector('[data-path="n"] input')?.id;
+    document.body.replaceChildren();
+
+    // 0.6.0: suggestions beside free text, and lists of numbers as typed
+    const typed = (definition, path, text) => {
+      let got = "NO CHANGE";
+      const form = ui.renderUiForm(definition, { onChange: (at, value) => { if (at === path) got = value === undefined ? "UNDEFINED" : value; } });
+      document.body.replaceChildren(form);
+      const input = form.querySelector(`[data-path="${path}"] :is(input, textarea)`);
+      input.value = text;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      const list = input.getAttribute("list");
+      return { got, valid: input.validity.valid, suggestions: list ? [...document.getElementById(list).options].map((item) => item.value) : null };
+    };
+    const load6 = await Promise.all(["descriptive", "tests"].map(load));
+    const find = (name) => ui.resolveUiDefinition(load6.find((item) => item.functions.some((fn) => fn.name === name)), name, "sig-01");
+    const dexp = ui.resolveUiDefinition(distributions, "dexp", "sig-01");
+    out.v6 = {
+      one: typed(find("cut"), "breaks", "5"), many: typed(find("cut"), "breaks", "0, 5, 10"), bad: typed(find("cut"), "breaks", "0, a"),
+      vector: typed(dexp, "x", "1 2,3"), vectorBad: typed(dexp, "x", "1 b"),
+    };
+    out.v6open = [];
+    for (const manifest of [distributions, linalg, ...load6]) for (const fn of manifest.functions) for (const overload of fn.overloads) {
+      const control = overload.controls.find((item) => item.choicesOpen && !item.visibleWhen && ["union-input", "text-input"].includes(item.widget));
+      if (control) out.v6open.push({ at: fn.name + " " + control.path, want: control.choices.map((item) => String(item.value)),
+        ...typed(ui.resolveUiDefinition(manifest, fn.name, overload.id), control.path, "other") });
+    }
     document.body.replaceChildren();
 
     // R1: clearing a number input with a default (options.coincident, which options.exact depends on) keeps rendering
@@ -160,6 +186,12 @@ try {
       result.errors.others === 1, JSON.stringify(result.errors));
   check("0.1.1: an error of no control is listed at the top of the form",
     result.errors.top === "「bogus」はこのフォームの設定項目ではありません。", JSON.stringify(result.errors));
+  check("0.6.0: one number is the number, several are the list", result.v6.one.got === 5 && same(result.v6.many.got, [0, 5, 10]) &&
+    same(result.v6.vector.got, [1, 2, 3]), JSON.stringify(result.v6));
+  check("0.6.0: text that is not numbers is an input error", [result.v6.bad, result.v6.vectorBad].every((item) => item.got === "NO CHANGE" && !item.valid),
+    JSON.stringify(result.v6));
+  check("0.6.0: open choices are suggested and other text is passed (" + result.v6open.length + " controls)", result.v6open.length > 0 &&
+    result.v6open.every((item) => item.got === "other" && same(item.suggestions, item.want)), JSON.stringify(result.v6open.slice(0, 3)));
   check("no uncaught browser errors", pageErrors.length === 0, pageErrors.join(" | "));
 } finally {
   await browser.close();

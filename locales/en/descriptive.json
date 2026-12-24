@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"en","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`.",
 "IQR:sig-01:options.naRm:label":"Remove missing values",
 "IQR:sig-01:options.type:help":"Hyndman and Fan's definition, 1 to 9. Default `7`.",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"Values from",
 "pivotWider:sig-01:options:help":"See `PivotWiderOptions`; selects identifier, name, and value columns.",
 "pivotWider:sig-01:options:label":"Options",
+"powerTransform:sig-01:options.confLevel:help":"The confidence level of the Wald interval of lambda. Default `0.95`.",
+"powerTransform:sig-01:options.confLevel:label":"Confidence level",
+"powerTransform:sig-01:options.family:help":"The transformation: \"bcPower\" (Box-Cox, strictly positive values; default) or \"yjPower\" (Yeo-Johnson).",
+"powerTransform:sig-01:options.family:label":"Model family",
+"powerTransform:sig-01:options:help":"See `PowerTransformOptions`.",
+"powerTransform:sig-01:options:label":"Options",
+"powerTransform:sig-01:x:help":"The sample; missing values are left out.",
+"powerTransform:sig-01:x:label":"Input values",
 "ppoints:sig-01:n:help":"Number of plotting positions, or a sample whose length determines the number of positions.",
 "ppoints:sig-01:n:label":"Number of points",
 "ppoints:sig-01:options.a:help":"The offset, in [0, 1] in practice (R does not check it). Default `3/8` for n <= 10, else `1/2`.",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"Weights to sum instead of counting rows (as a left-hand side): an array parallel to the rows, or a column's name.",
 "xtabs:sig-01:options.weights:label":"Weights",
 "xtabs:sig-01:options:help":"See `XtabsOptions`; controls sparse output, missing values, and weighting.",
-"xtabs:sig-01:options:label":"Options"
+"xtabs:sig-01:options:label":"Options",
+"yjPower:sig-01:lambda:help":"The power parameter; see `powerTransform` for its estimate.",
+"yjPower:sig-01:lambda:label":"Lambda parameter",
+"yjPower:sig-01:x:help":"Numeric values to transform; missing values stay missing.",
+"yjPower:sig-01:x:label":"Input values"
 }}

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"io","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"io","messages":{
 "asFactor:sig-01:file:help":"`readSav`、`readPor`、`readSas`、`readXpt`、`readDta` の結果",
 "asFactor:sig-01:file:label":"データファイル",
 "asFactor:sig-01:options.columns:help":"因子にする列です。既定では値ラベルのあるすべての列です (haven のデータフレームに対する as_factor と同じ)。",

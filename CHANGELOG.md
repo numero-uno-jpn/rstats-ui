@@ -2,6 +2,36 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.0 - Unreleased
+
+For rStats.js 1.49.2 (`@numero-uno-jpn/rstats` ^1.49.2).
+
+### Added
+
+- Metadata of the 942 functions generated from rStats.js 1.49.2. New: `naKalman`, `powerTransform` and `yjPower`.
+- `choicesOpen` on the 216 controls whose function takes the named values of `choices` and others too.
+- `valueKind` (`"numbers"`, `"number-or-numbers"`) on the controls that hold lists of numbers.
+- `indexOf` on the controls whose numbers are rows or columns of another argument (`partialR`, `loess`, `ca`, `mjca`),
+  with the number of the first one (0 or 1).
+- `solvedFor` on the 22 functions of which exactly one argument is left empty and computed, with how to pass the empty one.
+- `shorthand`: `argumentsToFormValues` reads `pAdjust(p, "BH")` into `options.method`.
+
+### Changed
+
+- The options of 71 functions (51 of them distribution functions) and of `pAdjust` were one control; each option now has
+  its own, and `options` is a `group`.
+- Lists of numbers that were an `array-input` or a `union-input` are a `numeric-vector-input`.
+- The DOM renderer: open choices are suggested in a text input; a `union-input` of `"number-or-numbers"` takes `0, 5, 10`
+  as a list; text that is not numbers in a `numeric-vector-input` is an input error (it was passed as NaN; write `NaN` or
+  `NA` for a missing value), and an optional one that is cleared is not passed (it was `[]`).
+- Clearer labels, in the eight languages: `y` of `wilcoxTest`, `rest` of `clmAnova`, `x` of `propTest`, `n` of `pwrTTest`
+  and `beta` of 13 sample-size functions; in Japanese also `fit` of `netrank`.
+
+### Fixed
+
+- A value below an argument that is one control (`options.rate` where `options` had no fields) was dropped without an
+  error; it is an `unknown-control` error now.
+
 ## 0.5.0 - 2026-12-23
 
 For rStats.js 1.49.0 (`@numero-uno-jpn/rstats` ^1.49.0).

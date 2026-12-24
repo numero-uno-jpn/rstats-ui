@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"`emmeans` によるグリッド (または任意のグリッド)。",
 "contrast:sig-01:grid:label":"推定周辺平均",
 "contrast:sig-01:method:help":"方法、または名前で指定する係数です (`by` の群の平均ごとに 1 つ)。",
@@ -616,7 +616,7 @@
 "jointTests:sig-01:options.wtNuis:label":"除外因子の重み",
 "jointTests:sig-01:options.wtNuis=\"equal\":help":"除外因子の水準に等しい重み",
 "jointTests:sig-01:options.wtNuis=\"proportional\":help":"観測数に比例する重み",
-"jointTests:sig-01:options:help":"`by` と `refGrid` のオプション。",
+"jointTests:sig-01:options:help":"`by` と `refGrid` のオプション。グリッドを指定した場合は `by` と `showconf` のみで、他はエラーになります。",
 "jointTests:sig-01:options:label":"オプション",
 "kenwardRoger:sig-01:fit:help":"lmer が返したオブジェクト (コピーではない)。",
 "kenwardRoger:sig-01:fit:label":"lmer の当てはめ",

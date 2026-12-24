@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"計算の前に `NaN` (R の `NA`) を除外します。既定は `false` です (`NaN` があると結果は `NaN` になります)。",
 "IQR:sig-01:options.naRm:label":"欠測値を除く",
 "IQR:sig-01:options.type:help":"Hyndman and Fan の定義 (1 から 9)。既定は `7`。",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"値の列",
 "pivotWider:sig-01:options:help":"`PivotWiderOptions` を参照してください。ID 列、名前の列、値の列を選びます。",
 "pivotWider:sig-01:options:label":"オプション",
+"powerTransform:sig-01:options.confLevel:help":"lambda の Wald 区間の信頼水準です。既定は `0.95` です。",
+"powerTransform:sig-01:options.confLevel:label":"信頼水準",
+"powerTransform:sig-01:options.family:help":"変換の種類です: \"bcPower\" (Box-Cox。値はすべて正である必要があります。既定) または \"yjPower\" (Yeo-Johnson)。",
+"powerTransform:sig-01:options.family:label":"モデルの族",
+"powerTransform:sig-01:options:help":"`PowerTransformOptions` を参照してください。",
+"powerTransform:sig-01:options:label":"オプション",
+"powerTransform:sig-01:x:help":"標本です。欠測値は除外されます。",
+"powerTransform:sig-01:x:label":"入力値",
 "ppoints:sig-01:n:help":"プロット位置の数です。または、標本の長さによってプロット位置の数が決まる標本を指定します。",
 "ppoints:sig-01:n:label":"点の数",
 "ppoints:sig-01:options.a:help":"オフセットです。実際には [0, 1] の範囲で使います (R は検査しません)。既定は n <= 10 なら `3/8`、それ以外なら `1/2` です。",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"行を数える代わりに合計する重みです (左辺と同様)。行に対応する配列、または列の名前を指定します。",
 "xtabs:sig-01:options.weights:label":"重み",
 "xtabs:sig-01:options:help":"詳細は `XtabsOptions` を参照してください。疎な出力、欠測値、重み付けを制御します。",
-"xtabs:sig-01:options:label":"オプション"
+"xtabs:sig-01:options:label":"オプション",
+"yjPower:sig-01:lambda:help":"べき乗パラメータです。その推定は `powerTransform` を参照してください。",
+"yjPower:sig-01:lambda:label":"ラムダパラメータ",
+"yjPower:sig-01:x:help":"変換する数値です。欠測値は欠測のままです。",
+"yjPower:sig-01:x:label":"入力値"
 }}

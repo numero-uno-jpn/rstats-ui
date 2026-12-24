@@ -292,6 +292,7 @@ const RESERVED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
  * cleared is `required`), and a key that matches no control of the overload (or names __proto__, constructor or
  * prototype) is an `unknown-control` error. A key of a group (options) is read field by field, flat ("options.trim") or
  * nested ({ options: { trim } }); the value of any other control is the control's own (a record, glm's link { power }).
+ * A flat key below an argument that is one control ("x.a" where x has no fields) has nowhere to go: it is unknown too.
  */
 function prepareFormValues(
   definition: ResolvedUiDefinition,
@@ -301,12 +302,13 @@ function prepareFormValues(
   const controls = new Map(definition.controls.map((control) => [control.path, control]));
   const isGroupPath = (path: string): boolean => controls.get(path)?.widget === "group" ||
     (!controls.has(path) && definition.controls.some((control) => control.path.startsWith(path + ".")));
+  const hasFields = (name: string): boolean => definition.controls.some((control) => control.path.startsWith(name + "."));
   const insideControl = (path: string): boolean => {
     const parts = path.split(".");
     while (parts.length > 1) {
       parts.pop();
       const control = controls.get(parts.join("."));
-      if (control) return control.widget !== "group";
+      if (control) return control.widget !== "group" && (parts.length > 1 || hasFields(parts[0]!));
     }
     return false;
   };
@@ -574,7 +576,11 @@ export function argumentsToFormValues(
       continue;
     }
     if (index >= args.length || args[index] === undefined) continue;
-    setOwnProperty(fromArgs, parameter.name, args[index]);
+    // a string in place of the options object fills the control it stands for (pAdjust(p, "BH"))
+    const shorthand = typeof args[index] === "string"
+      ? definition.controls.find((control) => control.path === parameter.name)?.shorthand : undefined;
+    if (shorthand) setPath(fromArgs, shorthand, args[index]);
+    else setOwnProperty(fromArgs, parameter.name, args[index]);
   }
   return mergeOverDefaults(definition.initialValues, fromArgs);
 }

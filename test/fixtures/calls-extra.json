@@ -3,10 +3,10 @@
   "generatedBy": "manual T3 calls for rStats.js 1.46.0",
   "rstats": {
     "name": "@numero-uno-jpn/rstats",
-    "version": "1.49.0",
-    "commit": "cbda88babdb47879c17cccf00c02fd5ddc2cf6eb",
-    "ref": "v1.49.0",
-    "tag": "v1.49.0",
+    "version": "1.49.2",
+    "commit": "4d8d3ea3f769c402fb7a9a46b57a755b84d701c0",
+    "ref": "v1.49.2",
+    "tag": "v1.49.2",
     "srcEqualsTag": true
   },
   "encoding": "numbers, strings, booleans, null as JSON; { $num } for -0, NaN and the infinities; { $undefined: true }; { $typed, values } for typed arrays; { $call, args } for an object returned by a library function",
@@ -230,7 +230,13 @@
               45,
               38
             ],
-            {}
+            {
+              "methodTau": "REML",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -319,7 +325,13 @@
               2.8,
               4.1
             ],
-            {}
+            {
+              "methodTau": "REML",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -349,7 +361,15 @@
               120,
               95
             ],
-            {}
+            {
+              "methodTau": "REML",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95,
+              "sm": "PLOGIT",
+              "incr": 0.5
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -379,7 +399,15 @@
               1200,
               950
             ],
-            {}
+            {
+              "methodTau": "REML",
+              "level": 0.95,
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95,
+              "sm": "IRLN",
+              "incr": 0.5
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -532,7 +560,13 @@
                 }
               ]
             },
-            {}
+            {
+              "level": 0.95,
+              "methodTau": "REML",
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -585,7 +619,13 @@
                 }
               ]
             },
-            {}
+            {
+              "level": 0.95,
+              "methodTau": "REML",
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -638,7 +678,14 @@
                 }
               ]
             },
-            {}
+            {
+              "level": 0.95,
+              "methodTau": "REML",
+              "levelMa": 0.95,
+              "levelPredict": 0.95,
+              "levelHetstat": 0.95,
+              "maxiter": 100
+            }
           ],
           "source": "manual",
           "deterministic": true
@@ -825,7 +872,7 @@
                   "test": "z",
                   "level": 95,
                   "control": {
-                    "threshold": 0.00001,
+                    "threshold": 1e-05,
                     "maxiter": 100,
                     "stepadj": 1,
                     "tol": 1e-14
@@ -871,7 +918,7 @@
                   "test": "z",
                   "level": 95,
                   "control": {
-                    "threshold": 0.00001,
+                    "threshold": 1e-05,
                     "maxiter": 100,
                     "stepadj": 1,
                     "tol": 1e-14
@@ -3955,7 +4002,7 @@
               ]
             },
             {
-              "tol": 1e-7,
+              "tol": 1e-07,
               "naAction": "omit",
               "singularResiduals": false
             }
@@ -4168,7 +4215,7 @@
                   "test": "z",
                   "level": 95,
                   "control": {
-                    "threshold": 0.00001,
+                    "threshold": 1e-05,
                     "maxiter": 100,
                     "stepadj": 1,
                     "tol": 1e-14
@@ -4252,7 +4299,8 @@
               "rhs": 0,
               "joint": true,
               "confint": true,
-              "level": 0.95
+              "level": 0.95,
+              "ddf": "Satterthwaite"
             }
           ],
           "source": "manual",

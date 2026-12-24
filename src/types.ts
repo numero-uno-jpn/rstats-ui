@@ -133,6 +133,23 @@ export interface UiChoiceMetadata {
   readonly helpMessageId?: string;
 }
 
+/** The numbers of a control are positions in another argument of the same overload. */
+export interface UiIndexMetadata {
+  /** The argument (a control path) whose rows or columns are numbered. */
+  readonly argument: string;
+  readonly axis: "row" | "column";
+  /** The number of the first row or column. */
+  readonly base: 0 | 1;
+}
+
+/** One entry of a group of which exactly one is left empty and computed (`solvedFor`). */
+export interface UiSolvedEntryMetadata {
+  /** The control, or the controls that are left empty together (powerRocTest's two sizes). */
+  readonly paths: readonly string[];
+  /** How an empty entry is passed: left out, or as null (left out, the function would use its default). */
+  readonly emptyAs: "omit" | "null";
+}
+
 export interface UiControlMetadata {
   readonly path: string;
   readonly widget: string;
@@ -154,6 +171,19 @@ export interface UiControlMetadata {
   readonly acceptedScales?: readonly UiDataScale[];
   readonly acceptedValues?: readonly unknown[];
   readonly choices?: readonly UiChoiceMetadata[];
+  /**
+   * The function also takes values that are not in `choices` (an unambiguous abbreviation, a number, a list or an
+   * object: see the parameter's shape). Such a value is not an error of the form.
+   */
+  readonly choicesOpen?: boolean;
+  /**
+   * The control holds a list of numbers ("numbers"), or one number or a list ("number-or-numbers": the two may differ in
+   * meaning, as `breaks` of cut, the number of intervals or the break points).
+   */
+  readonly valueKind?: "numbers" | "number-or-numbers";
+  readonly indexOf?: UiIndexMetadata;
+  /** Of a group: a string given in place of the object is the value of this control (pAdjust's method name). */
+  readonly shorthand?: string;
   /** Level-list editors associated with this control (for example binary coding or explicit ordering). */
   readonly levelLists?: readonly UiLevelListMetadata[];
   readonly group?: string;
@@ -184,6 +214,8 @@ export interface UiOverloadMetadata {
   readonly contractArguments?: readonly UiContractArgumentMetadata[];
   readonly columnRoles?: readonly UiColumnRoleRule[];
   readonly preflightConditions?: readonly UiPreflightConditionMetadata[];
+  /** Groups of which exactly one entry is left empty and computed (powerTTest's n, delta, sd, power or sigLevel). */
+  readonly solvedFor?: readonly (readonly UiSolvedEntryMetadata[])[];
 }
 
 export type UiFunctionRole = "analysis" | "support" | "developer" | "unclassified";
@@ -262,6 +294,7 @@ export interface ResolvedUiDefinition {
   readonly contractArguments?: readonly UiContractArgumentMetadata[];
   readonly columnRoles?: readonly UiColumnRoleRule[];
   readonly preflightConditions?: readonly UiPreflightConditionMetadata[];
+  readonly solvedFor?: readonly (readonly UiSolvedEntryMetadata[])[];
 }
 
 /**

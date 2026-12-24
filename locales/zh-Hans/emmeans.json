@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"由 `emmeans` 生成的网格(或任意网格)。",
 "contrast:sig-01:grid:label":"估计边际均值",
 "contrast:sig-01:method:help":"对比方法，或按名称指定的系数(每个 `by` 组的均值各一个)。",
@@ -616,7 +616,7 @@
 "jointTests:sig-01:options.wtNuis:label":"干扰因子权重",
 "jointTests:sig-01:options.wtNuis=\"equal\":help":"对干扰因子水平使用等权",
 "jointTests:sig-01:options.wtNuis=\"proportional\":help":"按观测计数比例加权干扰因子水平",
-"jointTests:sig-01:options:help":"`by` 以及 `refGrid` 的选项。",
+"jointTests:sig-01:options:help":"`by` 以及 `refGrid` 的选项。传入网格时只能使用 `by` 和 `showconf`，使用其他选项会报错。",
 "jointTests:sig-01:options:label":"选项",
 "kenwardRoger:sig-01:fit:help":"lmer 返回的对象（非副本）。",
 "kenwardRoger:sig-01:fit:label":"拟合的 lmer 模型",

@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"fr","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"Une grille issue de `emmeans` (ou de toute grille).",
 "contrast:sig-01:grid:label":"Grille des moyennes marginales estimées",
 "contrast:sig-01:method:help":"La méthode, ou des coefficients par nom (un par moyenne d'un groupe `by`).",
@@ -616,7 +616,7 @@
 "jointTests:sig-01:options.wtNuis:label":"Poids de nuisance",
 "jointTests:sig-01:options.wtNuis=\"equal\":help":"Poids égaux pour les niveaux des facteurs de nuisance",
 "jointTests:sig-01:options.wtNuis=\"proportional\":help":"Poids proportionnels aux effectifs observés",
-"jointTests:sig-01:options:help":"`by` et les options de `refGrid`.",
+"jointTests:sig-01:options:help":"`by` et les options de `refGrid`. Avec une grille, seuls `by` et `showconf` sont admis ; les autres provoquent une erreur.",
 "jointTests:sig-01:options:label":"Options",
 "kenwardRoger:sig-01:fit:help":"L'objet renvoyé par lmer (pas une copie).",
 "kenwardRoger:sig-01:fit:label":"Modèle lmer ajusté",

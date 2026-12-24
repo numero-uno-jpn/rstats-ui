@@ -166,6 +166,7 @@ export function resolveUiDefinition(
     ...(overload.contractArguments ? { contractArguments: overload.contractArguments } : {}),
     ...(overload.columnRoles ? { columnRoles: overload.columnRoles } : {}),
     ...(overload.preflightConditions ? { preflightConditions: overload.preflightConditions } : {}),
+    ...(overload.solvedFor ? { solvedFor: overload.solvedFor } : {}),
     initialValues,
     ...(translator ? { locale: translator.locale } : {}),
   };

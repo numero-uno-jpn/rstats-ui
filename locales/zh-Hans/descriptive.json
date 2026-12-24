@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"zh-Hans","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"计算前删除 `NaN`（R 中的 `NA`）。默认 `false`：存在 `NaN` 时结果为 `NaN`。",
 "IQR:sig-01:options.naRm:label":"删除缺失值",
 "IQR:sig-01:options.type:help":"Hyndman 和 Fan 的定义，取值 1 至 9。默认 `7`。",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"取值来源列",
 "pivotWider:sig-01:options:help":"参见 `PivotWiderOptions`；用于选择标识列、名称列和值列。",
 "pivotWider:sig-01:options:label":"选项",
+"powerTransform:sig-01:options.confLevel:help":"lambda 的 Wald 区间的置信水平。默认 `0.95`。",
+"powerTransform:sig-01:options.confLevel:label":"置信水平",
+"powerTransform:sig-01:options.family:help":"所用的变换：\"bcPower\"（Box-Cox，要求值严格为正；默认）或 \"yjPower\"（Yeo-Johnson）。",
+"powerTransform:sig-01:options.family:label":"模型族",
+"powerTransform:sig-01:options:help":"参见 `PowerTransformOptions`。",
+"powerTransform:sig-01:options:label":"选项",
+"powerTransform:sig-01:x:help":"样本；缺失值会被剔除。",
+"powerTransform:sig-01:x:label":"输入值",
 "ppoints:sig-01:n:help":"绘图位置的个数，或一个样本，其长度决定位置的个数。",
 "ppoints:sig-01:n:label":"点数",
 "ppoints:sig-01:options.a:help":"偏移量，实际取值范围为 [0, 1]（R 不检查该值）。默认值: n <= 10 时为 `3/8`，否则为 `1/2`。",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"用于求和而非计数行的权重（作为左侧公式项）：与行等长的数组，或某列的名称。",
 "xtabs:sig-01:options.weights:label":"权重",
 "xtabs:sig-01:options:help":"参见 `XtabsOptions`；控制稀疏输出、缺失值及加权方式。",
-"xtabs:sig-01:options:label":"选项"
+"xtabs:sig-01:options:label":"选项",
+"yjPower:sig-01:lambda:help":"幂参数；其估计见 `powerTransform`。",
+"yjPower:sig-01:lambda:label":"Lambda 参数",
+"yjPower:sig-01:x:help":"要变换的数值；缺失值保持缺失。",
+"yjPower:sig-01:x:label":"输入值"
 }}

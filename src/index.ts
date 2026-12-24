@@ -73,10 +73,12 @@ export type {
   UiFunctionMetadata,
   UiFunctionRole,
   UiInputError,
+  UiIndexMetadata,
   UiMetadataIndex,
   UiMetadataManifest,
   UiMetadataSource,
   UiOverloadMetadata,
   UiParameterMetadata,
+  UiSolvedEntryMetadata,
   UiTypeShape,
 } from "./types.js";

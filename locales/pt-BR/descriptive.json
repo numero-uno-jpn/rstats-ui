@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"descriptive","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"pt-BR","area":"descriptive","messages":{
 "IQR:sig-01:options.naRm:help":"Descartar `NaN` (o `NA` do R) antes de calcular. Padrão `false`: um `NaN` resulta em `NaN`.",
 "IQR:sig-01:options.naRm:label":"Remover valores ausentes",
 "IQR:sig-01:options.type:help":"Definição de quantil de Hyndman e Fan, de 1 a 9. Padrão `7`.",
@@ -461,6 +461,14 @@
 "pivotWider:sig-01:options.valuesFrom:label":"Valores a partir de",
 "pivotWider:sig-01:options:help":"Ver `PivotWiderOptions`; seleciona as colunas de identificação, de nomes e de valores.",
 "pivotWider:sig-01:options:label":"Opções",
+"powerTransform:sig-01:options.confLevel:help":"O nível de confiança do intervalo de Wald de lambda. Padrão `0.95`.",
+"powerTransform:sig-01:options.confLevel:label":"Nível de confiança",
+"powerTransform:sig-01:options.family:help":"A transformação: \"bcPower\" (Box-Cox, valores estritamente positivos; padrão) ou \"yjPower\" (Yeo-Johnson).",
+"powerTransform:sig-01:options.family:label":"Família de modelos",
+"powerTransform:sig-01:options:help":"Consulte `PowerTransformOptions`.",
+"powerTransform:sig-01:options:label":"Opções",
+"powerTransform:sig-01:x:help":"A amostra; os valores ausentes são deixados de fora.",
+"powerTransform:sig-01:x:label":"Valores de entrada",
 "ppoints:sig-01:n:help":"Número de posições de plotagem, ou uma amostra cujo comprimento determina o número de posições.",
 "ppoints:sig-01:n:label":"Número de pontos",
 "ppoints:sig-01:options.a:help":"O deslocamento, em [0, 1] na prática (o R não verifica). Padrão `3/8` para n <= 10, caso contrário `1/2`.",
@@ -746,5 +754,9 @@
 "xtabs:sig-01:options.weights:help":"Pesos a somar em vez de contar linhas (como lado esquerdo da fórmula): um array paralelo às linhas, ou o nome de uma coluna.",
 "xtabs:sig-01:options.weights:label":"Pesos",
 "xtabs:sig-01:options:help":"Veja `XtabsOptions`; controla a saída esparsa, os valores ausentes e a ponderação.",
-"xtabs:sig-01:options:label":"Opções"
+"xtabs:sig-01:options:label":"Opções",
+"yjPower:sig-01:lambda:help":"O parâmetro de potência; consulte `powerTransform` para a sua estimativa.",
+"yjPower:sig-01:lambda:label":"Parâmetro lambda",
+"yjPower:sig-01:x:help":"Valores numéricos a transformar; os valores ausentes continuam ausentes.",
+"yjPower:sig-01:x:label":"Valores de entrada"
 }}

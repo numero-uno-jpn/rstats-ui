@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"emmeans","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ko","area":"emmeans","messages":{
 "contrast:sig-01:grid:help":"`emmeans`의 격자(또는 임의의 격자)입니다.",
 "contrast:sig-01:grid:label":"추정 주변평균",
 "contrast:sig-01:method:help":"방법이거나, 이름으로 지정한 계수입니다(`by` 집단의 평균마다 하나씩).",
@@ -616,7 +616,7 @@
 "jointTests:sig-01:options.wtNuis:label":"장애 요인 가중치",
 "jointTests:sig-01:options.wtNuis=\"equal\":help":"장애 요인 수준에 동일 가중치",
 "jointTests:sig-01:options.wtNuis=\"proportional\":help":"관측 도수에 비례하는 가중치",
-"jointTests:sig-01:options:help":"`by` 및 `refGrid`의 옵션.",
+"jointTests:sig-01:options:help":"`by` 및 `refGrid`의 옵션. 그리드를 지정한 경우에는 `by`와 `showconf`만 사용할 수 있으며, 그 밖의 옵션은 오류입니다.",
 "jointTests:sig-01:options:label":"옵션",
 "kenwardRoger:sig-01:fit:help":"lmer가 반환한 객체(복사본이 아님).",
 "kenwardRoger:sig-01:fit:label":"적합된 lmer 모형",

@@ -141,7 +141,7 @@ function slimShape(shape, depth = 0) {
 }
 
 const CONTROL_KEYS = ["path", "widget", "requiresAdapter", "label", "help", "labelMessageId", "helpMessageId", "required",
-  "defaultValue", "defaultExpression", "semanticType", "acceptedValues", "group", "order", "visibleWhen",
+  "defaultValue", "defaultExpression", "semanticType", "acceptedValues", "choicesOpen", "valueKind", "indexOf", "shorthand", "group", "order", "visibleWhen",
   "visibleWhenSource", "enabledWhen", "advanced", "options", "min", "max", "exclusiveMin", "exclusiveMax", "integer",
   "constraintSource", "semanticRole", "acceptedScales"];
 /**
@@ -267,6 +267,7 @@ for (const fn of manifest.functions) {
       // rStats.js 1.46.0: the roles of the formula's columns, the preflight rules and the level lists of the contract
       ...(overload.columnRoles?.length ? { columnRoles: overload.columnRoles } : {}),
       ...(overload.preflightConditions?.length ? { preflightConditions: overload.preflightConditions } : {}),
+      ...(overload.solvedFor?.length ? { solvedFor: overload.solvedFor } : {}),
       ...((contract) => contract ? { contractArguments: contract } : {})(slimContractArguments(overload.contractArguments)),
     };
   });

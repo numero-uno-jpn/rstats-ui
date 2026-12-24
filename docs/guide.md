@@ -5,7 +5,7 @@
 function's arguments, and back. It is framework-neutral: a small DOM renderer is included, and the same definitions can
 drive React, Vue or any other UI. It does no statistics; the functions are rStats.js's.
 
-The metadata describes one rStats.js release (1.49.0 for this package version); see [Versions](#versions).
+The metadata describes one rStats.js release (1.49.2 for this package version); see [Versions](#versions).
 
 ## 1. Install and load
 
@@ -46,6 +46,20 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // a func
 - A definition has `controls` (one per argument and option field: `path`, `widget`, `label`, `help`, `required`,
   `defaultValue`, `choices`, `acceptedValues`, `visibleWhen`, `min`/`max`/`integer`, `requiresAdapter`) and
   `initialValues` (the documented defaults, for the form to show).
+- `choices` with `choicesOpen: true` are suggestions: the function also takes other values (an abbreviation, a number, a
+  list or an object), so the control has no `acceptedValues` and such a value is no error. Offer them beside a free
+  input.
+- `valueKind` is `"numbers"` (a list of numbers) or `"number-or-numbers"` (one number or a list). A list has the widget
+  `numeric-vector-input`; where one number and a list differ in meaning (`breaks` of `cut`: the number of intervals, or
+  the break points) the widget stays `union-input`.
+- `indexOf` (`{ argument, axis: "row" | "column", base: 0 | 1 }`) marks a control whose numbers are positions in another
+  argument, for a picker of its rows or columns. The base differs between functions: `partialR` and `loess` count from
+  0, `ca` and `mjca` from 1.
+- `shorthand` (of a group) is the control that a string given in place of the object stands for (`pAdjust(p, "BH")`).
+- `solvedFor` of the definition lists the groups of which **exactly one entry is left empty** and computed
+  (`powerTTest`). Each entry has its `paths` (`powerRocTest` leaves its two sizes empty together) and `emptyAs`:
+  `"omit"` (leave it out) or `"null"` (pass `null`; left out, the function would use its default, as `sigLevel`'s 0.05).
+  The argument builder does not check this; the function throws.
 
 ## 3. From form values to arguments, and back
 
@@ -101,6 +115,8 @@ application) gives its `message`. The `shape` code of the type is reserved and n
   function then uses its own default, so a default that does not apply to the call (emmeans' ordinal `mode` for a linear
   mixed model) never reaches the function, and the arguments are as short as a hand-written call. An options object
   left empty is left out.
+- A key that names no control, or a field below a control that has none, is an `unknown-control` error; no value is
+  dropped silently (but for hidden controls and defaults).
 - Hidden controls (see [Conditions](#5-conditions-visiblewhen)) are not passed.
 - `argumentsToFormValues(definition, args)` is the inverse: the form values of an existing call (each argument under its
   parameter name, over the defaults), for a form that edits a call.
@@ -136,7 +152,9 @@ or, when its path is no visible control, in `div.rstats-ui-errors` at the top of
 
 The renderer keeps no state: the application keeps `values` and renders again on `onChange`. It draws numbers, text,
 check boxes, selects (with each choice's help) and JSON text areas for arrays and objects; a `union-input` takes JSON
-or, when the text is not JSON, a string. A `vector-or-matrix-input` (crossprod's `x`, qrSolve's `b`) takes numbers
+or, when the text is not JSON, a string. A `numeric-vector-input` takes numbers separated by commas or spaces, or a JSON
+array; a `union-input` of `valueKind: "number-or-numbers"` the same, where a single number is passed as a number. Open
+choices (`choicesOpen`) are suggested in a text input (a `datalist`). A `vector-or-matrix-input` (crossprod's `x`, qrSolve's `b`) takes numbers
 separated by commas or spaces (a vector), one row per line for a matrix (`1 2` / `3 4`), or a JSON array (`[1, 2]`,
 `[[1, 2], [3, 4]]`; a matrix of one row only this way); other text, or rows of different lengths, is an input error
 shown at the control (`setCustomValidity`) and no value is passed. A cleared input (an emptied number or such a text

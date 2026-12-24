@@ -2,7 +2,7 @@
 
 `@numero-uno-jpn/rstats-ui` (0.5.0、試験的) は、[rStats.js](https://github.com/numero-uno-jpn/rStats.js) の統計関数の設定画面を、生成済みのメタデータから組み立てます。フォームの値を関数の引数に直し、逆向きにも直します。特定の UI フレームワークに依存しません。小さな DOM レンダラーを含み、同じ定義で React や Vue などの画面も作れます。統計の計算はしません。計算は rStats.js の関数が行います。
 
-メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.49.0)。[版](#版) を見てください。
+メタデータは rStats.js の 1 つの版を表します (このパッケージの版では 1.49.2)。[版](#版) を見てください。
 
 ## 1. 入れ方と読み込み
 
@@ -35,6 +35,11 @@ const definition = resolveUiDefinition(metadata, "emmeans", "sig-01"); // 関数
 - `uiRole` は `analysis` (分析)、`support` (データの読み込み・描画用のデータ)、`developer` (線形代数・数値計算・整形) のどれかです。利用者に見せる関数はアプリが選びます。
 - TypeScript の overload が複数ある関数は、overload ごとに項目があります (`sig-01`、`sig-02` …)。入力欄も overload ごとです。`signature` で宣言を確かめられます。複数あるときは `resolveUiDefinition` に overload ID が要ります。
 - 定義には `controls` (引数と options の欄ごとに `path`・`widget`・`label`・`help`・`required`・`defaultValue`・`choices`・`acceptedValues`・`visibleWhen`・`min`/`max`/`integer`・`requiresAdapter`) と、`initialValues` (文書の既定値。フォームの初期表示用) があります。
+- `choicesOpen: true` の付いた `choices` は候補です。関数はほかの値 (省略形・数・並び・object) も受けるので、`acceptedValues` は無く、候補にない値もエラーにしません。自由な入力と一緒に出してください。
+- `valueKind` は `"numbers"` (数の並び) か `"number-or-numbers"` (1 つの数、または数の並び) です。数の並びの部品は `numeric-vector-input` です。1 つの数と並びで意味が違う欄 (`cut` の `breaks`: 区間の数、または区切りの値) は `union-input` のままです。
+- `indexOf` (`{ argument, axis: "row" | "column", base: 0 | 1 }`) は、値がほかの引数の行か列の番号である欄に付きます。行や列を選ぶ部品に使えます。数え始めは関数で違います。`partialR` と `loess` は 0 から、`ca` と `mjca` は 1 からです。
+- `shorthand` (group の欄) は、object の代わりに文字列を渡したとき、その文字列が値になる欄です (`pAdjust(p, "BH")`)。
+- 定義の `solvedFor` は、**ちょうど 1 つを空けて**、それを求める組です (`powerTTest`)。項目ごとに `paths` (`powerRocTest` は 2 つの大きさを一緒に空ける) と `emptyAs` があります。`"omit"` は渡さない、`"null"` は `null` を渡す (渡さないと、`sigLevel` の 0.05 のような既定値になる) という意味です。引数の組み立てはこれを検査しません。関数がエラーにします。
 
 ## 3. フォームの値から引数へ、引数からフォームの値へ
 
@@ -101,7 +106,7 @@ function render() {
 
 `errors` (設定) は入力エラーをフォームに出します。どれも `formatUiInputError` が translator の言語にした文です。欄の下に `small.rstats-ui-error` として出し (入力に `aria-invalid="true"` を付け、その文で説明します)、path が表示中のどの欄でもないものは、フォームの先頭の `div.rstats-ui-errors` に並べます。読み上げ (`aria-live` の領域) はアプリが受け持ちます。
 
-レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。`vector-or-matrix-input` (crossprod の `x`、qrSolve の `b`) は、カンマか空白で区切った数 (ベクトル)、行列なら 1 行ずつ改行で (`1 2` / `3 4`)、または JSON の配列 (`[1, 2]`、`[[1, 2], [3, 4]]`。1 行だけの行列はこの書き方で) を受けます。それ以外の文字や、長さの違う行は、その欄の入力エラー (`setCustomValidity`) になり、値を渡しません。空にした欄 (中身を消した数値の欄やこの入力) は `undefined` を返します。要素の ID は `idPrefix` (renderUiForm の設定) で始まり、既定では描いたフォームごとに番号の違う `rstats-ui-<n>-` なので、1 つのページに 2 つのフォームがあっても ID は重なりません (描き直すたびに ID は変わるので、欄はフィールドの `data-path` で探してください)。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
+レンダラーは状態を持ちません。アプリが `values` を持ち、`onChange` を受けて描き直します。数値・文字列・チェックボックス・選択肢 (選択肢ごとの説明つき)・配列や object の JSON 入力を描きます。`union-input` は JSON を受け、JSON でない文字は文字列として受けます。`numeric-vector-input` は、カンマか空白で区切った数、または JSON の配列を受けます。`valueKind: "number-or-numbers"` の `union-input` も同じで、数が 1 つなら数として渡します。`choicesOpen` の候補は、文字の入力欄に候補 (`datalist`) として出します。`vector-or-matrix-input` (crossprod の `x`、qrSolve の `b`) は、カンマか空白で区切った数 (ベクトル)、行列なら 1 行ずつ改行で (`1 2` / `3 4`)、または JSON の配列 (`[1, 2]`、`[[1, 2], [3, 4]]`。1 行だけの行列はこの書き方で) を受けます。それ以外の文字や、長さの違う行は、その欄の入力エラー (`setCustomValidity`) になり、値を渡しません。空にした欄 (中身を消した数値の欄やこの入力) は `undefined` を返します。要素の ID は `idPrefix` (renderUiForm の設定) で始まり、既定では描いたフォームごとに番号の違う `rstats-ui-<n>-` なので、1 つのページに 2 つのフォームがあっても ID は重なりません (描き直すたびに ID は変わるので、欄はフィールドの `data-path` で探してください)。必須の欄には `required` と `aria-required` を付け、表示しない欄は無効にします。数値の欄には値の範囲から `min`・`max`・`step` を付けます。説明の文はコードをバッククォートで示します (`` `lm` ``、`` `"weibull"` ``)。レンダラーは対ごとに `<code>` 要素を文字だけで作り (`innerHTML` は使わない)、`title` 属性では記号を除きます。関数を呼ぶ前には、必ず `buildFunctionArguments` か `invokeUiFunction` を通してください。
 
 ## 5. 出す条件 (`visibleWhen`)
 

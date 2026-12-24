@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"de","area":"special","messages":{
 "besselI:sig-01:nu:help":"Ordnung, eine beliebige reelle Zahl. Für `nu < 0` gilt `I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)` (A&S 9.6.2, wie in R).",
 "besselI:sig-01:nu:label":"Ordnung nu",
 "besselI:sig-01:options.exponScaled:help":"Bei `true` wird `exp(-x) I(x, nu)` (für `besselI`) bzw. `exp(x) K(x, nu)` (für `besselK`) zurückgegeben. Standard `false`.",

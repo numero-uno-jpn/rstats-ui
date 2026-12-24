@@ -111,7 +111,10 @@ function withoutDefaults(definition: ResolvedUiDefinition, args: readonly unknow
   for (const parameter of definition.parameters) {
     const index = parameter.position - 1;
     if (parameter.rest || index >= out.length) continue;
-    const value = out[index];
+    let value = out[index];
+    // a string in place of the options object is the control it stands for (pAdjust(p, "BH"): { method: "BH" })
+    const shorthand = definition.controls.find((control) => control.path === parameter.name)?.shorthand;
+    if (shorthand && typeof value === "string") out[index] = value = { [shorthand.split(".")[1]!]: value };
     if (isDefault(parameter.name, value)) { out[index] = undefined; continue; }
     if (!isPlainObject(value)) continue;
     const copy: Record<string, unknown> = {};

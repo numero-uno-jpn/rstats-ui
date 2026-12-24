@@ -171,13 +171,32 @@ function parseVectorOrMatrix(source: string): unknown {
   throw new SyntaxError("A vector or a matrix (rows of the same length) of numbers is expected.");
 }
 
-function parseTextareaValue(widget: string, source: string): unknown {
+/** Numbers separated by commas or white space; NaN and NA are missing values, any other text throws. */
+function parseNumberList(source: string): number[] {
+  return source.split(/[\s,]+/).filter(Boolean).map((token) => {
+    const value = Number(token);
+    if (Number.isNaN(value) && token !== "NaN" && token !== "NA") throw new SyntaxError("Not a number: " + token);
+    return value;
+  });
+}
+
+function parseTextareaValue(control: UiControlMetadata, source: string): unknown {
+  const { widget } = control;
   if (widget === "vector-or-matrix-input") return parseVectorOrMatrix(source);
   if (widget === "numeric-vector-input") {
     const trimmed = source.trim();
     if (trimmed.startsWith("[")) return JSON.parse(trimmed) as unknown;
-    if (trimmed === "") return [];
-    return trimmed.split(/[\s,]+/).filter(Boolean).map(Number);
+    // an optional list that is cleared is not given
+    if (trimmed === "") return control.required ? [] : undefined;
+    return parseNumberList(trimmed);
+  }
+  if (widget === "union-input" && control.valueKind === "number-or-numbers") {
+    // one number is the number, several are the list ("5" and "0, 5, 10" of cut's breaks)
+    const trimmed = source.trim();
+    if (trimmed === "") return undefined;
+    if (trimmed.startsWith("[")) return JSON.parse(trimmed) as unknown;
+    const numbers = parseNumberList(trimmed);
+    return numbers.length === 1 ? numbers[0] : numbers;
   }
   if (widget === "array-input" || widget === "tuple-input") {
     return JSON.parse(source) as unknown;
@@ -335,6 +354,20 @@ function createWidget(
     return input;
   }
 
+  // named values and others: a text input that suggests the names (its datalist is added with the field)
+  if (offersChoices(control)) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = displayValue(value, control.widget);
+    input.disabled = disabled;
+    input.setAttribute("list", "");
+    input.addEventListener("change", () => {
+      onChange(control.widget === "text-input" ? (input.value === "" ? undefined : input.value)
+        : parseTextareaValue(control, input.value));
+    });
+    return input;
+  }
+
   if (control.widget === "text-input") {
     const input = document.createElement("input");
     input.type = "text";
@@ -382,7 +415,7 @@ function createWidget(
     textarea.rows = control.widget.includes("object") || control.widget === "vector-or-matrix-input" ? 5 : 3;
     textarea.addEventListener("change", () => {
       try {
-        onChange(parseTextareaValue(control.widget, textarea.value));
+        onChange(parseTextareaValue(control, textarea.value));
         textarea.setCustomValidity("");
       } catch {
         textarea.setCustomValidity(rendererText(translator, UI_RENDERER_MESSAGES.invalidInput));
@@ -399,6 +432,10 @@ function createWidget(
   fallback.placeholder = rendererText(translator, UI_RENDERER_MESSAGES.unsupportedWidget, { widget: control.widget });
   return fallback;
 }
+
+/** A control whose choices are suggestions: the function takes other values too. */
+const offersChoices = (control: UiControlMetadata): boolean => control.choicesOpen === true &&
+  (control.choices?.length ?? 0) > 0 && (control.widget === "union-input" || control.widget === "text-input");
 
 export function renderUiForm(
   definition: ResolvedUiDefinition,
@@ -492,6 +529,18 @@ export function renderUiForm(
       (widget as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).required = nativeRequired;
     }
     field.append(label, widget);
+    if (offersChoices(control) && widget.getAttribute("list") === "") {
+      const list = document.createElement("datalist");
+      list.id = id + "-choices";
+      for (const choice of control.choices!) {
+        const option = document.createElement("option");
+        option.value = String(choice.value);
+        if (choice.label) option.label = choice.label;
+        list.append(option);
+      }
+      widget.setAttribute("list", list.id);
+      field.append(list);
+    }
     const describedBy: string[] = [];
     if (control.help) {
       const help = document.createElement("small");

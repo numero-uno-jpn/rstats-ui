@@ -1,4 +1,4 @@
-{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.0","ref":"v1.49.0","commit":"cbda88babdb47879c17cccf00c02fd5ddc2cf6eb","tag":"v1.49.0","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"special","messages":{
+{"formatVersion":"1.0.0","generatedBy":"rstats-ui scripts/build-metadata.mjs","rstats":{"name":"@numero-uno-jpn/rstats","version":"1.49.2","ref":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","commit":"ab065d87a6b3f35bd1a65cbba11918a4c57661e8","tag":"v1.49.2","srcEqualsTag":true},"manifestFormatVersion":"0.1.0","locale":"ja","area":"special","messages":{
 "besselI:sig-01:nu:help":"次数で、任意の実数です。`nu < 0` の場合、`I(x, -nu) = I(x, nu) + 2/pi sin(pi nu) K(x, nu)` となります\n  (A&S 9.6.2、R と同じく)。",
 "besselI:sig-01:nu:label":"次数 nu",
 "besselI:sig-01:options.exponScaled:help":"`true` の場合は、`exp(-x) I(x, nu)` (`besselI` の場合) または `exp(x) K(x, nu)` (`besselK` の場合) を返します。既定は `false`。",
